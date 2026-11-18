@@ -1,0 +1,10 @@
+{
+  "all_hold": {},
+  "u2_u1_tie": {"tie": true},
+  "outside_window": {"window": true},
+  "broken_floor": {"floor": true},
+  "stock_return_failure": {"drift": true},
+  "undershot_peak": {"undershot": true},
+  "memory_below_every_floor": {},
+  "fourth_attempt": {"attempt": 4}
+}

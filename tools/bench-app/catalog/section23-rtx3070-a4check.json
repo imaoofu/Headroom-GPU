@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "title": "RTX 3070 section 23: CHECK ONLY, the Amendment 4 P3 witness (copy at 1575 MHz), not session data",
+  "retired": true,
+  "volumeLabel": "ESD-USB",
+  "minimizeKnownRenderers": [
+    "claude"
+  ],
+  "card": {
+    "name": "NVIDIA GeForce RTX 3070",
+    "uuid": "GPU-RTX3070-UNIT1",
+    "minClockMhz": 405,
+    "maxClockMhz": 2100
+  },
+  "revert": {
+    "slot": 1,
+    "witness": {
+      "workload": "gemm",
+      "iterations": 400,
+      "coreMin": 1500,
+      "coreMax": 2100,
+      "memoryMin": 6700,
+      "memoryMax": 7100
+    }
+  },
+  "runs": [
+    {
+      "id": "preflight",
+      "name": "Preflight: profile store, stock, power, quiet card",
+      "why": "Reject a changed profile store, a raised power limit or a busy card before measuring.",
+      "minutes": 3,
+      "priority": 0,
+      "preselected": true,
+      "locked": true,
+      "requires": [],
+      "group": null,
+      "finalRun": false,
+      "steps": [
+        {
+          "id": "profile-hash",
+          "type": "gate-hash",
+          "name": "Verify Afterburner P1-P5 are the snapshotted store",
+          "estimatedMinutes": 0.1,
+          "path": "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg",
+          "prefix": "DC2C45C54707ED31",
+          "sections": [
+            "Profile1",
+            "Profile2",
+            "Profile3",
+            "Profile4",
+            "Profile5"
+          ]
+        },
+        {
+          "id": "profile",
+          "type": "apply-profile",
+          "name": "Apply profile P1 (stock)",
+          "estimatedMinutes": 0.2,
+          "slot": 1
+        },
+        {
+          "id": "power",
+          "type": "gate-power",
+          "name": "Power limit 220 / 220 / 264 W (default)",
+          "estimatedMinutes": 0.1,
+          "limit": 220,
+          "default": 220,
+          "max": 264
+        },
+        {
+          "id": "quiet",
+          "type": "gate-quiet",
+          "name": "Quiet pmon baseline and video engines",
+          "estimatedMinutes": 0.3,
+          "maxUtil": 5
+        },
+        {
+          "id": "sensors",
+          "type": "human",
+          "name": "Confirm HWiNFO Sensors window",
+          "estimatedMinutes": 0.5,
+          "instruction": "HWiNFO has launched from the kit (if it was not already running). Open Sensors only and close any update popup. The run continues by itself once the Sensors window is detected; Continue also works.",
+          "launchHwinfo": true
+        },
+        {
+          "id": "witness-log-start",
+          "type": "hwinfo-start",
+          "name": "Start short witness voltage log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s23a4check-preflight-witness.csv"
+        },
+        {
+          "id": "witness-1155",
+          "type": "witness",
+          "name": "Locked 1155 MHz voltage witness for stock (P1), 0.735-0.756 V",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1140,
+          "coreMax": 1170,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1155,
+          "voltageMin": 0.735,
+          "voltageMax": 0.756
+        },
+        {
+          "id": "witness-1575",
+          "type": "witness",
+          "name": "Locked 1575 MHz voltage witness for stock (P1), 0.825-0.870 V",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1560,
+          "coreMax": 1590,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1575,
+          "voltageMin": 0.825,
+          "voltageMax": 0.87
+        },
+        {
+          "id": "witness-log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop witness voltage log",
+          "estimatedMinutes": 0.2
+        }
+      ]
+    },
+    {
+      "id": "e2-witness",
+      "name": "E2 (P3) slot witnesses only, as e2-3 runs them",
+      "why": "Exercise Amendment 4's copy witness live before attempt 3.",
+      "minutes": 5,
+      "priority": 0,
+      "preselected": true,
+      "locked": true,
+      "requires": [
+        "preflight"
+      ],
+      "group": "section23",
+      "finalRun": false,
+      "steps": [
+        {
+          "id": "profile",
+          "type": "apply-profile",
+          "name": "Apply profile P3 (e2)",
+          "estimatedMinutes": 0.2,
+          "slot": 3
+        },
+        {
+          "id": "witness-log-start",
+          "type": "hwinfo-start",
+          "name": "Start short witness voltage log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s23a4check-e2-witness-witness.csv"
+        },
+        {
+          "id": "witness-1155",
+          "type": "witness",
+          "name": "Locked 1155 MHz voltage witness for E2 (P3), 0.735-0.756 V",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1140,
+          "coreMax": 1170,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1155,
+          "voltageMin": 0.735,
+          "voltageMax": 0.756
+        },
+        {
+          "id": "witness-1575",
+          "type": "witness",
+          "name": "Locked 1575 MHz voltage witness for E2 (P3), 0.975-1.065 V, copy (Amendment 4)",
+          "estimatedMinutes": 1.5,
+          "workload": "copy",
+          "iterations": 9960,
+          "coreMin": 1560,
+          "coreMax": 1590,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1575,
+          "voltageMin": 0.975,
+          "voltageMax": 1.065
+        },
+        {
+          "id": "witness-log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop witness voltage log",
+          "estimatedMinutes": 0.2
+        }
+      ]
+    },
+    {
+      "id": "cleanup",
+      "name": "Verify stock and the power limit",
+      "why": "End on stock, read back.",
+      "minutes": 2,
+      "priority": 0,
+      "preselected": true,
+      "locked": true,
+      "requires": [
+        "preflight"
+      ],
+      "group": null,
+      "finalRun": true,
+      "steps": [
+        {
+          "id": "profile",
+          "type": "apply-profile",
+          "name": "Apply profile P1 (stock)",
+          "estimatedMinutes": 0.2,
+          "slot": 1
+        },
+        {
+          "id": "power",
+          "type": "gate-power",
+          "name": "Power limit is still 220 W",
+          "estimatedMinutes": 0.1,
+          "limit": 220,
+          "default": 220,
+          "max": 264
+        },
+        {
+          "id": "witness-log-start",
+          "type": "hwinfo-start",
+          "name": "Start short witness voltage log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s23a4check-cleanup-witness.csv"
+        },
+        {
+          "id": "witness-1155",
+          "type": "witness",
+          "name": "Locked 1155 MHz voltage witness for stock (P1), 0.735-0.756 V",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1140,
+          "coreMax": 1170,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1155,
+          "voltageMin": 0.735,
+          "voltageMax": 0.756
+        },
+        {
+          "id": "witness-1575",
+          "type": "witness",
+          "name": "Locked 1575 MHz voltage witness for stock (P1), 0.825-0.870 V",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1560,
+          "coreMax": 1590,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1575,
+          "voltageMin": 0.825,
+          "voltageMax": 0.87
+        },
+        {
+          "id": "witness-log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop witness voltage log",
+          "estimatedMinutes": 0.2
+        }
+      ]
+    }
+  ],
+  "checkOnly": true
+}

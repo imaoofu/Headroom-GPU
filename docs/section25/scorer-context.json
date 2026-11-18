@@ -1,0 +1,12 @@
+{
+  "_note": "Context for analysis/score_section25.py --context. decodedFloorEndMhz is from docs/section25/rung-specs/rungs-decoded.json (decoded_floor_end_mhz). droppedArms is the registered numbers block's (2026-11-11). section24U2 is descriptive only and never scored (section 25, Predictions). Written 2026-11-11 after the numbers block was registered, before any section 25 session data.",
+  "decodedFloorEndMhz": {"R1": 1470, "R2": 1470, "R3": 1680, "R4": 1785},
+  "droppedArms": {
+    "R3": "the card would not hold a deeper floor: two identical driver resets at R3's 1830 MHz first build-check target (0.981 V, where R3's decoded curve equals stock, at the step to full memory as gemm started), dropped 2026-11-10",
+    "R4": "dropped with R3 under the registered rule (R3 unstable drops R3 and R4); never built-checked"
+  },
+  "section24U2": {
+    "medianMhz": 1575,
+    "source": "section 24 attempt 1, bench-session-20261110-085000.json, U2 median optimum 1575 MHz (score_section24.py, data/frequency-sweeps/rtx3070-s24-20261110/README.md)"
+  }
+}

@@ -1,0 +1,2387 @@
+{
+    "schemaVersion":  1,
+    "planHash":  "0574F7111A874107B056FD4ECC96FADDE380A5629E7494512B96EB8DFCF16DB3",
+    "start":  "2026-11-14T17:57:34.0963327-08:00",
+    "attemptStart":  "2026-11-14T17:57:34.0963327-08:00",
+    "resumeRunId":  "",
+    "end":  "2026-11-14T19:17:04.0334413-08:00",
+    "status":  "PASS",
+    "operatorState":  "Stopping and reverting",
+    "finalState":  {
+                       "processes":  {
+                                         "mocked":  false,
+                                         "verified":  true,
+                                         "detail":  "none",
+                                         "killedPids":  [
+
+                                                        ],
+                                         "runningPids":  [
+
+                                                         ]
+                                     },
+                       "logging":  {
+                                       "mocked":  false,
+                                       "status":  "stopped",
+                                       "stopError":  "",
+                                       "stoppedVerified":  true,
+                                       "stopAttempted":  false
+                                   },
+                       "clocks":  {
+                                      "mocked":  false,
+                                      "verified":  true,
+                                      "readbackSmClockMhz":  210,
+                                      "resetCommandSucceeded":  true
+                                  }
+                   },
+    "dryRun":  false,
+    "selectedRuns":  [
+                         "preflight",
+                         "calibrate",
+                         "dense-asc",
+                         "dense-desc",
+                         "suite",
+                         "cleanup"
+                     ],
+    "customizations":  [
+
+                       ],
+    "driver":  "621.24",
+    "power":  [
+                  "220.00",
+                  "220.00",
+                  "240.00"
+              ],
+    "profileHash":  null,
+    "supportedClockRange":  [
+                                405,
+                                2100
+                            ],
+    "calibration":  {
+                        "workloads":  [
+                                          "copy",
+                                          "reduce",
+                                          "softmax",
+                                          "layernorm",
+                                          "bgemm32",
+                                          "bgemm64",
+                                          "bgemm128",
+                                          "bgemm256",
+                                          "bgemm1024",
+                                          "attention",
+                                          "conv"
+                                      ],
+                        "iterations":  [
+                                           3007,
+                                           3109,
+                                           2478,
+                                           1913,
+                                           832,
+                                           1920,
+                                           2728,
+                                           1980,
+                                           529,
+                                           122,
+                                           369
+                                       ],
+                        "targetSeconds":  9
+                    },
+    "progress":  {
+                     "total":  14,
+                     "index":  14
+                 },
+    "live":  null,
+    "steps":  [
+                  {
+                      "key":  "preflight/quiet",
+                      "name":  "Quiet pmon baseline and video engines",
+                      "type":  "gate-quiet",
+                      "start":  "2026-11-14T17:57:39.0256611-08:00",
+                      "end":  "2026-11-14T17:57:43.2185914-08:00",
+                      "verdict":  "PASS",
+                      "witness":  {
+                                      "maxEncoder":  0,
+                                      "samples":  5,
+                                      "maxSm":  0,
+                                      "maxDecoder":  0
+                                  },
+                      "desktopLoad":  null,
+                      "error":  null
+                  },
+                  {
+                      "key":  "preflight/sensors",
+                      "name":  "Confirm HWiNFO Sensors window",
+                      "type":  "human",
+                      "start":  "2026-11-14T17:57:43.2704097-08:00",
+                      "end":  "2026-11-14T17:57:53.4895592-08:00",
+                      "verdict":  "PASS",
+                      "witness":  {
+                                      "acknowledged":  true,
+                                      "confirmedBy":  "auto"
+                                  },
+                      "desktopLoad":  null,
+                      "error":  null
+                  },
+                  {
+                      "key":  "preflight/power",
+                      "name":  "Power limit is the card default (stock)",
+                      "type":  "gate-power",
+                      "start":  "2026-11-14T17:57:53.5355688-08:00",
+                      "end":  "2026-11-14T17:57:53.6251023-08:00",
+                      "verdict":  "PASS",
+                      "witness":  {
+                                      "power":  [
+                                                    "220.00",
+                                                    "220.00",
+                                                    "240.00"
+                                                ],
+                                      "driver":  "621.24"
+                                  },
+                      "desktopLoad":  null,
+                      "error":  null
+                  },
+                  {
+                      "key":  "calibrate/calibrate",
+                      "name":  "Calibrate 11 suite workloads (gemm stays 120)",
+                      "type":  "calibrate",
+                      "start":  "2026-11-14T17:57:53.6660898-08:00",
+                      "end":  "2026-11-14T17:59:51.6176006-08:00",
+                      "verdict":  "PASS",
+                      "witness":  {
+                                      "reused":  false,
+                                      "iterations":  [
+                                                         3007,
+                                                         3109,
+                                                         2478,
+                                                         1913,
+                                                         832,
+                                                         1920,
+                                                         2728,
+                                                         1980,
+                                                         529,
+                                                         122,
+                                                         369
+                                                     ]
+                                  },
+                      "desktopLoad":  null,
+                      "error":  null
+                  },
+                  {
+                      "key":  "dense-asc/log-start",
+                      "name":  "Start HWiNFO log",
+                      "type":  "hwinfo-start",
+                      "start":  "2026-11-14T17:59:51.6637960-08:00",
+                      "end":  "2026-11-14T17:59:59.9172936-08:00",
+                      "verdict":  "PASS",
+                      "witness":  {
+                                      "path":  "D:\\headroom-kit\\results\\hwinfo-bench-session-20261114-175732-newcard-dense-asc.csv",
+                                      "mode":  "automatic"
+                                  },
+                      "desktopLoad":  null,
+                      "error":  null
+                  },
+                  {
+                      "key":  "dense-asc/sweep",
+                      "name":  "Dense gemm floor sweep, 40-80 pct of table top, ascending",
+                      "type":  "sweep",
+                      "start":  "2026-11-14T17:59:59.9601576-08:00",
+                      "end":  "2026-11-14T18:09:50.3067087-08:00",
+                      "verdict":  "PASS",
+                      "witness":  {
+                                      "output":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc",
+                                      "maxMhz":  1680,
+                                      "csv":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                      "minMhz":  840
+                                  },
+                      "desktopLoad":  {
+                                          "status":  "quiet",
+                                          "log":  "D:\\headroom-kit\\results\\hwinfo-bench-session-20261114-175732-newcard-dense-asc.csv",
+                                          "utcOffset":  "-08:00",
+                                          "fpsLimit":  30.0,
+                                          "busLimit":  10.0,
+                                          "windows":  [
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "840",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  25.4,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  36,
+                                                              "busSamples":  36
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "870",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  21.450000000000003,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  34,
+                                                              "busSamples":  34
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "915",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  33,
+                                                              "busSamples":  33
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "945",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  22.1,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  32,
+                                                              "busSamples":  32
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "975",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  25.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  31,
+                                                              "busSamples":  31
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1020",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  21.55,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  30,
+                                                              "busSamples":  30
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1050",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  22.200000000000003,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  28,
+                                                              "busSamples":  28
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1080",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  24.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  27,
+                                                              "busSamples":  27
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1125",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  21.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  27,
+                                                              "busSamples":  27
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1155",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  19.8,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  26,
+                                                              "busSamples":  26
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1185",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  24.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  26,
+                                                              "busSamples":  26
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1230",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  25.45,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  24,
+                                                              "busSamples":  24
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1260",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  22.7,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  23,
+                                                              "busSamples":  23
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1290",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  22.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  23,
+                                                              "busSamples":  23
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1335",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  23.7,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  22,
+                                                              "busSamples":  22
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1365",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  24.7,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  22,
+                                                              "busSamples":  22
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1395",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  24.2,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  21,
+                                                              "busSamples":  21
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1440",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  24.65,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  20,
+                                                              "busSamples":  20
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1470",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.7,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  20,
+                                                              "busSamples":  20
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1500",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  21.3,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  20,
+                                                              "busSamples":  20
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1545",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  26.0,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1575",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  24.0,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1605",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.8,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1650",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  26.4,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-asc\\20261114-180009_newcard-dense-asc_sweep.csv",
+                                                              "targetMhz":  "1680",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  21.7,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          }
+                                                      ],
+                                          "checked":  25,
+                                          "flagged":  0,
+                                          "unchecked":  0,
+                                          "limitation":  "This screen is not a validated gate; quiet does not prove a clean run.",
+                                          "fpsColumnIndex":  356,
+                                          "busColumnIndex":  303
+                                      },
+                      "error":  null
+                  },
+                  {
+                      "key":  "dense-asc/log-stop",
+                      "name":  "Stop HWiNFO log",
+                      "type":  "hwinfo-stop",
+                      "start":  "2026-11-14T18:09:50.3838157-08:00",
+                      "end":  "2026-11-14T18:09:59.4994409-08:00",
+                      "verdict":  "PASS",
+                      "witness":  {
+                                      "path":  "D:\\headroom-kit\\results\\hwinfo-bench-session-20261114-175732-newcard-dense-asc.csv",
+                                      "mode":  "automatic"
+                                  },
+                      "desktopLoad":  null,
+                      "error":  null
+                  },
+                  {
+                      "key":  "dense-desc/log-start",
+                      "name":  "Start HWiNFO log",
+                      "type":  "hwinfo-start",
+                      "start":  "2026-11-14T18:09:59.5511577-08:00",
+                      "end":  "2026-11-14T18:10:07.8535829-08:00",
+                      "verdict":  "PASS",
+                      "witness":  {
+                                      "path":  "D:\\headroom-kit\\results\\hwinfo-bench-session-20261114-175732-newcard-dense-des.csv",
+                                      "mode":  "automatic"
+                                  },
+                      "desktopLoad":  null,
+                      "error":  null
+                  },
+                  {
+                      "key":  "dense-desc/sweep",
+                      "name":  "Dense gemm floor sweep, 40-80 pct of table top, descending",
+                      "type":  "sweep",
+                      "start":  "2026-11-14T18:10:07.9369422-08:00",
+                      "end":  "2026-11-14T18:19:54.3443984-08:00",
+                      "verdict":  "PASS",
+                      "witness":  {
+                                      "output":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des",
+                                      "maxMhz":  1680,
+                                      "csv":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                      "minMhz":  840
+                                  },
+                      "desktopLoad":  {
+                                          "status":  "quiet",
+                                          "log":  "D:\\headroom-kit\\results\\hwinfo-bench-session-20261114-175732-newcard-dense-des.csv",
+                                          "utcOffset":  "-08:00",
+                                          "fpsLimit":  30.0,
+                                          "busLimit":  10.0,
+                                          "windows":  [
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1680",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1650",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1605",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1575",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1545",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1500",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1470",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  20,
+                                                              "busSamples":  20
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1440",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  20,
+                                                              "busSamples":  20
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1395",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  21,
+                                                              "busSamples":  21
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1365",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  22,
+                                                              "busSamples":  22
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1335",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  22,
+                                                              "busSamples":  22
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1290",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  22,
+                                                              "busSamples":  22
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1260",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  23,
+                                                              "busSamples":  23
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1230",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  24,
+                                                              "busSamples":  24
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1185",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  25,
+                                                              "busSamples":  25
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1155",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  26,
+                                                              "busSamples":  26
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1125",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  26,
+                                                              "busSamples":  26
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1080",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  27,
+                                                              "busSamples":  27
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1050",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  28,
+                                                              "busSamples":  28
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "1020",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  29,
+                                                              "busSamples":  29
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "975",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  30,
+                                                              "busSamples":  30
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "945",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  31,
+                                                              "busSamples":  31
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "915",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  32,
+                                                              "busSamples":  32
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "870",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  34,
+                                                              "busSamples":  34
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\bench-session-20261114-175732-newcard-dense-des\\20261114-181017_newcard-dense-des_sweep.csv",
+                                                              "targetMhz":  "840",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  35,
+                                                              "busSamples":  35
+                                                          }
+                                                      ],
+                                          "checked":  25,
+                                          "flagged":  0,
+                                          "unchecked":  0,
+                                          "limitation":  "This screen is not a validated gate; quiet does not prove a clean run.",
+                                          "fpsColumnIndex":  356,
+                                          "busColumnIndex":  303
+                                      },
+                      "error":  null
+                  },
+                  {
+                      "key":  "dense-desc/log-stop",
+                      "name":  "Stop HWiNFO log",
+                      "type":  "hwinfo-stop",
+                      "start":  "2026-11-14T18:19:54.4432020-08:00",
+                      "end":  "2026-11-14T18:20:03.5657668-08:00",
+                      "verdict":  "PASS",
+                      "witness":  {
+                                      "path":  "D:\\headroom-kit\\results\\hwinfo-bench-session-20261114-175732-newcard-dense-des.csv",
+                                      "mode":  "automatic"
+                                  },
+                      "desktopLoad":  null,
+                      "error":  null
+                  },
+                  {
+                      "key":  "suite/log-start",
+                      "name":  "Start HWiNFO log",
+                      "type":  "hwinfo-start",
+                      "start":  "2026-11-14T18:20:03.6447415-08:00",
+                      "end":  "2026-11-14T18:20:11.8927646-08:00",
+                      "verdict":  "PASS",
+                      "witness":  {
+                                      "path":  "D:\\headroom-kit\\results\\hwinfo-bench-session-20261114-175732-newcard-suite.csv",
+                                      "mode":  "automatic"
+                                  },
+                      "desktopLoad":  null,
+                      "error":  null
+                  },
+                  {
+                      "key":  "suite/collect",
+                      "name":  "Collect 12-workload suite",
+                      "type":  "suite",
+                      "start":  "2026-11-14T18:20:11.9922023-08:00",
+                      "end":  "2026-11-14T19:16:52.9465032-08:00",
+                      "verdict":  "PASS",
+                      "witness":  {
+                                      "csvCount":  12,
+                                      "directory":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite"
+                                  },
+                      "desktopLoad":  {
+                                          "status":  "quiet",
+                                          "log":  "D:\\headroom-kit\\results\\hwinfo-bench-session-20261114-175732-newcard-suite.csv",
+                                          "utcOffset":  "-08:00",
+                                          "fpsLimit":  30.0,
+                                          "busLimit":  10.0,
+                                          "windows":  [
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182045_newcard-suite-copy_sweep.csv",
+                                                              "targetMhz":  "840",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182045_newcard-suite-copy_sweep.csv",
+                                                              "targetMhz":  "945",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182045_newcard-suite-copy_sweep.csv",
+                                                              "targetMhz":  "1050",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182045_newcard-suite-copy_sweep.csv",
+                                                              "targetMhz":  "1155",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182045_newcard-suite-copy_sweep.csv",
+                                                              "targetMhz":  "1260",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182045_newcard-suite-copy_sweep.csv",
+                                                              "targetMhz":  "1365",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182045_newcard-suite-copy_sweep.csv",
+                                                              "targetMhz":  "1470",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182045_newcard-suite-copy_sweep.csv",
+                                                              "targetMhz":  "1575",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182045_newcard-suite-copy_sweep.csv",
+                                                              "targetMhz":  "1680",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182045_newcard-suite-copy_sweep.csv",
+                                                              "targetMhz":  "1785",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182045_newcard-suite-copy_sweep.csv",
+                                                              "targetMhz":  "1890",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182045_newcard-suite-copy_sweep.csv",
+                                                              "targetMhz":  "1995",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182045_newcard-suite-copy_sweep.csv",
+                                                              "targetMhz":  "2100",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182505_newcard-suite-reduce_sweep.csv",
+                                                              "targetMhz":  "840",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182505_newcard-suite-reduce_sweep.csv",
+                                                              "targetMhz":  "945",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182505_newcard-suite-reduce_sweep.csv",
+                                                              "targetMhz":  "1050",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182505_newcard-suite-reduce_sweep.csv",
+                                                              "targetMhz":  "1155",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182505_newcard-suite-reduce_sweep.csv",
+                                                              "targetMhz":  "1260",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182505_newcard-suite-reduce_sweep.csv",
+                                                              "targetMhz":  "1365",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182505_newcard-suite-reduce_sweep.csv",
+                                                              "targetMhz":  "1470",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182505_newcard-suite-reduce_sweep.csv",
+                                                              "targetMhz":  "1575",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182505_newcard-suite-reduce_sweep.csv",
+                                                              "targetMhz":  "1680",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182505_newcard-suite-reduce_sweep.csv",
+                                                              "targetMhz":  "1785",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182505_newcard-suite-reduce_sweep.csv",
+                                                              "targetMhz":  "1890",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182505_newcard-suite-reduce_sweep.csv",
+                                                              "targetMhz":  "1995",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182505_newcard-suite-reduce_sweep.csv",
+                                                              "targetMhz":  "2100",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182924_newcard-suite-softmax_sweep.csv",
+                                                              "targetMhz":  "840",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  22,
+                                                              "busSamples":  22
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182924_newcard-suite-softmax_sweep.csv",
+                                                              "targetMhz":  "945",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  21,
+                                                              "busSamples":  21
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182924_newcard-suite-softmax_sweep.csv",
+                                                              "targetMhz":  "1050",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  20,
+                                                              "busSamples":  20
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182924_newcard-suite-softmax_sweep.csv",
+                                                              "targetMhz":  "1155",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  20,
+                                                              "busSamples":  20
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182924_newcard-suite-softmax_sweep.csv",
+                                                              "targetMhz":  "1260",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  20,
+                                                              "busSamples":  20
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182924_newcard-suite-softmax_sweep.csv",
+                                                              "targetMhz":  "1365",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182924_newcard-suite-softmax_sweep.csv",
+                                                              "targetMhz":  "1470",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182924_newcard-suite-softmax_sweep.csv",
+                                                              "targetMhz":  "1575",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182924_newcard-suite-softmax_sweep.csv",
+                                                              "targetMhz":  "1680",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182924_newcard-suite-softmax_sweep.csv",
+                                                              "targetMhz":  "1785",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182924_newcard-suite-softmax_sweep.csv",
+                                                              "targetMhz":  "1890",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182924_newcard-suite-softmax_sweep.csv",
+                                                              "targetMhz":  "1995",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  17,
+                                                              "busSamples":  17
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-182924_newcard-suite-softmax_sweep.csv",
+                                                              "targetMhz":  "2100",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183347_newcard-suite-layernorm_sweep.csv",
+                                                              "targetMhz":  "840",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  20,
+                                                              "busSamples":  20
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183347_newcard-suite-layernorm_sweep.csv",
+                                                              "targetMhz":  "945",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  20,
+                                                              "busSamples":  20
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183347_newcard-suite-layernorm_sweep.csv",
+                                                              "targetMhz":  "1050",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183347_newcard-suite-layernorm_sweep.csv",
+                                                              "targetMhz":  "1155",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183347_newcard-suite-layernorm_sweep.csv",
+                                                              "targetMhz":  "1260",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183347_newcard-suite-layernorm_sweep.csv",
+                                                              "targetMhz":  "1365",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183347_newcard-suite-layernorm_sweep.csv",
+                                                              "targetMhz":  "1470",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183347_newcard-suite-layernorm_sweep.csv",
+                                                              "targetMhz":  "1575",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183347_newcard-suite-layernorm_sweep.csv",
+                                                              "targetMhz":  "1680",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183347_newcard-suite-layernorm_sweep.csv",
+                                                              "targetMhz":  "1785",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183347_newcard-suite-layernorm_sweep.csv",
+                                                              "targetMhz":  "1890",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  17,
+                                                              "busSamples":  17
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183347_newcard-suite-layernorm_sweep.csv",
+                                                              "targetMhz":  "1995",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183347_newcard-suite-layernorm_sweep.csv",
+                                                              "targetMhz":  "2100",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183808_newcard-suite-bgemm32_sweep.csv",
+                                                              "targetMhz":  "840",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  41,
+                                                              "busSamples":  41
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183808_newcard-suite-bgemm32_sweep.csv",
+                                                              "targetMhz":  "945",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  36,
+                                                              "busSamples":  36
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183808_newcard-suite-bgemm32_sweep.csv",
+                                                              "targetMhz":  "1050",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  33,
+                                                              "busSamples":  33
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183808_newcard-suite-bgemm32_sweep.csv",
+                                                              "targetMhz":  "1155",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  30,
+                                                              "busSamples":  30
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183808_newcard-suite-bgemm32_sweep.csv",
+                                                              "targetMhz":  "1260",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  27,
+                                                              "busSamples":  27
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183808_newcard-suite-bgemm32_sweep.csv",
+                                                              "targetMhz":  "1365",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  25,
+                                                              "busSamples":  25
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183808_newcard-suite-bgemm32_sweep.csv",
+                                                              "targetMhz":  "1470",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  23,
+                                                              "busSamples":  23
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183808_newcard-suite-bgemm32_sweep.csv",
+                                                              "targetMhz":  "1575",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  22,
+                                                              "busSamples":  22
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183808_newcard-suite-bgemm32_sweep.csv",
+                                                              "targetMhz":  "1680",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  20,
+                                                              "busSamples":  20
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183808_newcard-suite-bgemm32_sweep.csv",
+                                                              "targetMhz":  "1785",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183808_newcard-suite-bgemm32_sweep.csv",
+                                                              "targetMhz":  "1890",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183808_newcard-suite-bgemm32_sweep.csv",
+                                                              "targetMhz":  "1995",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-183808_newcard-suite-bgemm32_sweep.csv",
+                                                              "targetMhz":  "2100",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184314_newcard-suite-bgemm64_sweep.csv",
+                                                              "targetMhz":  "840",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  37,
+                                                              "busSamples":  37
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184314_newcard-suite-bgemm64_sweep.csv",
+                                                              "targetMhz":  "945",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  33,
+                                                              "busSamples":  33
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184314_newcard-suite-bgemm64_sweep.csv",
+                                                              "targetMhz":  "1050",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  29,
+                                                              "busSamples":  29
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184314_newcard-suite-bgemm64_sweep.csv",
+                                                              "targetMhz":  "1155",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  27,
+                                                              "busSamples":  27
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184314_newcard-suite-bgemm64_sweep.csv",
+                                                              "targetMhz":  "1260",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  25,
+                                                              "busSamples":  25
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184314_newcard-suite-bgemm64_sweep.csv",
+                                                              "targetMhz":  "1365",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  23,
+                                                              "busSamples":  23
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184314_newcard-suite-bgemm64_sweep.csv",
+                                                              "targetMhz":  "1470",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.6,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  22,
+                                                              "busSamples":  22
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184314_newcard-suite-bgemm64_sweep.csv",
+                                                              "targetMhz":  "1575",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  26.9,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  20,
+                                                              "busSamples":  20
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184314_newcard-suite-bgemm64_sweep.csv",
+                                                              "targetMhz":  "1680",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  24.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184314_newcard-suite-bgemm64_sweep.csv",
+                                                              "targetMhz":  "1785",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  26.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184314_newcard-suite-bgemm64_sweep.csv",
+                                                              "targetMhz":  "1890",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  24.9,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184314_newcard-suite-bgemm64_sweep.csv",
+                                                              "targetMhz":  "1995",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  25.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184314_newcard-suite-bgemm64_sweep.csv",
+                                                              "targetMhz":  "2100",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  24.700000000000003,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184808_newcard-suite-bgemm128_sweep.csv",
+                                                              "targetMhz":  "840",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  24.7,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  25,
+                                                              "busSamples":  25
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184808_newcard-suite-bgemm128_sweep.csv",
+                                                              "targetMhz":  "945",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  26.1,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  23,
+                                                              "busSamples":  23
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184808_newcard-suite-bgemm128_sweep.csv",
+                                                              "targetMhz":  "1050",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  24.45,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  20,
+                                                              "busSamples":  20
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184808_newcard-suite-bgemm128_sweep.csv",
+                                                              "targetMhz":  "1155",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  26.450000000000003,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184808_newcard-suite-bgemm128_sweep.csv",
+                                                              "targetMhz":  "1260",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  25.0,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  20,
+                                                              "busSamples":  20
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184808_newcard-suite-bgemm128_sweep.csv",
+                                                              "targetMhz":  "1365",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  26.3,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184808_newcard-suite-bgemm128_sweep.csv",
+                                                              "targetMhz":  "1470",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  25.0,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184808_newcard-suite-bgemm128_sweep.csv",
+                                                              "targetMhz":  "1575",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  26.7,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184808_newcard-suite-bgemm128_sweep.csv",
+                                                              "targetMhz":  "1680",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184808_newcard-suite-bgemm128_sweep.csv",
+                                                              "targetMhz":  "1785",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184808_newcard-suite-bgemm128_sweep.csv",
+                                                              "targetMhz":  "1890",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184808_newcard-suite-bgemm128_sweep.csv",
+                                                              "targetMhz":  "1995",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-184808_newcard-suite-bgemm128_sweep.csv",
+                                                              "targetMhz":  "2100",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185236_newcard-suite-bgemm256_sweep.csv",
+                                                              "targetMhz":  "840",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  34,
+                                                              "busSamples":  34
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185236_newcard-suite-bgemm256_sweep.csv",
+                                                              "targetMhz":  "945",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  30,
+                                                              "busSamples":  30
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185236_newcard-suite-bgemm256_sweep.csv",
+                                                              "targetMhz":  "1050",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  27,
+                                                              "busSamples":  27
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185236_newcard-suite-bgemm256_sweep.csv",
+                                                              "targetMhz":  "1155",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  24,
+                                                              "busSamples":  24
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185236_newcard-suite-bgemm256_sweep.csv",
+                                                              "targetMhz":  "1260",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  23,
+                                                              "busSamples":  23
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185236_newcard-suite-bgemm256_sweep.csv",
+                                                              "targetMhz":  "1365",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  21,
+                                                              "busSamples":  21
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185236_newcard-suite-bgemm256_sweep.csv",
+                                                              "targetMhz":  "1470",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  20,
+                                                              "busSamples":  20
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185236_newcard-suite-bgemm256_sweep.csv",
+                                                              "targetMhz":  "1575",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185236_newcard-suite-bgemm256_sweep.csv",
+                                                              "targetMhz":  "1680",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185236_newcard-suite-bgemm256_sweep.csv",
+                                                              "targetMhz":  "1785",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185236_newcard-suite-bgemm256_sweep.csv",
+                                                              "targetMhz":  "1890",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185236_newcard-suite-bgemm256_sweep.csv",
+                                                              "targetMhz":  "1995",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185236_newcard-suite-bgemm256_sweep.csv",
+                                                              "targetMhz":  "2100",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185720_newcard-suite-bgemm1024_sweep.csv",
+                                                              "targetMhz":  "840",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  35,
+                                                              "busSamples":  35
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185720_newcard-suite-bgemm1024_sweep.csv",
+                                                              "targetMhz":  "945",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  31,
+                                                              "busSamples":  31
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185720_newcard-suite-bgemm1024_sweep.csv",
+                                                              "targetMhz":  "1050",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  28,
+                                                              "busSamples":  28
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185720_newcard-suite-bgemm1024_sweep.csv",
+                                                              "targetMhz":  "1155",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  25,
+                                                              "busSamples":  25
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185720_newcard-suite-bgemm1024_sweep.csv",
+                                                              "targetMhz":  "1260",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  23,
+                                                              "busSamples":  23
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185720_newcard-suite-bgemm1024_sweep.csv",
+                                                              "targetMhz":  "1365",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  22,
+                                                              "busSamples":  22
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185720_newcard-suite-bgemm1024_sweep.csv",
+                                                              "targetMhz":  "1470",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185720_newcard-suite-bgemm1024_sweep.csv",
+                                                              "targetMhz":  "1575",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185720_newcard-suite-bgemm1024_sweep.csv",
+                                                              "targetMhz":  "1680",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185720_newcard-suite-bgemm1024_sweep.csv",
+                                                              "targetMhz":  "1785",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185720_newcard-suite-bgemm1024_sweep.csv",
+                                                              "targetMhz":  "1890",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185720_newcard-suite-bgemm1024_sweep.csv",
+                                                              "targetMhz":  "1995",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-185720_newcard-suite-bgemm1024_sweep.csv",
+                                                              "targetMhz":  "2100",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190209_newcard-suite-attention_sweep.csv",
+                                                              "targetMhz":  "840",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  39,
+                                                              "busSamples":  39
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190209_newcard-suite-attention_sweep.csv",
+                                                              "targetMhz":  "945",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  35,
+                                                              "busSamples":  35
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190209_newcard-suite-attention_sweep.csv",
+                                                              "targetMhz":  "1050",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  31,
+                                                              "busSamples":  31
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190209_newcard-suite-attention_sweep.csv",
+                                                              "targetMhz":  "1155",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  28,
+                                                              "busSamples":  28
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190209_newcard-suite-attention_sweep.csv",
+                                                              "targetMhz":  "1260",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  27,
+                                                              "busSamples":  27
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190209_newcard-suite-attention_sweep.csv",
+                                                              "targetMhz":  "1365",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  24,
+                                                              "busSamples":  24
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190209_newcard-suite-attention_sweep.csv",
+                                                              "targetMhz":  "1470",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  23,
+                                                              "busSamples":  23
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190209_newcard-suite-attention_sweep.csv",
+                                                              "targetMhz":  "1575",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  21,
+                                                              "busSamples":  21
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190209_newcard-suite-attention_sweep.csv",
+                                                              "targetMhz":  "1680",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  20,
+                                                              "busSamples":  20
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190209_newcard-suite-attention_sweep.csv",
+                                                              "targetMhz":  "1785",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190209_newcard-suite-attention_sweep.csv",
+                                                              "targetMhz":  "1890",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190209_newcard-suite-attention_sweep.csv",
+                                                              "targetMhz":  "1995",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190209_newcard-suite-attention_sweep.csv",
+                                                              "targetMhz":  "2100",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190716_newcard-suite-conv_sweep.csv",
+                                                              "targetMhz":  "840",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  31,
+                                                              "busSamples":  31
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190716_newcard-suite-conv_sweep.csv",
+                                                              "targetMhz":  "945",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  29,
+                                                              "busSamples":  29
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190716_newcard-suite-conv_sweep.csv",
+                                                              "targetMhz":  "1050",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  27,
+                                                              "busSamples":  27
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190716_newcard-suite-conv_sweep.csv",
+                                                              "targetMhz":  "1155",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  24,
+                                                              "busSamples":  24
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190716_newcard-suite-conv_sweep.csv",
+                                                              "targetMhz":  "1260",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  23,
+                                                              "busSamples":  23
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190716_newcard-suite-conv_sweep.csv",
+                                                              "targetMhz":  "1365",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  21,
+                                                              "busSamples":  21
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190716_newcard-suite-conv_sweep.csv",
+                                                              "targetMhz":  "1470",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  20,
+                                                              "busSamples":  20
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190716_newcard-suite-conv_sweep.csv",
+                                                              "targetMhz":  "1575",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190716_newcard-suite-conv_sweep.csv",
+                                                              "targetMhz":  "1680",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190716_newcard-suite-conv_sweep.csv",
+                                                              "targetMhz":  "1785",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190716_newcard-suite-conv_sweep.csv",
+                                                              "targetMhz":  "1890",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190716_newcard-suite-conv_sweep.csv",
+                                                              "targetMhz":  "1995",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-190716_newcard-suite-conv_sweep.csv",
+                                                              "targetMhz":  "2100",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-191202_newcard-suite-gemm_sweep.csv",
+                                                              "targetMhz":  "840",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  35,
+                                                              "busSamples":  35
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-191202_newcard-suite-gemm_sweep.csv",
+                                                              "targetMhz":  "945",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  31,
+                                                              "busSamples":  31
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-191202_newcard-suite-gemm_sweep.csv",
+                                                              "targetMhz":  "1050",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  28,
+                                                              "busSamples":  28
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-191202_newcard-suite-gemm_sweep.csv",
+                                                              "targetMhz":  "1155",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  26,
+                                                              "busSamples":  26
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-191202_newcard-suite-gemm_sweep.csv",
+                                                              "targetMhz":  "1260",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  23,
+                                                              "busSamples":  23
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-191202_newcard-suite-gemm_sweep.csv",
+                                                              "targetMhz":  "1365",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  21,
+                                                              "busSamples":  21
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-191202_newcard-suite-gemm_sweep.csv",
+                                                              "targetMhz":  "1470",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  20,
+                                                              "busSamples":  20
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-191202_newcard-suite-gemm_sweep.csv",
+                                                              "targetMhz":  "1575",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  19,
+                                                              "busSamples":  19
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-191202_newcard-suite-gemm_sweep.csv",
+                                                              "targetMhz":  "1680",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-191202_newcard-suite-gemm_sweep.csv",
+                                                              "targetMhz":  "1785",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-191202_newcard-suite-gemm_sweep.csv",
+                                                              "targetMhz":  "1890",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-191202_newcard-suite-gemm_sweep.csv",
+                                                              "targetMhz":  "1995",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          },
+                                                          {
+                                                              "sweep":  "D:\\headroom-kit\\results\\20261114-182038_newcard-suite\\20261114-191202_newcard-suite-gemm_sweep.csv",
+                                                              "targetMhz":  "2100",
+                                                              "status":  "quiet",
+                                                              "fpsMedian":  20.5,
+                                                              "busMedian":  0.0,
+                                                              "fpsSamples":  18,
+                                                              "busSamples":  18
+                                                          }
+                                                      ],
+                                          "checked":  156,
+                                          "flagged":  0,
+                                          "unchecked":  0,
+                                          "limitation":  "This screen is not a validated gate; quiet does not prove a clean run.",
+                                          "fpsColumnIndex":  356,
+                                          "busColumnIndex":  303
+                                      },
+                      "error":  null
+                  },
+                  {
+                      "key":  "suite/log-stop",
+                      "name":  "Stop HWiNFO log",
+                      "type":  "hwinfo-stop",
+                      "start":  "2026-11-14T19:16:53.1467543-08:00",
+                      "end":  "2026-11-14T19:17:02.4301198-08:00",
+                      "verdict":  "PASS",
+                      "witness":  {
+                                      "path":  "D:\\headroom-kit\\results\\hwinfo-bench-session-20261114-175732-newcard-suite.csv",
+                                      "mode":  "automatic"
+                                  },
+                      "desktopLoad":  null,
+                      "error":  null
+                  },
+                  {
+                      "key":  "cleanup/power",
+                      "name":  "Power limit is still the card default",
+                      "type":  "gate-power",
+                      "start":  "2026-11-14T19:17:02.5783758-08:00",
+                      "end":  "2026-11-14T19:17:02.7730588-08:00",
+                      "verdict":  "PASS",
+                      "witness":  {
+                                      "power":  [
+                                                    "220.00",
+                                                    "220.00",
+                                                    "240.00"
+                                                ],
+                                      "driver":  "621.24"
+                                  },
+                      "desktopLoad":  null,
+                      "error":  null
+                  }
+              ],
+    "revert":  null,
+    "error":  null,
+    "afterRevertHumanCompleted":  false,
+    "operatorMessage":  null,
+    "desktopPreflights":  [
+                              {
+                                  "snapshot":  {
+                                                   "foreground":  {
+                                                                      "handle":  198518,
+                                                                      "title":  "Headroom Bench",
+                                                                      "pid":  17488,
+                                                                      "process":  "powershell"
+                                                                  },
+                                                   "errors":  [
+
+                                                              ],
+                                                   "gpuUsers":  [
+
+                                                                ],
+                                                   "timestamp":  "2026-11-14T17:57:34.1514934-08:00",
+                                                   "mocked":  false
+                                               },
+                                  "key":  "session-start",
+                                  "minimizeKnownRenderers":  {
+                                                                 "mocked":  false,
+                                                                 "errors":  [
+
+                                                                            ],
+                                                                 "names":  [
+
+                                                                           ],
+                                                                 "windows":  [
+
+                                                                             ]
+                                                             }
+                              },
+                              {
+                                  "snapshot":  {
+                                                   "foreground":  {
+                                                                      "handle":  198518,
+                                                                      "title":  "Headroom Bench",
+                                                                      "pid":  17488,
+                                                                      "process":  "powershell"
+                                                                  },
+                                                   "errors":  [
+
+                                                              ],
+                                                   "gpuUsers":  [
+                                                                    {
+                                                                        "pid":  1328,
+                                                                        "percent":  7.6935424247040478,
+                                                                        "engine":  "3d",
+                                                                        "process":  "dwm"
+                                                                    },
+                                                                    {
+                                                                        "pid":  4,
+                                                                        "percent":  0.428465179922751,
+                                                                        "engine":  "copy",
+                                                                        "process":  "System"
+                                                                    },
+                                                                    {
+                                                                        "pid":  7932,
+                                                                        "percent":  0.305527837124607,
+                                                                        "engine":  "copy",
+                                                                        "process":  "explorer"
+                                                                    },
+                                                                    {
+                                                                        "pid":  7932,
+                                                                        "percent":  0.16110058369488955,
+                                                                        "engine":  "3d",
+                                                                        "process":  "explorer"
+                                                                    },
+                                                                    {
+                                                                        "pid":  1556,
+                                                                        "percent":  0.13979606654802454,
+                                                                        "engine":  "3d",
+                                                                        "process":  "csrss"
+                                                                    }
+                                                                ],
+                                                   "timestamp":  "2026-11-14T18:00:00.0075521-08:00",
+                                                   "mocked":  false
+                                               },
+                                  "key":  "dense-asc/sweep",
+                                  "minimizeKnownRenderers":  {
+                                                                 "mocked":  false,
+                                                                 "errors":  [
+
+                                                                            ],
+                                                                 "names":  [
+
+                                                                           ],
+                                                                 "windows":  [
+
+                                                                             ]
+                                                             }
+                              },
+                              {
+                                  "snapshot":  {
+                                                   "foreground":  {
+                                                                      "handle":  198518,
+                                                                      "title":  "Headroom Bench",
+                                                                      "pid":  17488,
+                                                                      "process":  "powershell"
+                                                                  },
+                                                   "errors":  [
+
+                                                              ],
+                                                   "gpuUsers":  [
+                                                                    {
+                                                                        "pid":  1556,
+                                                                        "percent":  0.11754766139588357,
+                                                                        "engine":  "3d",
+                                                                        "process":  "csrss"
+                                                                    }
+                                                                ],
+                                                   "timestamp":  "2026-11-14T18:10:08.0023292-08:00",
+                                                   "mocked":  false
+                                               },
+                                  "key":  "dense-desc/sweep",
+                                  "minimizeKnownRenderers":  {
+                                                                 "mocked":  false,
+                                                                 "errors":  [
+
+                                                                            ],
+                                                                 "names":  [
+
+                                                                           ],
+                                                                 "windows":  [
+
+                                                                             ]
+                                                             }
+                              },
+                              {
+                                  "snapshot":  {
+                                                   "foreground":  {
+                                                                      "handle":  198518,
+                                                                      "title":  "Headroom Bench",
+                                                                      "pid":  17488,
+                                                                      "process":  "powershell"
+                                                                  },
+                                                   "errors":  [
+
+                                                              ],
+                                                   "gpuUsers":  [
+                                                                    {
+                                                                        "pid":  1556,
+                                                                        "percent":  0.11461527540611499,
+                                                                        "engine":  "3d",
+                                                                        "process":  "csrss"
+                                                                    }
+                                                                ],
+                                                   "timestamp":  "2026-11-14T18:20:12.0577790-08:00",
+                                                   "mocked":  false
+                                               },
+                                  "key":  "suite/collect",
+                                  "minimizeKnownRenderers":  {
+                                                                 "mocked":  false,
+                                                                 "errors":  [
+
+                                                                            ],
+                                                                 "names":  [
+
+                                                                           ],
+                                                                 "windows":  [
+
+                                                                             ]
+                                                             }
+                              }
+                          ],
+    "gpuName":  "NVIDIA GeForce RTX 3070",
+    "gpuUuid":  "GPU-RTX3070-UNIT2",
+    "cleanupWarnings":  [
+
+                        ]
+}

@@ -1,0 +1,19 @@
+{
+  "disjoint": true,
+  "e1DecodedFloorEndMhz": 915,
+  "preSession": {
+    "A5b": "PASS",
+    "A5c": "PASS",
+    "A7-E1": "PASS",
+    "A7-E2": "PASS"
+  },
+  "written": "2026-11-05, before any section 23 session data",
+  "evidence": {
+    "disjoint": "A1 (more than 15 MHz from P1, next-record pairing): E1 = P5 changes 56 points, 450-793.75 mV; E2 = P3 changes 68 points, 812.5-1231.25 mV. Decoded from data/afterburner-profiles/rtx3070-20261104-p5-e1/ (e53642e), rechecked on the 5060 Ti PC.",
+    "e1DecodedFloorEndMhz": "P5's 743.75 mV point, next-record pairing (e53642e). The dense build check measured 930 MHz (51c51ef); the session's own dense sweep is what M1 uses.",
+    "A5b": "P3 at a 1260 MHz lock under gemm read a median 0.744 V over 16 samples (72bcb2b, 2026-11-04 19:56).",
+    "A5c": "PASS under Amendment 2's A5c': P5 matches stock at matched temperature at 840 MHz (f166b20 runs A/B against d782464 runs S-A/S-B); 1050 MHz read 0.756 V (911bcae). A5c as registered in Amendment 1 FAILED (0.750 V at 840 MHz, 911bcae).",
+    "A7-E1": "PASS under Amendment 3's A7': P5's soak is FLAGGED only by undecodable bits and one SwThermalSlowdown sample, both also in stock's soak (2f912f0 against 4316d8a). The logger's verdict stays FLAGGED.",
+    "A7-E2": "PASS under A7: P3's soak INCONCLUSIVE, undecodable bits only, the same bits as stock (72bcb2b against 4316d8a)."
+  }
+}

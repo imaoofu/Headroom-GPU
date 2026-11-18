@@ -35,7 +35,7 @@ the control cannot be scored, whatever its median shows. **That is not a failure
 | 3090 MHz | **−4.5%** |
 
 - **11 of 12 workloads lost 5.5–7.4%.** `copy`, the first sweep of the closing suite, lost 1.5%.
-- **The loss is largest at low clocks.** This is the desktop-contamination signature CLAUDE.md
+- **The loss is largest at low clocks.** This is the desktop contamination signature CLAUDE.md
   records (5.4.4, and the 9.4% level shift of 2026-09-18).
 - **The idle baseline before each p5b sweep rose to 2.6–6.0%**, against about 0–3% before p5a and
   P2 sweeps.

@@ -1,0 +1,3484 @@
+{
+  "reproduction": {
+    "p5": {
+      "source": "data\\afterburner-profiles\\rtx3070-20261104-p5-e1\\VEN_10DE&DEV_2484&SUBSYS_37513842&REV_A1&BUS_8&DEV_0&FN_0.cfg",
+      "base_slot": 1,
+      "historical_slot": 5,
+      "spec": "historical-p5-offsets.json",
+      "base_exact_sha256": "61554317ef1e2cfae24f5884a1041293b60072306cb9e9f878bcfb7dfaece23e",
+      "generated_curve_sha256": "b6b5306cd2189b7894fe6c6f36a474624882b5655b45208d493ab26ad1bd9fd9",
+      "committed_curve_sha256": "f135e55b9b8aa6de66c6cd76e563f507d1ddf3708ca1963477abab4b0777a78e",
+      "curve_byte_identical": false,
+      "different_blob_bytes": [
+        18,
+        30,
+        42,
+        54,
+        66,
+        78,
+        90,
+        102,
+        114,
+        126,
+        138,
+        150,
+        162,
+        174,
+        186,
+        197,
+        198,
+        210,
+        293,
+        294,
+        557,
+        558,
+        569,
+        570,
+        581,
+        582,
+        583,
+        594,
+        605,
+        606,
+        618,
+        629,
+        630,
+        641,
+        642,
+        653,
+        654,
+        665,
+        666,
+        677,
+        678,
+        1085,
+        1086,
+        1133,
+        1134,
+        1193,
+        1194
+      ],
+      "different_fields": [
+        {
+          "index": 0,
+          "voltage_mv": 450.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 16,
+          "generated": 210.0,
+          "committed": 360.0,
+          "delta": 150.0
+        },
+        {
+          "index": 1,
+          "voltage_mv": 456.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 28,
+          "generated": 210.0,
+          "committed": 360.0,
+          "delta": 150.0
+        },
+        {
+          "index": 2,
+          "voltage_mv": 462.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 40,
+          "generated": 210.0,
+          "committed": 360.0,
+          "delta": 150.0
+        },
+        {
+          "index": 3,
+          "voltage_mv": 468.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 52,
+          "generated": 210.0,
+          "committed": 360.0,
+          "delta": 150.0
+        },
+        {
+          "index": 4,
+          "voltage_mv": 475.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 64,
+          "generated": 210.0,
+          "committed": 360.0,
+          "delta": 150.0
+        },
+        {
+          "index": 5,
+          "voltage_mv": 481.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 76,
+          "generated": 210.0,
+          "committed": 360.0,
+          "delta": 150.0
+        },
+        {
+          "index": 6,
+          "voltage_mv": 487.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 88,
+          "generated": 210.0,
+          "committed": 360.0,
+          "delta": 150.0
+        },
+        {
+          "index": 7,
+          "voltage_mv": 493.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 100,
+          "generated": 210.0,
+          "committed": 360.0,
+          "delta": 150.0
+        },
+        {
+          "index": 8,
+          "voltage_mv": 500.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 112,
+          "generated": 210.0,
+          "committed": 360.0,
+          "delta": 150.0
+        },
+        {
+          "index": 9,
+          "voltage_mv": 506.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 124,
+          "generated": 210.0,
+          "committed": 360.0,
+          "delta": 150.0
+        },
+        {
+          "index": 10,
+          "voltage_mv": 512.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 136,
+          "generated": 210.0,
+          "committed": 360.0,
+          "delta": 150.0
+        },
+        {
+          "index": 11,
+          "voltage_mv": 518.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 148,
+          "generated": 210.0,
+          "committed": 360.0,
+          "delta": 150.0
+        },
+        {
+          "index": 12,
+          "voltage_mv": 525.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 160,
+          "generated": 210.0,
+          "committed": 360.0,
+          "delta": 150.0
+        },
+        {
+          "index": 13,
+          "voltage_mv": 531.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 172,
+          "generated": 210.0,
+          "committed": 360.0,
+          "delta": 150.0
+        },
+        {
+          "index": 14,
+          "voltage_mv": 537.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 184,
+          "generated": 240.0,
+          "committed": 360.0,
+          "delta": 120.0
+        },
+        {
+          "index": 15,
+          "voltage_mv": 543.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 196,
+          "generated": 285.0,
+          "committed": 360.0,
+          "delta": 75.0
+        },
+        {
+          "index": 16,
+          "voltage_mv": 550.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 208,
+          "generated": 330.0,
+          "committed": 360.0,
+          "delta": 30.0
+        },
+        {
+          "index": 23,
+          "voltage_mv": 593.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 292,
+          "generated": 600.0,
+          "committed": 615.0,
+          "delta": 15.0
+        },
+        {
+          "index": 45,
+          "voltage_mv": 731.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 556,
+          "generated": 1245.0,
+          "committed": 1590.0,
+          "delta": 345.0
+        },
+        {
+          "index": 46,
+          "voltage_mv": 737.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 568,
+          "generated": 1260.0,
+          "committed": 1925.0,
+          "delta": 665.0
+        },
+        {
+          "index": 47,
+          "voltage_mv": 743.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 580,
+          "generated": 1290.0,
+          "committed": 2465.0,
+          "delta": 1175.0
+        },
+        {
+          "index": 48,
+          "voltage_mv": 750.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 592,
+          "generated": 1305.0,
+          "committed": 1681.0,
+          "delta": 376.0
+        },
+        {
+          "index": 49,
+          "voltage_mv": 756.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 604,
+          "generated": 1320.0,
+          "committed": 1343.0,
+          "delta": 23.0
+        },
+        {
+          "index": 50,
+          "voltage_mv": 762.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 616,
+          "generated": 1350.0,
+          "committed": 1430.0,
+          "delta": 80.0
+        },
+        {
+          "index": 51,
+          "voltage_mv": 768.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 628,
+          "generated": 1365.0,
+          "committed": 1392.0,
+          "delta": 27.0
+        },
+        {
+          "index": 52,
+          "voltage_mv": 775.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 640,
+          "generated": 1380.0,
+          "committed": 1455.0,
+          "delta": 75.0
+        },
+        {
+          "index": 53,
+          "voltage_mv": 781.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 652,
+          "generated": 1395.0,
+          "committed": 1383.0,
+          "delta": -12.0
+        },
+        {
+          "index": 54,
+          "voltage_mv": 787.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 664,
+          "generated": 1410.0,
+          "committed": 1449.0,
+          "delta": 39.0
+        },
+        {
+          "index": 55,
+          "voltage_mv": 793.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 676,
+          "generated": 1440.0,
+          "committed": 1485.0,
+          "delta": 45.0
+        },
+        {
+          "index": 89,
+          "voltage_mv": 1006.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 1084,
+          "generated": 1875.0,
+          "committed": 1860.0,
+          "delta": -15.0
+        },
+        {
+          "index": 93,
+          "voltage_mv": 1031.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 1132,
+          "generated": 1905.0,
+          "committed": 1890.0,
+          "delta": -15.0
+        },
+        {
+          "index": 98,
+          "voltage_mv": 1062.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 1192,
+          "generated": 1935.0,
+          "committed": 1920.0,
+          "delta": -15.0
+        }
+      ],
+      "scalar_differences": {
+        "CoreClkBoost": {
+          "generated": "0",
+          "committed": "-502296"
+        }
+      },
+      "offsets_all_identical": true,
+      "tail_after_repeat_identical": true,
+      "verification": {
+        "changes": [
+          {
+            "index": 1,
+            "voltage_mv": 456.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 2,
+            "voltage_mv": 462.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 3,
+            "voltage_mv": 468.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 4,
+            "voltage_mv": 475.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 5,
+            "voltage_mv": 481.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 6,
+            "voltage_mv": 487.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 7,
+            "voltage_mv": 493.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 8,
+            "voltage_mv": 500.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 9,
+            "voltage_mv": 506.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 10,
+            "voltage_mv": 512.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 11,
+            "voltage_mv": 518.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 12,
+            "voltage_mv": 525.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 13,
+            "voltage_mv": 531.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 14,
+            "voltage_mv": 537.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 15,
+            "voltage_mv": 543.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 16,
+            "voltage_mv": 550.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 17,
+            "voltage_mv": 556.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 18,
+            "voltage_mv": 562.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 19,
+            "voltage_mv": 568.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 20,
+            "voltage_mv": 575.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 21,
+            "voltage_mv": 581.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 22,
+            "voltage_mv": 587.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 23,
+            "voltage_mv": 593.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 24,
+            "voltage_mv": 600.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 25,
+            "voltage_mv": 606.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 26,
+            "voltage_mv": 612.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 27,
+            "voltage_mv": 618.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 28,
+            "voltage_mv": 625.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 29,
+            "voltage_mv": 631.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 30,
+            "voltage_mv": 637.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 31,
+            "voltage_mv": 643.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 32,
+            "voltage_mv": 650.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 33,
+            "voltage_mv": 656.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 34,
+            "voltage_mv": 662.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 35,
+            "voltage_mv": 668.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 36,
+            "voltage_mv": 675.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 37,
+            "voltage_mv": 681.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 38,
+            "voltage_mv": 687.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 39,
+            "voltage_mv": 693.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 40,
+            "voltage_mv": 700.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 41,
+            "voltage_mv": 706.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 42,
+            "voltage_mv": 712.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 43,
+            "voltage_mv": 718.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 44,
+            "voltage_mv": 725.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 45,
+            "voltage_mv": 731.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -345.0
+          },
+          {
+            "index": 46,
+            "voltage_mv": 737.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -705.0
+          },
+          {
+            "index": 47,
+            "voltage_mv": 743.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -1040.0
+          },
+          {
+            "index": 48,
+            "voltage_mv": 750.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -1550.0
+          },
+          {
+            "index": 49,
+            "voltage_mv": 756.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -706.0
+          },
+          {
+            "index": 50,
+            "voltage_mv": 762.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -308.0
+          },
+          {
+            "index": 51,
+            "voltage_mv": 768.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -335.0
+          },
+          {
+            "index": 52,
+            "voltage_mv": 775.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -237.0
+          },
+          {
+            "index": 53,
+            "voltage_mv": 781.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -240.0
+          },
+          {
+            "index": 54,
+            "voltage_mv": 787.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -108.0
+          },
+          {
+            "index": 55,
+            "voltage_mv": 793.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -114.0
+          },
+          {
+            "index": 56,
+            "voltage_mv": 800.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -90.0
+          }
+        ],
+        "selected_count": 56,
+        "changed_file_bytes": 270,
+        "outside_spec_changed": false,
+        "tail_slot_changed": false,
+        "created_boundaries_mv": [
+          [
+            450.0,
+            456.25
+          ],
+          [
+            731.25,
+            737.5
+          ],
+          [
+            737.5,
+            743.75
+          ],
+          [
+            743.75,
+            750.0
+          ],
+          [
+            750.0,
+            756.25
+          ],
+          [
+            756.25,
+            762.5
+          ],
+          [
+            762.5,
+            768.75
+          ],
+          [
+            768.75,
+            775.0
+          ],
+          [
+            775.0,
+            781.25
+          ],
+          [
+            781.25,
+            787.5
+          ],
+          [
+            787.5,
+            793.75
+          ],
+          [
+            793.75,
+            800.0
+          ],
+          [
+            800.0,
+            806.25
+          ]
+        ],
+        "all_boundaries_mv": [
+          [
+            450.0,
+            456.25
+          ],
+          [
+            731.25,
+            737.5
+          ],
+          [
+            737.5,
+            743.75
+          ],
+          [
+            743.75,
+            750.0
+          ],
+          [
+            750.0,
+            756.25
+          ],
+          [
+            756.25,
+            762.5
+          ],
+          [
+            762.5,
+            768.75
+          ],
+          [
+            768.75,
+            775.0
+          ],
+          [
+            775.0,
+            781.25
+          ],
+          [
+            781.25,
+            787.5
+          ],
+          [
+            787.5,
+            793.75
+          ],
+          [
+            793.75,
+            800.0
+          ],
+          [
+            800.0,
+            806.25
+          ]
+        ],
+        "next_pair_changes_outside_spec_mv": [
+          450.0
+        ],
+        "sha256": "2a73a639defcab779cd28835db6da2bda56e64bfd4fb611e672d6462ea7a2107"
+      },
+      "limit": "This recipe transcribes historical stored offsets, not a new E2 dose or an independent derivation of editor normalization. Bases and scalar controls are deliberately not transplanted."
+    },
+    "p3": {
+      "source": "data\\afterburner-profiles\\rtx3070-20261104-p5-e1\\VEN_10DE&DEV_2484&SUBSYS_37513842&REV_A1&BUS_8&DEV_0&FN_0.cfg",
+      "base_slot": 1,
+      "historical_slot": 3,
+      "spec": "historical-p3-offsets.json",
+      "base_exact_sha256": "61554317ef1e2cfae24f5884a1041293b60072306cb9e9f878bcfb7dfaece23e",
+      "generated_curve_sha256": "b426b33b5e3abb3575623d9b7adf4d5d24b4cba22211de1b14703e98d7945634",
+      "committed_curve_sha256": "33cf241fab9277dbae5e9e2a908d89c386866ee7e67c2223891b4e1e6ba053e2",
+      "curve_byte_identical": false,
+      "different_blob_bytes": [
+        186,
+        197,
+        198,
+        209,
+        210,
+        221,
+        222,
+        245,
+        246,
+        257,
+        258,
+        281,
+        282,
+        293,
+        294,
+        317,
+        318,
+        329,
+        330,
+        413,
+        414,
+        425,
+        426,
+        617,
+        618,
+        677,
+        678,
+        701,
+        702,
+        713,
+        714,
+        725,
+        726,
+        737,
+        738,
+        750,
+        761,
+        762,
+        773,
+        774,
+        785,
+        786,
+        797,
+        798,
+        809,
+        810,
+        821,
+        822,
+        833,
+        834,
+        846,
+        857,
+        858,
+        869,
+        870,
+        881,
+        882,
+        893,
+        894,
+        905,
+        906,
+        917,
+        918,
+        929,
+        930,
+        941,
+        942,
+        989,
+        990,
+        1025,
+        1026,
+        1049,
+        1050,
+        1073,
+        1074,
+        1085,
+        1086,
+        1097,
+        1098,
+        1109,
+        1110,
+        1121,
+        1122,
+        1133,
+        1134,
+        1145,
+        1146,
+        1169,
+        1170,
+        1193,
+        1194,
+        1205,
+        1206,
+        1241,
+        1242,
+        1253,
+        1254,
+        1289,
+        1290,
+        1301,
+        1302,
+        1313,
+        1314,
+        1325,
+        1326,
+        1337,
+        1338
+      ],
+      "different_fields": [
+        {
+          "index": 14,
+          "voltage_mv": 537.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 184,
+          "generated": 240.0,
+          "committed": 255.0,
+          "delta": 15.0
+        },
+        {
+          "index": 15,
+          "voltage_mv": 543.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 196,
+          "generated": 285.0,
+          "committed": 300.0,
+          "delta": 15.0
+        },
+        {
+          "index": 16,
+          "voltage_mv": 550.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 208,
+          "generated": 330.0,
+          "committed": 345.0,
+          "delta": 15.0
+        },
+        {
+          "index": 17,
+          "voltage_mv": 556.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 220,
+          "generated": 375.0,
+          "committed": 390.0,
+          "delta": 15.0
+        },
+        {
+          "index": 19,
+          "voltage_mv": 568.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 244,
+          "generated": 450.0,
+          "committed": 465.0,
+          "delta": 15.0
+        },
+        {
+          "index": 20,
+          "voltage_mv": 575.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 256,
+          "generated": 495.0,
+          "committed": 510.0,
+          "delta": 15.0
+        },
+        {
+          "index": 22,
+          "voltage_mv": 587.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 280,
+          "generated": 570.0,
+          "committed": 585.0,
+          "delta": 15.0
+        },
+        {
+          "index": 23,
+          "voltage_mv": 593.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 292,
+          "generated": 600.0,
+          "committed": 615.0,
+          "delta": 15.0
+        },
+        {
+          "index": 25,
+          "voltage_mv": 606.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 316,
+          "generated": 675.0,
+          "committed": 690.0,
+          "delta": 15.0
+        },
+        {
+          "index": 26,
+          "voltage_mv": 612.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 328,
+          "generated": 705.0,
+          "committed": 720.0,
+          "delta": 15.0
+        },
+        {
+          "index": 33,
+          "voltage_mv": 656.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 412,
+          "generated": 915.0,
+          "committed": 930.0,
+          "delta": 15.0
+        },
+        {
+          "index": 34,
+          "voltage_mv": 662.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 424,
+          "generated": 945.0,
+          "committed": 960.0,
+          "delta": 15.0
+        },
+        {
+          "index": 50,
+          "voltage_mv": 762.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 616,
+          "generated": 1350.0,
+          "committed": 1335.0,
+          "delta": -15.0
+        },
+        {
+          "index": 55,
+          "voltage_mv": 793.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 676,
+          "generated": 1440.0,
+          "committed": 1425.0,
+          "delta": -15.0
+        },
+        {
+          "index": 57,
+          "voltage_mv": 806.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 700,
+          "generated": 1470.0,
+          "committed": 1770.0,
+          "delta": 300.0
+        },
+        {
+          "index": 58,
+          "voltage_mv": 812.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 712,
+          "generated": 1485.0,
+          "committed": 1770.0,
+          "delta": 285.0
+        },
+        {
+          "index": 59,
+          "voltage_mv": 818.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 724,
+          "generated": 1500.0,
+          "committed": 1770.0,
+          "delta": 270.0
+        },
+        {
+          "index": 60,
+          "voltage_mv": 825.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 736,
+          "generated": 1515.0,
+          "committed": 1770.0,
+          "delta": 255.0
+        },
+        {
+          "index": 61,
+          "voltage_mv": 831.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 748,
+          "generated": 1530.0,
+          "committed": 1770.0,
+          "delta": 240.0
+        },
+        {
+          "index": 62,
+          "voltage_mv": 837.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 760,
+          "generated": 1545.0,
+          "committed": 1770.0,
+          "delta": 225.0
+        },
+        {
+          "index": 63,
+          "voltage_mv": 843.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 772,
+          "generated": 1560.0,
+          "committed": 1770.0,
+          "delta": 210.0
+        },
+        {
+          "index": 64,
+          "voltage_mv": 850.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 784,
+          "generated": 1575.0,
+          "committed": 1770.0,
+          "delta": 195.0
+        },
+        {
+          "index": 65,
+          "voltage_mv": 856.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 796,
+          "generated": 1590.0,
+          "committed": 1770.0,
+          "delta": 180.0
+        },
+        {
+          "index": 66,
+          "voltage_mv": 862.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 808,
+          "generated": 1605.0,
+          "committed": 1770.0,
+          "delta": 165.0
+        },
+        {
+          "index": 67,
+          "voltage_mv": 868.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 820,
+          "generated": 1620.0,
+          "committed": 1770.0,
+          "delta": 150.0
+        },
+        {
+          "index": 68,
+          "voltage_mv": 875.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 832,
+          "generated": 1635.0,
+          "committed": 1770.0,
+          "delta": 135.0
+        },
+        {
+          "index": 69,
+          "voltage_mv": 881.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 844,
+          "generated": 1650.0,
+          "committed": 1770.0,
+          "delta": 120.0
+        },
+        {
+          "index": 70,
+          "voltage_mv": 887.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 856,
+          "generated": 1665.0,
+          "committed": 1770.0,
+          "delta": 105.0
+        },
+        {
+          "index": 71,
+          "voltage_mv": 893.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 868,
+          "generated": 1680.0,
+          "committed": 1770.0,
+          "delta": 90.0
+        },
+        {
+          "index": 72,
+          "voltage_mv": 900.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 880,
+          "generated": 1695.0,
+          "committed": 1770.0,
+          "delta": 75.0
+        },
+        {
+          "index": 73,
+          "voltage_mv": 906.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 892,
+          "generated": 1710.0,
+          "committed": 1770.0,
+          "delta": 60.0
+        },
+        {
+          "index": 74,
+          "voltage_mv": 912.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 904,
+          "generated": 1710.0,
+          "committed": 1770.0,
+          "delta": 60.0
+        },
+        {
+          "index": 75,
+          "voltage_mv": 918.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 916,
+          "generated": 1725.0,
+          "committed": 1770.0,
+          "delta": 45.0
+        },
+        {
+          "index": 76,
+          "voltage_mv": 925.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 928,
+          "generated": 1740.0,
+          "committed": 1770.0,
+          "delta": 30.0
+        },
+        {
+          "index": 77,
+          "voltage_mv": 931.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 940,
+          "generated": 1755.0,
+          "committed": 1770.0,
+          "delta": 15.0
+        },
+        {
+          "index": 81,
+          "voltage_mv": 956.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 988,
+          "generated": 1800.0,
+          "committed": 1785.0,
+          "delta": -15.0
+        },
+        {
+          "index": 84,
+          "voltage_mv": 975.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 1024,
+          "generated": 1830.0,
+          "committed": 1815.0,
+          "delta": -15.0
+        },
+        {
+          "index": 86,
+          "voltage_mv": 987.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 1048,
+          "generated": 1845.0,
+          "committed": 1830.0,
+          "delta": -15.0
+        },
+        {
+          "index": 88,
+          "voltage_mv": 1000.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 1072,
+          "generated": 1860.0,
+          "committed": 1845.0,
+          "delta": -15.0
+        },
+        {
+          "index": 89,
+          "voltage_mv": 1006.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 1084,
+          "generated": 1875.0,
+          "committed": 1860.0,
+          "delta": -15.0
+        },
+        {
+          "index": 90,
+          "voltage_mv": 1012.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 1096,
+          "generated": 1875.0,
+          "committed": 1860.0,
+          "delta": -15.0
+        },
+        {
+          "index": 91,
+          "voltage_mv": 1018.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 1108,
+          "generated": 1890.0,
+          "committed": 1875.0,
+          "delta": -15.0
+        },
+        {
+          "index": 92,
+          "voltage_mv": 1025.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 1120,
+          "generated": 1890.0,
+          "committed": 1875.0,
+          "delta": -15.0
+        },
+        {
+          "index": 93,
+          "voltage_mv": 1031.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 1132,
+          "generated": 1905.0,
+          "committed": 1890.0,
+          "delta": -15.0
+        },
+        {
+          "index": 94,
+          "voltage_mv": 1037.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 1144,
+          "generated": 1905.0,
+          "committed": 1890.0,
+          "delta": -15.0
+        },
+        {
+          "index": 96,
+          "voltage_mv": 1050.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 1168,
+          "generated": 1920.0,
+          "committed": 1905.0,
+          "delta": -15.0
+        },
+        {
+          "index": 98,
+          "voltage_mv": 1062.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 1192,
+          "generated": 1935.0,
+          "committed": 1920.0,
+          "delta": -15.0
+        },
+        {
+          "index": 99,
+          "voltage_mv": 1068.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 1204,
+          "generated": 1935.0,
+          "committed": 1920.0,
+          "delta": -15.0
+        },
+        {
+          "index": 102,
+          "voltage_mv": 1087.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 1240,
+          "generated": 1950.0,
+          "committed": 1935.0,
+          "delta": -15.0
+        },
+        {
+          "index": 103,
+          "voltage_mv": 1093.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 1252,
+          "generated": 1950.0,
+          "committed": 1935.0,
+          "delta": -15.0
+        },
+        {
+          "index": 106,
+          "voltage_mv": 1112.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 1288,
+          "generated": 1965.0,
+          "committed": 1950.0,
+          "delta": -15.0
+        },
+        {
+          "index": 107,
+          "voltage_mv": 1118.75,
+          "field": "base_mhz",
+          "blob_byte_offset": 1300,
+          "generated": 1965.0,
+          "committed": 1950.0,
+          "delta": -15.0
+        },
+        {
+          "index": 108,
+          "voltage_mv": 1125.0,
+          "field": "base_mhz",
+          "blob_byte_offset": 1312,
+          "generated": 1965.0,
+          "committed": 1950.0,
+          "delta": -15.0
+        },
+        {
+          "index": 109,
+          "voltage_mv": 1131.25,
+          "field": "base_mhz",
+          "blob_byte_offset": 1324,
+          "generated": 1965.0,
+          "committed": 1950.0,
+          "delta": -15.0
+        },
+        {
+          "index": 110,
+          "voltage_mv": 1137.5,
+          "field": "base_mhz",
+          "blob_byte_offset": 1336,
+          "generated": 1965.0,
+          "committed": 1950.0,
+          "delta": -15.0
+        }
+      ],
+      "scalar_differences": {
+        "CoreClkBoost": {
+          "generated": "0",
+          "committed": "-315000"
+        }
+      },
+      "offsets_all_identical": true,
+      "tail_after_repeat_identical": true,
+      "verification": {
+        "changes": [
+          {
+            "index": 58,
+            "voltage_mv": 812.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 59,
+            "voltage_mv": 818.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 60,
+            "voltage_mv": 825.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 61,
+            "voltage_mv": 831.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 62,
+            "voltage_mv": 837.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 63,
+            "voltage_mv": 843.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 64,
+            "voltage_mv": 850.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 65,
+            "voltage_mv": 856.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 66,
+            "voltage_mv": 862.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 67,
+            "voltage_mv": 868.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 68,
+            "voltage_mv": 875.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 69,
+            "voltage_mv": 881.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 70,
+            "voltage_mv": 887.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 71,
+            "voltage_mv": 893.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 72,
+            "voltage_mv": 900.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 73,
+            "voltage_mv": 906.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 74,
+            "voltage_mv": 912.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 75,
+            "voltage_mv": 918.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 76,
+            "voltage_mv": 925.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 77,
+            "voltage_mv": 931.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 78,
+            "voltage_mv": 937.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 79,
+            "voltage_mv": 943.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 80,
+            "voltage_mv": 950.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 81,
+            "voltage_mv": 956.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 82,
+            "voltage_mv": 962.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 83,
+            "voltage_mv": 968.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 84,
+            "voltage_mv": 975.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 85,
+            "voltage_mv": 981.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 86,
+            "voltage_mv": 987.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 87,
+            "voltage_mv": 993.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 88,
+            "voltage_mv": 1000.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 89,
+            "voltage_mv": 1006.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 90,
+            "voltage_mv": 1012.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 91,
+            "voltage_mv": 1018.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 92,
+            "voltage_mv": 1025.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 93,
+            "voltage_mv": 1031.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 94,
+            "voltage_mv": 1037.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 95,
+            "voltage_mv": 1043.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 96,
+            "voltage_mv": 1050.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 97,
+            "voltage_mv": 1056.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 98,
+            "voltage_mv": 1062.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 99,
+            "voltage_mv": 1068.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 100,
+            "voltage_mv": 1075.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 101,
+            "voltage_mv": 1081.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 102,
+            "voltage_mv": 1087.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 103,
+            "voltage_mv": 1093.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 104,
+            "voltage_mv": 1100.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 105,
+            "voltage_mv": 1106.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 106,
+            "voltage_mv": 1112.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 107,
+            "voltage_mv": 1118.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 108,
+            "voltage_mv": 1125.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 109,
+            "voltage_mv": 1131.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 110,
+            "voltage_mv": 1137.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 111,
+            "voltage_mv": 1143.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 112,
+            "voltage_mv": 1150.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 113,
+            "voltage_mv": 1156.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 114,
+            "voltage_mv": 1162.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 115,
+            "voltage_mv": 1168.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 116,
+            "voltage_mv": 1175.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 117,
+            "voltage_mv": 1181.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 118,
+            "voltage_mv": 1187.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 119,
+            "voltage_mv": 1193.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 120,
+            "voltage_mv": 1200.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 121,
+            "voltage_mv": 1206.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 122,
+            "voltage_mv": 1212.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 123,
+            "voltage_mv": 1218.75,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 124,
+            "voltage_mv": 1225.0,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 125,
+            "voltage_mv": 1231.25,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          },
+          {
+            "index": 126,
+            "voltage_mv": 1237.5,
+            "old_offset_mhz": 0.0,
+            "new_offset_mhz": -315.0
+          }
+        ],
+        "selected_count": 69,
+        "changed_file_bytes": 350,
+        "outside_spec_changed": false,
+        "tail_slot_changed": true,
+        "created_boundaries_mv": [
+          [
+            806.25,
+            812.5
+          ]
+        ],
+        "all_boundaries_mv": [
+          [
+            806.25,
+            812.5
+          ]
+        ],
+        "next_pair_changes_outside_spec_mv": [
+          806.25
+        ],
+        "sha256": "91cd80c9819bb6f13b2c213a93a4270ed8786beb9abab085e571ef6e01eb2403"
+      },
+      "limit": "This recipe transcribes historical stored offsets, not a new E2 dose or an independent derivation of editor normalization. Bases and scalar controls are deliberately not transplanted."
+    },
+    "historical_overlap_threshold_15": {
+      "stored_offsets": {
+        "first_changed_mv": [
+          456.25,
+          462.5,
+          468.75,
+          475.0,
+          481.25,
+          487.5,
+          493.75,
+          500.0,
+          506.25,
+          512.5,
+          518.75,
+          525.0,
+          531.25,
+          537.5,
+          543.75,
+          550.0,
+          556.25,
+          562.5,
+          568.75,
+          575.0,
+          581.25,
+          587.5,
+          593.75,
+          600.0,
+          606.25,
+          612.5,
+          618.75,
+          625.0,
+          631.25,
+          637.5,
+          643.75,
+          650.0,
+          656.25,
+          662.5,
+          668.75,
+          675.0,
+          681.25,
+          687.5,
+          693.75,
+          700.0,
+          706.25,
+          712.5,
+          718.75,
+          725.0,
+          731.25,
+          737.5,
+          743.75,
+          750.0,
+          756.25,
+          762.5,
+          768.75,
+          775.0,
+          781.25,
+          787.5,
+          793.75,
+          800.0
+        ],
+        "second_changed_mv": [
+          812.5,
+          818.75,
+          825.0,
+          831.25,
+          837.5,
+          843.75,
+          850.0,
+          856.25,
+          862.5,
+          868.75,
+          875.0,
+          881.25,
+          887.5,
+          893.75,
+          900.0,
+          906.25,
+          912.5,
+          918.75,
+          925.0,
+          931.25,
+          937.5,
+          943.75,
+          950.0,
+          956.25,
+          962.5,
+          968.75,
+          975.0,
+          981.25,
+          987.5,
+          993.75,
+          1000.0,
+          1006.25,
+          1012.5,
+          1018.75,
+          1025.0,
+          1031.25,
+          1037.5,
+          1043.75,
+          1050.0,
+          1056.25,
+          1062.5,
+          1068.75,
+          1075.0,
+          1081.25,
+          1087.5,
+          1093.75,
+          1100.0,
+          1106.25,
+          1112.5,
+          1118.75,
+          1125.0,
+          1131.25,
+          1137.5,
+          1143.75,
+          1150.0,
+          1156.25,
+          1162.5,
+          1168.75,
+          1175.0,
+          1181.25,
+          1187.5,
+          1193.75,
+          1200.0,
+          1206.25,
+          1212.5,
+          1218.75,
+          1225.0,
+          1231.25,
+          1237.5
+        ],
+        "overlap_mv": [],
+        "disjoint": true,
+        "second_protected_changes_mv": []
+      },
+      "stored_records": {
+        "first_changed_mv": [
+          450.0,
+          456.25,
+          462.5,
+          468.75,
+          475.0,
+          481.25,
+          487.5,
+          493.75,
+          500.0,
+          506.25,
+          512.5,
+          518.75,
+          525.0,
+          531.25,
+          537.5,
+          543.75,
+          550.0,
+          556.25,
+          562.5,
+          568.75,
+          575.0,
+          581.25,
+          587.5,
+          593.75,
+          600.0,
+          606.25,
+          612.5,
+          618.75,
+          625.0,
+          631.25,
+          637.5,
+          643.75,
+          650.0,
+          656.25,
+          662.5,
+          668.75,
+          675.0,
+          681.25,
+          687.5,
+          693.75,
+          700.0,
+          706.25,
+          712.5,
+          718.75,
+          725.0,
+          731.25,
+          737.5,
+          743.75,
+          750.0,
+          756.25,
+          762.5,
+          768.75,
+          775.0,
+          781.25,
+          787.5,
+          793.75,
+          800.0,
+          1006.25,
+          1031.25,
+          1062.5
+        ],
+        "second_changed_mv": [
+          537.5,
+          543.75,
+          550.0,
+          556.25,
+          568.75,
+          575.0,
+          587.5,
+          593.75,
+          606.25,
+          612.5,
+          656.25,
+          662.5,
+          762.5,
+          793.75,
+          806.25,
+          812.5,
+          818.75,
+          825.0,
+          831.25,
+          837.5,
+          843.75,
+          850.0,
+          856.25,
+          862.5,
+          868.75,
+          875.0,
+          881.25,
+          887.5,
+          893.75,
+          900.0,
+          906.25,
+          912.5,
+          918.75,
+          925.0,
+          931.25,
+          937.5,
+          943.75,
+          950.0,
+          956.25,
+          962.5,
+          968.75,
+          975.0,
+          981.25,
+          987.5,
+          993.75,
+          1000.0,
+          1006.25,
+          1012.5,
+          1018.75,
+          1025.0,
+          1031.25,
+          1037.5,
+          1043.75,
+          1050.0,
+          1056.25,
+          1062.5,
+          1068.75,
+          1075.0,
+          1081.25,
+          1087.5,
+          1093.75,
+          1100.0,
+          1106.25,
+          1112.5,
+          1118.75,
+          1125.0,
+          1131.25,
+          1137.5,
+          1143.75,
+          1150.0,
+          1156.25,
+          1162.5,
+          1168.75,
+          1175.0,
+          1181.25,
+          1187.5,
+          1193.75,
+          1200.0,
+          1206.25,
+          1212.5,
+          1218.75,
+          1225.0,
+          1231.25,
+          1237.5
+        ],
+        "overlap_mv": [
+          537.5,
+          543.75,
+          550.0,
+          556.25,
+          568.75,
+          575.0,
+          587.5,
+          593.75,
+          606.25,
+          612.5,
+          656.25,
+          662.5,
+          762.5,
+          793.75,
+          1006.25,
+          1031.25,
+          1062.5
+        ],
+        "disjoint": false,
+        "second_protected_changes_mv": [
+          537.5,
+          543.75,
+          550.0,
+          556.25,
+          568.75,
+          575.0,
+          587.5,
+          593.75,
+          606.25,
+          612.5,
+          656.25,
+          662.5,
+          762.5,
+          793.75
+        ]
+      },
+      "next_record_clock": {
+        "first_changed_mv": [
+          450.0,
+          456.25,
+          462.5,
+          468.75,
+          475.0,
+          481.25,
+          487.5,
+          493.75,
+          500.0,
+          506.25,
+          512.5,
+          518.75,
+          525.0,
+          531.25,
+          537.5,
+          543.75,
+          550.0,
+          556.25,
+          562.5,
+          568.75,
+          575.0,
+          581.25,
+          587.5,
+          593.75,
+          600.0,
+          606.25,
+          612.5,
+          618.75,
+          625.0,
+          631.25,
+          637.5,
+          643.75,
+          650.0,
+          656.25,
+          662.5,
+          668.75,
+          675.0,
+          681.25,
+          687.5,
+          693.75,
+          700.0,
+          706.25,
+          712.5,
+          718.75,
+          725.0,
+          731.25,
+          737.5,
+          743.75,
+          750.0,
+          756.25,
+          762.5,
+          768.75,
+          775.0,
+          781.25,
+          787.5,
+          793.75
+        ],
+        "second_changed_mv": [
+          812.5,
+          818.75,
+          825.0,
+          831.25,
+          837.5,
+          843.75,
+          850.0,
+          856.25,
+          862.5,
+          868.75,
+          875.0,
+          881.25,
+          887.5,
+          893.75,
+          900.0,
+          906.25,
+          912.5,
+          918.75,
+          925.0,
+          931.25,
+          937.5,
+          943.75,
+          950.0,
+          956.25,
+          962.5,
+          968.75,
+          975.0,
+          981.25,
+          987.5,
+          993.75,
+          1000.0,
+          1006.25,
+          1012.5,
+          1018.75,
+          1025.0,
+          1031.25,
+          1037.5,
+          1043.75,
+          1050.0,
+          1056.25,
+          1062.5,
+          1068.75,
+          1075.0,
+          1081.25,
+          1087.5,
+          1093.75,
+          1100.0,
+          1106.25,
+          1112.5,
+          1118.75,
+          1125.0,
+          1131.25,
+          1137.5,
+          1143.75,
+          1150.0,
+          1156.25,
+          1162.5,
+          1168.75,
+          1175.0,
+          1181.25,
+          1187.5,
+          1193.75,
+          1200.0,
+          1206.25,
+          1212.5,
+          1218.75,
+          1225.0,
+          1231.25
+        ],
+        "overlap_mv": [],
+        "disjoint": true,
+        "second_protected_changes_mv": []
+      },
+      "next_record_threshold_mhz": 15.0,
+      "next_record_omitted_last_mv": 1237.5
+    }
+  },
+  "integrity": {
+    "stores": [
+      {
+        "path": "data\\afterburner-profiles\\3070ti-profiles-20260923\\VEN_10DE&DEV_2482&SUBSYS_408F1458&REV_A1&BUS_43&DEV_0&FN_0.cfg",
+        "exact_sha256": "1b08c2d0854460ff548861fe1534d90073cd6ffd5f85c2310e147044cdb187f9",
+        "curves": [
+          {
+            "section": "Profile2",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "0020df440000a6420020df440000a6420020df440000ac420020df440000ac4200e0c4440000b44200e0c4440000b44200000000000000000000000000000000"
+          },
+          {
+            "section": "Profile1",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "0020df440000a6420020df440000a6420020df440000ac420020df440000ac4200e0c4440000b44200e0c4440000b44200000000000000000000000000000000"
+          },
+          {
+            "section": "Profile3",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "0020df440000a6420020df440000a6420020df440000ac420020df440000ac4200e0c4440000b44200e0c4440000b44200000000000000000000000000000000"
+          }
+        ],
+        "named_integrity_candidates": {}
+      },
+      {
+        "path": "data\\afterburner-profiles\\3070ti-profiles-20260924-afterburner-rewrite\\VEN_10DE&DEV_2482&SUBSYS_408F1458&REV_A1&BUS_43&DEV_0&FN_0.cfg",
+        "exact_sha256": "cce75e81fe322380cfbbc0f33b586066b7ebaa1e398e9e9a54079153bd542c23",
+        "curves": [
+          {
+            "section": "Profile2",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "0020df440000a6420020df440000a6420020df440000ac420020df440000ac4200e0c4440000b44200e0c4440000b44200000000000000000000000000000000"
+          },
+          {
+            "section": "Profile1",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "0020df440000a6420020df440000a6420020df440000ac420020df440000ac4200e0c4440000b44200e0c4440000b44200000000000000000000000000000000"
+          },
+          {
+            "section": "Profile3",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "0020df440000a6420020df440000a6420020df440000ac420020df440000ac4200e0c4440000b44200e0c4440000b44200000000000000000000000000000000"
+          },
+          {
+            "section": "Defaults",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "0020df440000a6420020df440000a6420020df440000ac420020df440000ac4200e0c4440000b44200e0c4440000b44200000000000000000000000000000000"
+          }
+        ],
+        "named_integrity_candidates": {}
+      },
+      {
+        "path": "data\\afterburner-profiles\\5060ti-profiles-20260918\\VEN_10DE&DEV_2D04&SUBSYS_177219DA&REV_A1&BUS_1&DEV_0&FN_0.cfg",
+        "exact_sha256": "e5cbe0ecd89d899c26748871fc9133de40ac413776b5b7353144ed53f8c8b2ca",
+        "curves": [
+          {
+            "section": "Profile1",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "section": "Profile2",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "section": "Profile3",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "section": "Profile4",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "section": "Profile5",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "named_integrity_candidates": {}
+      },
+      {
+        "path": "data\\afterburner-profiles\\5060ti-profiles-20260922-rungB\\VEN_10DE&DEV_2D04&SUBSYS_177219DA&REV_A1&BUS_1&DEV_0&FN_0.cfg",
+        "exact_sha256": "110aa774d5fc41234a67c8f045f34e418e691e7663a6517aa97352ed4b1990c0",
+        "curves": [
+          {
+            "section": "Profile1",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "section": "Profile2",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "section": "Profile3",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "section": "Profile4",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "section": "Profile5",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "named_integrity_candidates": {}
+      },
+      {
+        "path": "data\\afterburner-profiles\\5060ti-profiles-20260926-curve3\\VEN_10DE&DEV_2D04&SUBSYS_177219DA&REV_A1&BUS_1&DEV_0&FN_0.cfg",
+        "exact_sha256": "8ec197f30e21d1169eb2c33d02a2eb0b1b4c5752efb7cb856e56dce0031d83b7",
+        "curves": [
+          {
+            "section": "Profile1",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "section": "Profile2",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "section": "Profile3",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "section": "Profile4",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "section": "Profile5",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "named_integrity_candidates": {}
+      },
+      {
+        "path": "data\\afterburner-profiles\\5060ti-profiles-20260926-rungC\\VEN_10DE&DEV_2D04&SUBSYS_177219DA&REV_A1&BUS_1&DEV_0&FN_0.cfg",
+        "exact_sha256": "4fdfbf241c1dae7ae7d2b2586ee8089e71ad417d36c96858048852cf0eca8718",
+        "curves": [
+          {
+            "section": "Profile1",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "section": "Profile2",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "section": "Profile3",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "section": "Profile4",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "section": "Profile5",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 0,
+            "nonzero_tail_positions": [],
+            "last_64_bytes_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "named_integrity_candidates": {}
+      },
+      {
+        "path": "data\\afterburner-profiles\\rtx2060s-profiles-20260927\\VEN_10DE&DEV_1F06&SUBSYS_38611462&REV_A1&BUS_1&DEV_0&FN_0.cfg",
+        "exact_sha256": "e477b20d38c69df41d3dd5ea77763edf24cf52cb19fb215d11cb06472c69d41e",
+        "curves": [
+          {
+            "section": "Profile1",
+            "bytes": 3224,
+            "header_hex": "0000020080000000",
+            "declared_count": 128
+          },
+          {
+            "section": "Profile2",
+            "bytes": 3224,
+            "header_hex": "0000020080000000",
+            "declared_count": 128
+          }
+        ],
+        "named_integrity_candidates": {}
+      },
+      {
+        "path": "data\\afterburner-profiles\\rtx2060s-profiles-20260927b-offset\\VEN_10DE&DEV_1F06&SUBSYS_38611462&REV_A1&BUS_1&DEV_0&FN_0.cfg",
+        "exact_sha256": "1db73d729ef72ed69f48f10d9639570f2be514df9c588ba0dc432effacf09280",
+        "curves": [
+          {
+            "section": "Profile1",
+            "bytes": 3224,
+            "header_hex": "0000020080000000",
+            "declared_count": 128
+          },
+          {
+            "section": "Profile2",
+            "bytes": 3224,
+            "header_hex": "0000020080000000",
+            "declared_count": 128
+          }
+        ],
+        "named_integrity_candidates": {}
+      },
+      {
+        "path": "data\\afterburner-profiles\\rtx3070-20261104\\p4-test-1701\\VEN_10DE&DEV_2484&SUBSYS_37513842&REV_A1&BUS_8&DEV_0&FN_0.cfg",
+        "exact_sha256": "97c08bae1484828f93f274a715cd02aa30a6604b0f3db311ada99864ea583bad",
+        "curves": [
+          {
+            "section": "Profile2",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "00a0d7440000a64200a0d7440000a64200a0d7440000ac4200a0d7440000ac420080bb440000b4420080bb440000b44200000000000000000000000000000000"
+          },
+          {
+            "section": "Profile1",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "00a0d7440000a64200a0d7440000a64200a0d7440000ac4200a0d7440000ac420080bb440000b4420080bb440000b44200000000000000000000000000000000"
+          },
+          {
+            "section": "Profile3",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "00a0d7440000a64200a0d7440000a64200a0d7440000ac4200a0d7440000ac420080bb440000b4420080bb440000b44200000000000000000000000000000000"
+          },
+          {
+            "section": "Profile4",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "00a0d7440000a64200a0d7440000a64200a0d7440000ac4200a0d7440000ac420080bb440000b4420080bb440000b44200000000000000000000000000000000"
+          }
+        ],
+        "named_integrity_candidates": {}
+      },
+      {
+        "path": "data\\afterburner-profiles\\rtx3070-20261104\\VEN_10DE&DEV_2484&SUBSYS_37513842&REV_A1&BUS_8&DEV_0&FN_0.cfg",
+        "exact_sha256": "b23d9958f041a8d9e663d7b4b165f4396652b022e27b7af0c6989615027996b9",
+        "curves": [
+          {
+            "section": "Profile2",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "00a0d7440000a64200a0d7440000a64200a0d7440000ac4200a0d7440000ac420080bb440000b4420080bb440000b44200000000000000000000000000000000"
+          },
+          {
+            "section": "Profile1",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "00a0d7440000a64200a0d7440000a64200a0d7440000ac4200a0d7440000ac420080bb440000b4420080bb440000b44200000000000000000000000000000000"
+          },
+          {
+            "section": "Profile3",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "00a0d7440000a64200a0d7440000a64200a0d7440000ac4200a0d7440000ac420080bb440000b4420080bb440000b44200000000000000000000000000000000"
+          }
+        ],
+        "named_integrity_candidates": {}
+      },
+      {
+        "path": "data\\afterburner-profiles\\rtx3070-20261104-p5-e1\\VEN_10DE&DEV_2484&SUBSYS_37513842&REV_A1&BUS_8&DEV_0&FN_0.cfg",
+        "exact_sha256": "61554317ef1e2cfae24f5884a1041293b60072306cb9e9f878bcfb7dfaece23e",
+        "curves": [
+          {
+            "section": "Profile2",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "00a0d7440000a64200a0d7440000a64200a0d7440000ac4200a0d7440000ac420080bb440000b4420080bb440000b44200000000000000000000000000000000"
+          },
+          {
+            "section": "Profile1",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "00a0d7440000a64200a0d7440000a64200a0d7440000ac4200a0d7440000ac420080bb440000b4420080bb440000b44200000000000000000000000000000000"
+          },
+          {
+            "section": "Profile3",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "00a0d7440000a64200a0d7440000a64200a0d7440000ac4200a0d7440000ac420080bb440000b4420080bb440000b44200000000000000000000000000000000"
+          },
+          {
+            "section": "Profile4",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "00a0d7440000a64200a0d7440000a64200a0d7440000ac4200a0d7440000ac420080bb440000b4420080bb440000b44200000000000000000000000000000000"
+          },
+          {
+            "section": "Defaults",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "00a0d7440000a64200a0d7440000a64200a0d7440000ac4200a0d7440000ac420080bb440000b4420080bb440000b44200000000000000000000000000000000"
+          },
+          {
+            "section": "Profile5",
+            "bytes": 3224,
+            "header_hex": "000002007f000000",
+            "declared_count": 127,
+            "repeat_matches_last_offset": true,
+            "nonzero_tail_bytes_after_repeat": 31,
+            "nonzero_tail_positions": [
+              3156,
+              3161,
+              3162,
+              3163,
+              3166,
+              3167,
+              3169,
+              3170,
+              3171,
+              3174,
+              3175,
+              3177,
+              3178,
+              3179,
+              3182,
+              3183,
+              3185,
+              3186,
+              3187,
+              3190,
+              3191,
+              3193,
+              3194,
+              3195,
+              3198,
+              3199,
+              3201,
+              3202,
+              3203,
+              3206,
+              3207
+            ],
+            "last_64_bytes_hex": "00a0d7440000a64200a0d7440000a64200a0d7440000ac4200a0d7440000ac420080bb440000b4420080bb440000b44200000000000000000000000000000000"
+          }
+        ],
+        "named_integrity_candidates": {}
+      }
+    ],
+    "conclusion": "The fixtures show fixed 3224-byte blobs, a declared count, and the repeated tail offset. No named checksum/length field was found. Nonzero later tail data is opaque and preserved. These observations cannot exclude a checksum or application validation inside opaque data; only Raymond's first controlled live apply can test acceptance."
+  }
+}

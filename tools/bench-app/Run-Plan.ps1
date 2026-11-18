@@ -28,6 +28,7 @@ $script:resumeRunId = ''
 $script:resumeSuffix = ''
 $script:currentSlot = 0
 $script:lastWitness = $null
+$script:lastLiveCurve = $null
 $script:sessionStarted = $false
 $script:cleaningUp = $false
 $script:startedProcesses = @()
@@ -470,18 +471,22 @@ function Run-Witness($step) {
                 if ($null -ne $w.voltage) { $voltage=[double]$w.voltage } else { $voltage=Read-Voltage $script:activeLog }
             }
             else {
-                $loaded=@($steady | Where-Object { $null -ne $_.voltage -and $_.voltage -gt 0 } | ForEach-Object { [double]$_.voltage } | Sort-Object)
-                if ($loaded.Count -lt 4) {
+                # Only samples taken UNDER LOAD count (2026-11-05): see Get-WitnessVoltage.
+                $picked=Get-WitnessVoltage $steady $step
+                if ($picked.count -lt 4) {
                     $why=''
                     if ($voltageError) { $why=" First reader error: $voltageError" }
-                    throw ("Too few loaded HWiNFO voltage samples for the witness ($($loaded.Count))." + $why)
+                    throw ("Too few loaded HWiNFO voltage samples for the witness ($($picked.count) with core and memory inside the witness bounds, of $($steady.Count) steady samples)." + $why)
                 }
-                $voltage=$loaded[[int][math]::Floor($loaded.Count/2)]
+                $voltage=$picked.voltage
+                $script:lastWitness.voltageSamples=$picked.count
             }
             $script:lastWitness.voltageV=$voltage
             if ($voltage -lt $step.voltageMin -or $voltage -gt $step.voltageMax) { throw "Witness voltage $voltage V outside [$($step.voltageMin),$($step.voltageMax)]." }
         }
-        return @{ coreMhz=$peak; memoryMhz=$memory; voltageV=$voltage; samples=$samples.Count }
+        # voltageSamples (2026-11-05): how many loaded samples the voltage median used, in the record of a
+        # PASSING witness too; it was set only on the failure path.
+        return @{ coreMhz=$peak; memoryMhz=$memory; voltageV=$voltage; samples=$samples.Count; voltageSamples=$script:lastWitness.voltageSamples }
     } finally {
         if ($locked) { [void](Reset-Clocks) }
     }
@@ -565,6 +570,60 @@ function Run-Step($step) {
             $script:currentSlot=$step.slot
             return @{ appliedSlot=$step.slot; verifiedBy='following witness' }
         }
+        'live-curve' {
+            $script:lastLiveCurve=$null
+            if ($DryRun) {
+                $code=0
+                if ($script:mock.liveCurve -and $null -ne $script:mock.liveCurve.([string]$step.slot)) {
+                    $code=[int]$script:mock.liveCurve.([string]$step.slot)
+                }
+                $lines=@("Mock live-curve Profile$($step.slot): exit $code."); $startedAfterburner=$false
+            } else {
+                $path = Resolve-KitPath $step.path
+                $files = @(Get-ChildItem -Path $path -ErrorAction Stop)
+                if ($files.Count -ne 1) { throw 'Expected exactly one profile store file.' }
+                $python = Join-Path $script:kit 'python\python.exe'
+                $reader = Join-Path $script:kit 'tools\afterburner\read_live_curve.py'
+                if (-not (Test-Path -LiteralPath $python) -or -not (Test-Path -LiteralPath $reader)) { throw 'Live-curve Python or reader missing from kit.' }
+                # PS 5.1 turns native stderr into ErrorRecords. Capture those lines too, then
+                # decide from the exit code, so a traceback cannot discard the failure evidence.
+                # The reader needs a running Afterburner: its shared memory exists only while it runs.
+                # Probe 2026-11-09 (3070 PC, N = 1): `-profileN -q` applies through a RUNNING Afterburner
+                # and leaves it running; with none running it applies and exits, and the read then fails
+                # (exit 2). A fresh launch after such an apply showed the applied slot (MATCH). Afterburner
+                # was also found closed after a session, cause unknown. So start it minimized if absent.
+                # It is left running afterwards and is not a bench process: it was running before.
+                $startedAfterburner=$false
+                if (-not (Get-Process MSIAfterburner -ErrorAction SilentlyContinue)) {
+                    $exe = "${env:ProgramFiles(x86)}\MSI Afterburner\MSIAfterburner.exe"
+                    if (-not (Test-Path $exe)) { throw 'MSI Afterburner missing.' }
+                    Start-Process -FilePath $exe -WindowStyle Minimized | Out-Null
+                    Start-Sleep -Seconds 10
+                    $startedAfterburner=$true
+                }
+                # Up to three reads, 5 s apart. Afterburner may not have refreshed its shared memory yet,
+                # and a stale read can only show the PREVIOUS slot (a mismatch), never a false MATCH, so a
+                # retry cannot pass a wrong slot. A mismatch that lasts all three reads fails the step.
+                $savedPreference=$ErrorActionPreference
+                $lines=@(); $code=$null
+                for ($read=1; $read -le 3; $read++) {
+                    if ($read -gt 1) { Start-Sleep -Seconds 5 }
+                    try {
+                        $ErrorActionPreference='Continue'
+                        $global:LASTEXITCODE=$null
+                        $out=@(& $python $reader --gpu ([string]$step.gpu) --compare $files[0].FullName --profile ([string]$step.slot) 2>&1 | ForEach-Object { [string]$_ })
+                        $code=$global:LASTEXITCODE
+                    } finally { $ErrorActionPreference=$savedPreference }
+                    $lines+=@("Read $read of 3, exit $($code):") + $out
+                    if ($code -eq 0) { break }
+                }
+                if ($null -eq $code) { throw 'Live-curve reader did not report an exit code.' }
+            }
+            $script:lastLiveCurve=@{ exitCode=$code; slot=$step.slot; output=@($lines); startedAfterburner=$startedAfterburner }
+            foreach ($line in $lines) { Write-Host $line }
+            if ($code -ne 0) { throw "Live-curve Profile$($step.slot) check exited $code." }
+            return $script:lastLiveCurve
+        }
         'witness' { return (Run-Witness $step) }
         'hwinfo-start' {
             $path = Resolve-KitPath ([string]$step.path).Replace('{session}', $script:sessionStamp)
@@ -644,9 +703,16 @@ function Run-Step($step) {
         }
         'sweep' {
             if (-not $script:activeLog) { throw 'Sweep has no active HWiNFO log.' }
-            Assert-TableTopUnchanged
+            # An explicit target list (2026-11-05, for section 23's E1 dense sweep): swept exactly, in
+            # the step's direction, and checked in the CSV afterwards, as a suite's list is. Like a
+            # suite with explicit targets, it does not move with the table, so the table-top check
+            # is skipped; the sweep tool refuses any target not in the card's table.
+            $sweepTargets=@($step.targetsMhz | Where-Object { $null -ne $_ })
+            if ($sweepTargets.Count -eq 0) { Assert-TableTopUnchanged }
             if ($null -ne $step.minPctOfTop -and $script:tableTop -le 0) { throw 'This sweep is set as a share of the clock table top, which is unknown.' }
-            $sweepRange=Resolve-SweepRange $step $script:tableTop
+            $sweepRange=if ($sweepTargets.Count -gt 0) {
+                @(($sweepTargets | ForEach-Object { [int]$_ } | Measure-Object -Minimum).Minimum, ($sweepTargets | ForEach-Object { [int]$_ } | Measure-Object -Maximum).Maximum)
+            } else { Resolve-SweepRange $step $script:tableTop }
             $out = Resolve-KitPath ([string]$step.output).Replace('{session}', $script:sessionStamp)
             if ($script:resumeRunId) { $out += $script:resumeSuffix }
             if (Test-Path $out) { throw "Refusing to overwrite sweep output: $out" }
@@ -660,9 +726,14 @@ function Run-Step($step) {
             New-Item -ItemType Directory -Path $out | Out-Null
             $command = '{0} {1} --workload {2} --iterations {3} --json' -f $pyForCmd,$wlForCmd,$step.workload,$step.iterations
             $job=@{ type='sweep'; script=(Join-Path $script:kit 'tools\frequency-sweep\Invoke-FrequencySweep.ps1'); label=$step.label; command=$command; minMhz=$sweepRange[0]; maxMhz=$sweepRange[1]; points=$step.points; direction=$step.direction; output=$out; settings=$step.settings }
+            if ($sweepTargets.Count -gt 0) { $job.targetsMhz=@($sweepTargets | ForEach-Object { [int]$_ }); $job.points=$sweepTargets.Count }
             Run-Child $job
             $files=@(Get-ChildItem $out -Filter '*_sweep.csv')
             if ($files.Count -ne 1) { throw 'Sweep CSV missing.' }
+            if ($sweepTargets.Count -gt 0) {
+                $orderProblem=Get-SweepTargetProblem $files[0].FullName $sweepTargets ([string]$step.direction)
+                if ($orderProblem) { throw $orderProblem }
+            }
             return @{ output=$out; csv=$files[0].FullName; minMhz=$sweepRange[0]; maxMhz=$sweepRange[1] }
         }
         'human' {
@@ -757,13 +828,17 @@ try {
     }
     if (-not $DryRun) {
         $gpu=@(Get-Smi 'name')
-        if (-not (Test-CardMatches ([string]$gpu[0]) $plan.card)) { throw "Wrong GPU: $($gpu[0])." }
+        $liveUuid=[string]@(Get-Smi 'uuid')[0]
+        if (-not (Test-CardMatches ([string]$gpu[0]) $plan.card $liveUuid)) { throw "Wrong GPU: $($gpu[0]) ($liveUuid)." }
         Set-RecordProperty 'gpuName' ([string]$gpu[0])
     }
     # A generic run list matches every card of a pattern, so a name cannot tell two cards of one
     # model apart. Resume only on the SAME physical card: its calibrated counts, clock table and
     # silicon belong to it. (Dry runs take the UUID from the mock.)
     $uuid=if ($DryRun) { [string]$script:mock.uuid } else { [string]@(Get-Smi 'uuid')[0] }
+    # A run list pinned to one physical card (card.uuid, 2026-11-05) refuses every other card,
+    # including one of the same model, and a card that reports no UUID.
+    if ($null -ne $plan.card.uuid -and [string]$plan.card.uuid -ne $uuid) { throw "This run list is written for the card $($plan.card.uuid), not this one ($uuid). Nothing was changed." }
     if ($uuid) {
         if ($Resume -and $script:record.gpuUuid -and $script:record.gpuUuid -ne $uuid) { throw "This session was started on another card ($($script:record.gpuUuid)); refusing to resume it on $uuid." }
         Set-RecordProperty 'gpuUuid' $uuid
@@ -818,6 +893,7 @@ try {
             } catch {
                 $item.verdict='FAIL'; $item.error=$_.Exception.Message
                 if ($step.type -eq 'witness') { $item.witness=$script:lastWitness }
+                if ($step.type -eq 'live-curve') { $item.witness=$script:lastLiveCurve }
                 $script:record.error=$item.error; $script:failed=$true
                 Write-Host "FAIL $key : $($item.error)"
             } finally { $item.end=(Get-Date).ToString('o'); Save-Record }
@@ -863,6 +939,12 @@ try {
             } elseif ($plan.revert) {
                 $revertStep=[pscustomobject]@{ type='apply-profile'; slot=$plan.revert.slot }
                 [void](Run-Step $revertStep)
+                if ($plan.revert.liveCurve) {
+                    $curveStep=[pscustomobject]@{ type='live-curve'; slot=$plan.revert.slot; gpu=$plan.revert.liveCurve.gpu; path=$plan.revert.liveCurve.path }
+                    try { [void](Run-Step $curveStep) }
+                    catch { $cleanupErrors+=$_.Exception.Message }
+                    finally { Set-RecordProperty 'revertLiveCurve' $script:lastLiveCurve }
+                }
                 $script:record.revert=Run-Witness $plan.revert.witness
             }
         } catch { $cleanupErrors+=$_.Exception.Message }

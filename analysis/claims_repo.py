@@ -178,7 +178,13 @@ def datasetGradeSweepTotal():
     # ⛔ This rendered "{datasetGrade + verification} dataset-grade sweeps" until 2026-09-26: it
     # called the three verification runs dataset-grade, the adjective the manifest denies them.
     # Found by GPT Job 23; the formula carried the paper's error rather than catching it.
-    return (f"**{datasetGrade + verification} sweeps across four chips and three "
+    # The chip count is counted, not written: it said "four chips" as a literal until 2026-11-03,
+    # when the RTX 3070 entered the census and the literal would have stayed green while wrong.
+    # The architecture count is still a literal (Turing, Ampere, Blackwell); a new architecture
+    # has to change it by hand.
+    chips = len({entry["gpu"] for entry in manifest if entry["category"] == "dataset-grade"})
+    words = {4: "four", 5: "five", 6: "six"}
+    return (f"**{datasetGrade + verification} sweeps across {words.get(chips, chips)} chips and three "
             f"architectures**, of which {datasetGrade} are dataset-grade")
 
 
@@ -197,6 +203,10 @@ def datasetGradePerCard():
                                  if entry["category"] == "dataset-grade")
     return (f"{counts['NVIDIA GeForce RTX 5060 Ti']} on\nan RTX 5060 Ti (Blackwell GB206), "
             f"{counts['NVIDIA GeForce RTX 3070 Ti']} on an RTX 3070 Ti (Ampere GA104), "
+            f"{counts['NVIDIA GeForce RTX 3070']} on an RTX 3070 (Ampere GA104), "
+            # 2026-11-14: a second physical RTX 3070 (stock only). nvidia-smi names both cards alike;
+            # build_data_manifest.SECOND_UNIT_DIRS keeps them apart.
+            f"{counts['NVIDIA GeForce RTX 3070 (second unit)']} on a second RTX 3070, "
             f"{counts['NVIDIA GeForce RTX 2060 SUPER']} on an RTX 2060 Super")
 
 

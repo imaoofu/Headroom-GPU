@@ -42,7 +42,7 @@ same number**, and the project had been treating them as one.
 | | contaminated → clean |
 |---|---|
 | **throughput** | faster at **every** point, mean **+9.38%**, range +5.9 to +13.2% |
-| **voltage** | **identical at 11 of 13 points**, max difference **5 mV** (< one 6.25 mV code) |
+| **voltage** | **identical at 11 of 13 points**, max difference **5 mV**, one code on this card's 5 mV grid (corrected 2026-11-05: this said "< one 6.25 mV code") |
 | **crossbar** | within 11 MHz at every point |
 
 **So voltage from a contaminated sweep is usable; throughput is not.** It follows from the

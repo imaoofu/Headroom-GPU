@@ -64,6 +64,7 @@ with tempfile.TemporaryDirectory(prefix="headroom-release-test-") as temporary:
     base = Path(temporary)
     repo = base / "source"
     repo.mkdir()
+    write(repo, builder.LABEL_POLICY, builder.json_bytes({"gpu_uuids": {}, "pc_names": {}}))
     for relative in builder.ROOT_FILES:
         write(repo, relative, "Raymond owns this test fixture.\n")
     census_path = write(repo, "analysis/build_data_manifest.py", (REPO_ROOT / "analysis/build_data_manifest.py").read_bytes())
@@ -80,7 +81,7 @@ with tempfile.TemporaryDirectory(prefix="headroom-release-test-") as temporary:
     write(repo, "data/frequency-sweeps/mixed/good_sweep_voltage.csv", "voltage_v\r\n0.720\r\n")
     write(repo, "data/frequency-sweeps/mixed/no_sweep_voltage.csv", "Do not copy.\n")
     write(repo, "data/frequency-sweeps/mixed/orphan_sweep.csv", "No session exists.\n")
-    write(repo, "data/frequency-sweeps/mixed/machine-info.txt", "hostname: DESKTOP-PRIVATE\n")
+    write(repo, "data/frequency-sweeps/mixed/machine-info.txt", "hostname: DESKTOP-" + "PRIVATE\n")
     write(repo, "data/frequency-sweeps/mixed/runner-console.log", "username: operator42\n")
     write(repo, "data/frequency-sweeps/excluded-only/x.txt", "Excluded support folder without README.\n")
     raw_path = write(repo, "data/HWiNFO-Data/raw.CSV", "GPU Crossbar Clock,username\n1342,operator42\n")
@@ -126,7 +127,7 @@ with tempfile.TemporaryDirectory(prefix="headroom-release-test-") as temporary:
         check("citation does not invent a DOI or source-as-release URL", "doi:" not in (out / "CITATION.cff").read_text() and "repository-code:" not in (out / "CITATION.cff").read_text())
         kinds = {x["kind"] for x in report["identifier_findings"]}
         check("known names, user paths and explicit account fields are flagged", {"windows-path", "account-or-host-field", "known-identifier-1"} <= kinds)
-        check("identifier report gives locations and token hashes, without copying the sensitive match", all("match" not in x for x in report["identifier_findings"]))
+        check("identifier report gives locations without sensitive matches or token hashes", all("match" not in x and "match_sha256" not in x for x in report["identifier_findings"]))
         check("generated README/citation and the report are scanned too", {"README.md", "CITATION.cff", "RELEASE-REPORT.json"} <= set(report["identifier_scanned_files"]) and {"CITATION.cff", "RELEASE-REPORT.json"} <= {x["path"] for x in report["identifier_findings"]})
         check("source bytes and file inventory are unchanged after assembly", snapshot(repo) == before)
         expected = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file() and p.name != "SHA256SUMS"}
@@ -240,9 +241,9 @@ with tempfile.TemporaryDirectory(prefix="headroom-release-test-") as temporary:
         readme.write_bytes("\u2705 Dataset and kit verification share this folder.\n".encode())
         emoji_report = builder.build_release(base / "emoji-review", repo, strip_emoji=True)
         edited = {r["path"]: r for r in emoji_report["copied_files"] if r.get("edit")}
-        check("--strip-emoji edits documentation, records both hashes, and leaves code alone",
+        check("--strip-emoji edits documentation, keeps original hashes private, and leaves code alone",
               set(edited) == {"data/frequency-sweeps/mixed/README.md"}
-              and edited["data/frequency-sweeps/mixed/README.md"]["source_sha256"] == hashlib.sha256(readme.read_bytes()).hexdigest()
+              and "source_sha256" not in edited["data/frequency-sweeps/mixed/README.md"]
               and (base / "emoji-review/data/frequency-sweeps/mixed/README.md").read_bytes() == b"Dataset and kit verification share this folder.\n")
         check("an emoji-stripped release verifies", builder.verify_release(base / "emoji-review")["sweeps"] == 3)
         readme.write_bytes(original_readme)
@@ -256,6 +257,264 @@ with tempfile.TemporaryDirectory(prefix="headroom-release-test-") as temporary:
         check("binary content gets an explicit manual-review finding", builder.scan_bytes(b"binary\x00content", "file.bin", ()) == [{"path": "file.bin", "line": 0, "kind": "binary-needs-manual-review"}])
         with patch.object(builder, "REPO_ROOT", repo), patch.object(builder, "build_release", return_value=report):
             check("CLI reports review-required with exit 2", builder.main([str(base / "cli")]) == 2)
+        # Production selection discovers imported evidence without a stamped path list.
+        fake_uuid = "GPU-" + "12345678-1234-5678-9abc-123456789abc"
+        fake_pc = "DESKTOP-" + "ABC1234"
+        fake_label = "GPU-FIXTURE-UNIT1"
+        policy = {"gpu_uuids": {fake_uuid: fake_label}, "pc_names": {fake_pc: "PC-FIXTURE"}}
+        write(repo, builder.LABEL_POLICY, builder.json_bytes(policy))
+        write(repo, "tools/release/generated-id.ini", (fake_uuid.lower() + " " + fake_pc.lower() + "\n").encode("utf-16"))
+        folder = good.parent
+        original_good = good.read_bytes()
+        meta = json.loads(original_good.decode("utf-8-sig"))
+        meta["gpuUuid"] = fake_uuid
+        meta["host"] = fake_pc
+        good.write_bytes(b"\xef\xbb\xbf" + builder.json_bytes(meta))
+        plan_path = write(repo, "data/frequency-sweeps/mixed/custom-choice.json", builder.json_bytes({"uuid": fake_uuid, "pc": fake_pc}))
+        # Plan bytes use LF but their recorded hash uses CRLF, the awkward case.
+        plan_hash = hashlib.sha256(plan_path.read_bytes().replace(b"\n", b"\r\n")).hexdigest().upper()
+        copied_session = {"status": "PASS", "gpuUuid": fake_uuid, "gpuName": "Synthetic GPU", "host": fake_pc, "planHash": plan_hash}
+        session_path = write(repo, "data/frequency-sweeps/mixed/custom-record.json", builder.json_bytes(copied_session).replace(b"\n", b"\r\n"))
+        csv_path = good.with_suffix(".csv")
+        voltage_path = good.with_name(good.stem + "_voltage.csv")
+        csv_path.write_bytes(csv_path.read_bytes().replace(b"\r\n", ("," + fake_uuid + "," + fake_pc + "\r\n").encode()))
+        voltage_path.write_bytes(("voltage_v,gpu,host\r\n0.720," + fake_uuid + "," + fake_pc + "\r\n").encode())
+        step_files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest().upper() for p in (good, csv_path, voltage_path)}
+        imported = {"schema": 1, "session": {**copied_session, "file": session_path.name, "plan": plan_path.name,
+                    "sha256": hashlib.sha256(session_path.read_bytes().replace(b"\r\n", b"\n")).hexdigest().upper(), "planSha256": plan_hash},
+                    "accepted": [{"key": "fixture-suite/collect", "desktopLoad": {"status": "quiet"}, "files": step_files,
+                                  "joins": [{"csv": csv_path.name, "voltage": voltage_path.name,
+                                             "voltageSha256": step_files[voltage_path.name]}]}], "rejected": []}
+        import_path = write(repo, "data/frequency-sweeps/mixed/IMPORT.json", builder.json_bytes(imported))
+        # A hash of a hash ledger exercises transitive dependency rewriting.
+        ledger_path = write(repo, "tools/release/ledger.json", builder.json_bytes({
+            "sha256": hashlib.sha256(import_path.read_bytes()).hexdigest()}))
+        private_before = snapshot(repo)
+        privacy_docs = base / "privacy-docs"
+        write(privacy_docs, "README.md", "Fixture " + fake_uuid + " " + fake_pc + "\n")
+        write(privacy_docs, "CITATION.cff", "cff-version: 1.2.0\ntitle: Fixture\n")
+        labelled_output = base / "labelled"
+        label_report = builder.build_release(labelled_output, repo, strip_emoji=True, release_docs=privacy_docs,
+                                             identifiers=(fake_uuid, fake_pc))
+        check("labelling never changes source bytes or inventory", snapshot(repo) == private_before)
+        check("owner-generated documents and their report hashes use released bytes",
+              (labelled_output / "README.md").read_text().strip() == "Fixture " + fake_label + " PC-FIXTURE"
+              and label_report["release_docs"]["README.md"] == hashlib.sha256((labelled_output / "README.md").read_bytes()).hexdigest())
+        check("RELEASE-REPORT.json labels its own identifier strings and publishes no token hashes",
+              label_report["identifiers_searched"] == [fake_label, "PC-FIXTURE"]
+              and all("match_sha256" not in row for row in label_report["identifier_findings"]))
+        check("the private label policy is explicitly excluded", not (labelled_output / builder.LABEL_POLICY).exists()
+              and any(r["path"] == builder.LABEL_POLICY and r["reason"] == "private-identifier-policy" for r in label_report["omitted_files"]))
+        built_folder = labelled_output / folder.relative_to(repo)
+        new_plan = (built_folder / plan_path.name).read_bytes()
+        new_session = json.loads((built_folder / session_path.name).read_bytes())
+        new_import = json.loads((built_folder / "IMPORT.json").read_bytes())
+        check("GPU and PC labels apply even to registered byte-preserved evidence",
+              fake_label.encode() in new_plan and b"PC-FIXTURE" in new_plan and fake_uuid.encode() not in new_plan)
+        check("planHash and IMPORT planSha256 retain their CRLF hash convention",
+              new_session["planHash"] == new_import["session"]["planSha256"] == hashlib.sha256(new_plan.replace(b"\n", b"\r\n")).hexdigest().upper())
+        check("the copied session retains its recorded LF hash convention",
+              new_import["session"]["sha256"] == hashlib.sha256((built_folder / session_path.name).read_bytes().replace(b"\r\n", b"\n")).hexdigest().upper())
+        check("a ledger referencing IMPORT.json gets the final transitive hash",
+              json.loads((labelled_output / ledger_path.relative_to(repo)).read_bytes())["sha256"] == hashlib.sha256((built_folder / "IMPORT.json").read_bytes()).hexdigest())
+        import score_new_card
+        verified = score_new_card.verify_import(built_folder, [built_folder / csv_path.name])
+        check("score_new_card's unchanged import verifier accepts production-selected evidence", verified["uuid"] == fake_label
+              and verified["lineEndings"].get("CRLF") == 1 and verified["lineEndings"].get("LF") == 1)
+        check("IMPORT keeps rewritten hashes for every sweep companion and voltage join",
+              all(new_import["accepted"][0]["files"][p.name] == hashlib.sha256((built_folder / p.name).read_bytes()).hexdigest().upper()
+                  for p in (good, csv_path, voltage_path))
+              and new_import["accepted"][0]["joins"][0]["voltageSha256"] == hashlib.sha256((built_folder / voltage_path.name).read_bytes()).hexdigest().upper())
+        check("identifiers in the plan, session, import and every companion are labelled",
+              all(fake_label.encode() in (built_folder / p.name).read_bytes() and b"PC-FIXTURE" in (built_folder / p.name).read_bytes()
+                  for p in (plan_path, session_path, import_path, good, csv_path, voltage_path)))
+        check("source hashes and original identifier tokens are absent from every built file",
+              all("source_sha256" not in r for r in label_report["copied_files"])
+              and all(fake_uuid.encode() not in p.read_bytes() and fake_pc.encode() not in p.read_bytes()
+                      and imported["session"]["sha256"].lower().encode() not in p.read_bytes().lower()
+                      for p in labelled_output.rglob("*") if p.is_file()))
+        utf16_built = (labelled_output / "tools/release/generated-id.ini").read_bytes()
+        check("case-insensitive UTF-16 labelling preserves its encoding", utf16_built.startswith(b"\xff\xfe")
+              and utf16_built.decode("utf-16").strip() == fake_label + " PC-FIXTURE")
+        check("labelled fixture inventories, report and SHA256SUMS verify", builder.verify_release(labelled_output)["sweeps"] == 3)
+        generated_uuid = builder.json_bytes({"identifier": fake_uuid, "host": fake_pc})
+        labelled, aliases = builder.release_payload({"generated.json": generated_uuid}, {"generated.json": generated_uuid},
+                                                  {fake_uuid.lower(): fake_label, fake_pc.lower(): "PC-FIXTURE"})
+        check("the same transformation covers generated JSON", json.loads(labelled["generated.json"]) == {"identifier": fake_label, "host": "PC-FIXTURE"})
+        # A UUID shortened to its first group, as README tables write it, is labelled whole.
+        short = fake_uuid[:12]
+        policy_labels, _ = builder.load_labels(repo, (repo / builder.LABEL_POLICY).read_bytes())
+        for written in (short + "-…", short + "…", short + "...", short + " "):
+            for encoding in ("utf-8", "utf-16-le"):
+                out = builder.label_bytes(("card `" + written + "` here").encode(encoding), policy_labels).decode(encoding)
+                check("a shortened UUID " + ascii(written[12:]) + " is labelled in " + encoding,
+                      out == "card `" + fake_label + written[len(short):].lstrip("-….") + "` here"
+                      and short.lower() not in out.lower())
+        refuses("an unmapped shortened UUID raises",
+                lambda: builder.label_bytes(("GPU-" + "87654321-…").encode(), policy_labels))
+        refuses("a residual shortened UUID fails closed",
+                lambda: builder.assert_private_free({"short.md": (short + "…").encode()}))
+        check("ordinary GPU- prose is not mistaken for a shortened UUID",
+              builder.label_bytes(b"GPU-accelerated GPU-RTX3070-UNIT1", policy_labels) == b"GPU-accelerated GPU-RTX3070-UNIT1")
+        for encoding in ("utf-8", "utf-16-le", "utf-16-be", "utf-32-le", "utf-32-be"):
+            refuses("residual identifiers fail closed in " + encoding,
+                    lambda encoding=encoding: builder.assert_private_free({"unexpected.txt": fake_uuid.encode(encoding)}))
+        unknown_uuid = "GPU-" + "87654321-1234-5678-9abc-123456789abc"
+        unknown_path = write(repo, "tools/release/unmapped.txt", unknown_uuid)
+        refuses("an unmapped GPU UUID raises instead of just reporting", lambda: builder.build_release(base / "unknown-uuid", repo))
+        unknown_path.write_text("LAPTOP-" + "ZYX9876", encoding="utf-8")
+        refuses("an unmapped PC name raises instead of just reporting", lambda: builder.build_release(base / "unknown-pc", repo))
+        unknown_path.unlink()
+        for description, digest in (
+                ("raw identifier token", hashlib.sha256(fake_uuid.encode()).hexdigest()),
+                ("private policy", hashlib.sha256((repo / builder.LABEL_POLICY).read_bytes()).hexdigest())):
+            oracle = write(repo, "tools/release/oracle.json", builder.json_bytes({"sha256": digest}))
+            refuses("a hash oracle for the " + description + " aborts assembly",
+                    lambda: builder.build_release(base / ("oracle-" + description.replace(" ", "-")), repo))
+            oracle.unlink()
+        # Hash conventions beyond the import fixture's CRLF-recorded plan.
+        raw = ("start\r\n" + fake_uuid + "\nend\rtail").encode()
+        replacement = raw.replace(fake_uuid.encode(), fake_label.encode())
+        for index, convention in enumerate(("exact mixed endings", "LF", "CRLF")):
+            recorded = builder.hash_forms(raw)[index]
+            original_files = {"payload.txt": raw, "ledger.txt": recorded.encode()}
+            result, _ = builder.release_payload(original_files, original_files, {fake_uuid.lower(): fake_label})
+            check("hash rewriting preserves " + convention,
+                  result["ledger.txt"].decode() == builder.hash_forms(replacement)[index])
+        shared = (fake_uuid + "\n").encode()
+        refuses("ambiguous equal source digests with unequal released forms are refused",
+                lambda: builder.release_payload({"a": shared, "b": shared},
+                                                {"a": shared, "b": shared + b"different"},
+                                                {fake_uuid.lower(): fake_label}))
+        historical_bytes = ("retired catalog " + fake_uuid + "\n").encode()
+        pin = hashlib.sha256(historical_bytes).hexdigest()
+        current_files = {"test.py": ("PIN = '" + pin + "'\n").encode()}
+        rewritten, _ = builder.release_payload(current_files, current_files, {fake_uuid.lower(): fake_label},
+                                                {"fixture-history": historical_bytes})
+        check("historical catalog pins describe labelled historical bytes",
+              hashlib.sha256(historical_bytes.replace(fake_uuid.encode(), fake_label.encode())).hexdigest().encode()
+              in rewritten["test.py"])
+        refuses("a remaining pre-labelling hash raises", lambda: builder.assert_private_free({"oracle.txt": plan_hash.encode()}, {plan_hash.lower()}))
+        (labelled_output / builder.LABEL_POLICY).parent.mkdir(parents=True, exist_ok=True)
+        (labelled_output / builder.LABEL_POLICY).write_text("{}", encoding="utf-8")
+        refuses("verification rejects an injected policy even before checksums", lambda: builder.verify_release(labelled_output))
+        original_import = import_path.read_bytes()
+        import_path.write_bytes(b"[]")
+        malformed_output = base / "malformed-import"
+        refuses("a non-object owning import stops assembly", lambda: builder.build_release(malformed_output, repo))
+        check("malformed imported evidence fails before output creation", not malformed_output.exists())
+        import_path.write_bytes(original_import)
+
+        # Ownership and trust-boundary cases use a separate, minimal source tree.
+        evidence_repo = base / "evidence-source"
+        for relative in builder.ROOT_FILES:
+            write(evidence_repo, relative, "Fixture dependency.\n")
+        write(evidence_repo, "analysis/build_data_manifest.py", census_path.read_bytes())
+        evidence_sweep = session(evidence_repo, "owner/nested/accepted")
+        excluded_sweep = session(evidence_repo, "failed/unused", "kitverify-idle")
+        unrelated_import = write(evidence_repo, "data/frequency-sweeps/failed/IMPORT.json", b"not JSON")
+        evidence_census = builder.census_module(evidence_repo)
+        owner_dir = evidence_sweep.parent.parent
+        relative_sweep = evidence_sweep.relative_to(owner_dir).as_posix()
+        evidence_value = {"schema": 1, "session": {"file": "unusual-record.json", "plan": "unusual-choice.json"},
+                          "accepted": [{"key": "workloads/collect", "files": {relative_sweep: "fixture-digest"}}]}
+        owner_import = write(evidence_repo, (owner_dir / "IMPORT.json").relative_to(evidence_repo), builder.json_bytes(evidence_value))
+        evidence_record = write(evidence_repo, (owner_dir / "unusual-record.json").relative_to(evidence_repo), b"{}")
+        evidence_plan = write(evidence_repo, (owner_dir / "unusual-choice.json").relative_to(evidence_repo), b"{}")
+
+        def evidence_selection(ignored=()):
+            return builder.select_files(evidence_repo, evidence_census, ignored=ignored)[0]
+
+        def evidence_names(paths):
+            return {p.relative_to(evidence_repo).as_posix() for p in paths}
+
+        selected = evidence_selection()
+        check("an ancestor IMPORT selects exactly its named session and plan with relative paths retained",
+              evidence_names((owner_import, evidence_record, evidence_plan)) <= set(selected)
+              and selected[owner_import.relative_to(evidence_repo).as_posix()] == "imported-session-evidence")
+        check("an unrelated malformed import in an excluded-only folder is never opened or selected",
+              unrelated_import.relative_to(evidence_repo).as_posix() not in selected
+              and excluded_sweep.relative_to(evidence_repo).as_posix() not in selected)
+        nearer_value = json.loads(builder.json_bytes(evidence_value))
+        nearer_value["accepted"][0]["files"] = {evidence_sweep.name: "fixture-digest"}
+        nearer_import = write(evidence_repo, (evidence_sweep.parent / "IMPORT.json").relative_to(evidence_repo), builder.json_bytes(nearer_value))
+        nearer_files = [write(evidence_repo, (evidence_sweep.parent / n).relative_to(evidence_repo), b"{}")
+                        for n in ("unusual-record.json", "unusual-choice.json")]
+        selected = evidence_selection()
+        check("the nearest owning import wins over a higher import claiming the same sweep",
+              evidence_names((nearer_import, *nearer_files)) <= set(selected)
+              and not (evidence_names((owner_import, evidence_record, evidence_plan)) & set(selected)))
+        for path in (nearer_import, *nearer_files):
+            path.unlink()
+        for supports in builder.SECTION_SUPPORT.values():
+            for relative in supports:
+                write(evidence_repo, relative, "Fixture support.\n")
+        all_supports = {p for supports in builder.SECTION_SUPPORT.values() for p in supports}
+        for prefix, supports in builder.SECTION_SUPPORT.items():
+            metadata = json.loads(evidence_sweep.read_bytes().decode("utf-8-sig"))
+            metadata["session_label"] = prefix + "stock-1-copy"
+            evidence_sweep.write_bytes(builder.json_bytes(metadata))
+            selected = evidence_selection()
+            check("only the imported session's declared section support is selected for " + prefix,
+                  set(selected) & all_supports == set(supports))
+        evidence_value["accepted"][0]["key"] = "dense-check/sweep"
+        owner_import.write_bytes(builder.json_bytes(evidence_value))
+        selected = evidence_selection()
+        check("a sweep-only build check selects neither imported session evidence nor section support",
+              not (evidence_names((owner_import, evidence_record, evidence_plan)) & set(selected))
+              and not (set(selected) & all_supports)
+              and evidence_sweep.relative_to(evidence_repo).as_posix() in selected)
+        evidence_value["accepted"].append({"key": "unrelated/collect", "files": {"excluded_sweep.json": "fixture-digest"}})
+        owner_import.write_bytes(builder.json_bytes(evidence_value))
+        check("a collect step that owns no selected dataset sweep cannot promote a build check",
+              owner_import.relative_to(evidence_repo).as_posix() not in evidence_selection())
+        evidence_value["accepted"] = evidence_value["accepted"][:1]
+        evidence_value["accepted"][0]["key"] = "workloads/collect"
+        valid_import = builder.json_bytes(evidence_value)
+        owner_import.write_bytes(valid_import)
+        for field in ("file", "plan"):
+            for bad_name in (None, "", "../escape.json", "/absolute.json", "nested/record.json",
+                             "nested\\record.json", "C:drive.json", "C:/absolute.json", "//server/share.json", ".", ".."):
+                invalid = json.loads(valid_import)
+                invalid["session"][field] = bad_name
+                owner_import.write_bytes(builder.json_bytes(invalid))
+                refuses("unsafe or empty imported " + field + " name is refused: " + repr(bad_name), evidence_selection)
+        for malformed in (b"{bad", b"[]", b"null", builder.json_bytes({**evidence_value, "schema": 2}),
+                          builder.json_bytes({**evidence_value, "schema": True}),
+                          builder.json_bytes({**evidence_value, "session": []}),
+                          builder.json_bytes({**evidence_value, "accepted": {}}),
+                          builder.json_bytes({**evidence_value, "accepted": [None]})):
+            owner_import.write_bytes(malformed)
+            refuses("malformed owning import structures fail loudly", evidence_selection)
+        owner_import.write_bytes(valid_import)
+        for path in (owner_import, evidence_record, evidence_plan):
+            refuses("ignored required import evidence is refused: " + path.name,
+                    lambda path=path: evidence_selection(evidence_names((path,))))
+        # The current selected label belongs to the last family, not the first.
+        current_support = list(builder.SECTION_SUPPORT.values())[-1][0]
+        refuses("ignored required section support is refused", lambda: evidence_selection((current_support,)))
+        for path in (evidence_record, evidence_plan):
+            data = path.read_bytes()
+            path.unlink()
+            refuses("missing named imported evidence is refused: " + path.name, evidence_selection)
+            path.write_bytes(b"[]")
+            refuses("non-object named imported evidence is refused: " + path.name, evidence_selection)
+            path.write_bytes(data)
+        link_target = base / "linked-evidence.json"
+        link_target.write_bytes(b"{}")
+        evidence_record.unlink()
+        try:
+            evidence_record.symlink_to(link_target)
+        except OSError:
+            print("  [NOTE] Symlink creation is unavailable; imported-evidence link test was not run.")
+        else:
+            refuses("a linked required imported record is refused", evidence_selection)
+            evidence_record.unlink()
+        evidence_record.write_bytes(b"{}")
+        # Restore this synthetic repo for the existing malformed-input tests.
+        good.write_bytes(original_good)
+
+
         # Broken required measurements fail before creating the destination.
         good.with_suffix(".csv").unlink()
         failed_output = base / "failed"

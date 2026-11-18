@@ -59,17 +59,17 @@ def main():
         top.plot(vt, [volts[t][0] for t in vt], color=INK_2, marker="o", markersize=2.5)
         for ax in (top, bottom):
             ax.axvline(floor_end, color=INK_3, linestyle="--", linewidth=0.8)
-        top.set_title(f"{name}\nmin. on grid {floor_v:.3f} V", color=INK, fontsize=7.4)
+        top.set_title(f"{name}\nlowest voltage {floor_v:.3f} V", color=INK, fontsize=7.4)
 
         med = [100 * statistics.median(relative[t]) for t in targets]
         q1 = [100 * np.percentile(relative[t], 25) for t in targets]
         q3 = [100 * np.percentile(relative[t], 75) for t in targets]
         bottom.fill_between(targets, q1, q3, color=BLUE, alpha=0.18, linewidth=0,
-                            label="interquartile range")
+                            label="middle half of the workloads")
         bottom.plot(targets, med, color=BLUE, marker="o", markersize=2.5,
                     label="median of 12 workloads")
         bottom.plot([median_opt], [101.5], marker="v", color=INK, markersize=4.5, linestyle="none",
-                    label="median optimum")
+                    label="median best-efficiency clock")
         bottom.set_ylim(40, 104)
         bottom.set_xlabel("locked core clock (MHz)")
         if col == 0:

@@ -1753,6 +1753,147 @@ case in each direction: a 300 MHz interval inside a grid with a 100 MHz median s
 passes, the old one failed), and a run of 20 MHz steps inside a 182 MHz median spacing (the new rule
 fails, the old one passed). Putting the median-spacing rule back inside `score()` fails the suite.
 
+### Amendment, 2026-10-25: the stock protocol extends to the RTX 3070. Written before the card is installed
+
+**Approved by Raymond 2026-10-25 15:15 ("approved, register it"), covering this amendment and the design of §23 (stage B1) as drafted in `docs/agents/DRAFT-3070-registration.md`, and committed before any RTX 3070 data exists** (`find data -iname "*newcard*"` and a search for 3070 files outside the 3070 Ti's both return nothing; the card is not installed). One sentence differs from the draft: the 11f check on other cards now states which files it covers, recounted at registration; the rule is unchanged.
+
+**Why.** §11 was written for RTX 40/50 cards. Raymond's next card is an RTX 3070 (GA104), and a friend's
+RTX 3070 may follow. Nothing in §11 above is edited.
+
+**What applies unchanged:** the run list (calibration, dense `gemm` floor sweep ascending then descending,
+the 12-workload suite on 13 points), the floor-set definitions, **11a** with its grid-position window
+(Amendment 2026-09-29), **11b**, the regret report, and "every card is n = 1".
+
+**Stock rests on order, for this card.** §11 relied on a fresh shop build. The second PC is Raymond's
+own, so: **the stock protocol runs before Afterburner or any tuning tool is installed on it**, at the
+default power limit, with the driver version read off the sweep JSON. If Afterburner is already present
+when the protocol runs, the run is NOT SCOREABLE under 11a/11b, and is collected again after a clean
+driver install.
+
+**The friend's RTX 3070 runs on the friend's own PC**, which may already have tuning software. Stock rests on
+all of the following, each recorded in the session notes before the first sweep:
+- no tuning tool running or set to start with Windows (Afterburner, Precision X1, GeForce Experience
+  performance tuning, vendor utilities);
+- if Afterburner or Precision X1 is installed: its curve reset to default, core and memory offsets 0, power
+  limit 100%, "apply at startup" off, then closed; a photo of the reset curve editor kept with the session;
+- the bench's own default-power-limit gate passes, and `nvidia-smi` reads the power limit equal to the default;
+- the NVML clock offsets read back 0 MHz (`tools/nvml-offset/`, read only). This alone does not prove a stock
+  curve: Afterburner's curve offsets do not show through NVML (CLAUDE.md), which is why the reset above is
+  required as well.
+If any of these cannot be met, the friend's card is NOT SCOREABLE under 11a/11b/11e and is reported only
+descriptively, labelled as of unverified stock state.
+
+**11d, descriptive, no verdict: an RTX 3070 against this project's RTX 3070 Ti.**
+- **Compared quantities:** floor voltage and floor end, against the 3070 Ti (Gigabyte Gaming OC rev 2.0):
+  **0.812–0.819 V, floor end 1500 MHz, median optimum 1485 MHz** (Session D stock suites).
+- **The borrowed-floor error:** the suite grid point nearest 1500 MHz (the 3070 Ti's floor end, as if
+  borrowed) against the 3070's own median optimum. That is the 3060-against-5060 Ti test (270 MHz) run
+  within one die.
+- ⚠️ **Not one configuration:** the 3070 is a cut-down GA104 (46 of 48 SMs), with GDDR6 instead of
+  GDDR6X, a 220 W reference power limit (the EVGA board's own default is read off the card, not assumed)
+  against the 3070 Ti's measured 290 W default, on another board. **A difference cannot be attributed to
+  chip-to-chip variation.** The scorer labels the variant beside every 11d line, as 11c does for the 5060.
+
+**11e, descriptive, no verdict: two RTX 3070s, if the friend's card is measured.**
+- **Compared quantities:** floor voltage (in reporting codes), floor end (in suite grid positions), and the
+  median optimum of each unit.
+- **The borrowed-floor error, both ways:** each unit's median optimum against the grid point nearest the
+  other unit's floor end.
+- ⚠️ Two units, not a distribution. Per-chip voltage differences are prior art (Leng et al. 2015, five
+  GTX 780s; Trakosa et al. 2025); what this adds is whether the difference moves the efficiency optimum.
+  Board, BIOS and, unless the card is borrowed into the same PC, the whole system differ too; all are
+  recorded and reported beside the result.
+
+**11f, a registered prediction: the voltage reporting step.** The three Turing and Ampere cards read on a
+**6.25 mV** grid; the 5060 Ti on 5 mV (CLAUDE.md, measured on all 22 logs of 2026-09-18). A released RTX
+3070 curve export also sits on 6.25 mV (`Cheurteenyt/GPU-`, re-parsed 2026-10-25, RELATED-WORK §18), but
+that is an editor coordinate, not telemetry.
+- **What is tested:** each dense-sweep extract stores the MEDIAN voltage per target. With an even sample
+  count that median can fall halfway between two codes, so only targets with an **odd** sample count are
+  used: their median is itself a reading.
+- **Prediction:** every such value, in both dense extracts, lies within **1 mV of `Vmin + k × 6.25 mV`** for
+  an integer k, where Vmin is the lowest such value in that extract.
+- **HOLDS / FAILS**, per extract and overall (FAILS if either extract fails). **NOT SCOREABLE** if the two
+  extracts together hold fewer than 10 odd-count targets.
+- **Checked before registering, on other cards' committed extracts, file by file:** every file holds from the
+  3070 Ti (117 of 117), the 3060 (3 of 3) and the 2060 Super (77 of 77). Counting only files with at least five
+  odd-count targets, since two floor readings agree with any grid, that is 85, 2 and 62 files. Every 5060 Ti
+  fine-floor file with at least five fails (6 of 7; the seventh holds two readings, both at the floor). So it
+  separates a 6.25 mV card from a 5 mV one; it is not a test that always passes. Recounted at registration.
+
+**What is NOT predicted, and why.** No floor voltage, floor end or optimum is predicted for the 3070.
+GPT Job 120 searched 321 queries and found **no published stock floor end or multi-workload optimum for
+it**; owners' 700 mV (Founders Edition) and 750 mV (EVGA XC3) figures are undervolting limits at a chosen
+memory state, a different quantity. CLAUDE.md: "Measure a new card's floor before predicting anything on
+it." §23 is where the 3070's own numbers are used, after they are measured.
+
+**Tool changes, made and tested before registering (commit `870e758`; `test_score_new_card.py` and `test_bench_app.py` pass, all 14 gates green):**
+1. A catalog `tools/bench-app/catalog/newcard-rtx3070.json`, built by `build_newcard.py` with the same run
+   list and `namePattern` `^NVIDIA GeForce RTX 3070$` (not Ti). The RTX 40/50 catalog stays untouched,
+   since it is part of a registered design.
+2. Add it to `tools/collection-kit/Sync-Kit.ps1` (rule 12), and update `analysis/test_bench_app.py`,
+   which asserts the generic catalog list.
+3. `analysis/score_new_card.py`: the 11d reference (3070 Ti: 0.812–0.819 V, 1500 MHz) with a variant
+   label, an 11e mode that takes two session folders, and the 11f grid test. Tests with awkward cases
+   (achieved ≠ target, an even split putting the median between grid points, a reading off-grid by 1.2 mV).
+
+### Result, RTX 3070, collected 2026-11-03: 11a FAIL_BELOW with small regret, 11b AGREE, 11f HOLDS
+
+**Filed 2026-11-04 by Claude on the 5060 Ti PC. Both sessions were re-scored there from the committed
+files, and the scores reproduce exactly.** Collected by the 3070 PC's session, unattended, through the bench
+with catalog `newcard-rtx3070.json` and 0 customizations (commit `81dfd7d`). Card: EVGA RTX 3070 XC3 Black,
+UUID `GPU-RTX3070-UNIT1`, VBIOS 94.04.25.80.60, driver 621.01, power limit 220 W = default (maximum 264 W).
+**N = 1 card**; the twelve workloads are repeated outcomes on it.
+
+**Primary session**, `data/frequency-sweeps/rtx3070-20261103/`:
+- **Dense sweeps:** both FLAT_FLOOR, floor **0.744 V**, floor end **F = 1290 MHz** in both directions.
+  **11b AGREE.**
+- **Suite optima** (target grid 840–2100 MHz, 105 MHz steps): six workloads at 1260 MHz, the other six at
+  840, 945, 945, 1050, 1155 and 1155.
+- **Median optimum 1207.5 MHz, so 11a is FAIL_BELOW.** The pass window was 1237.5–1342.5 MHz, and the
+  median sits 0.79 grid steps below F, 0.29 outside the window. It is the midpoint of a six–six split
+  between 1155 and 1260.
+- **Regret at the grid point nearest F: mean 1.109%, worst 4.305% (`copy`).** In §11's words, this is the
+  ridge-point statement holding and the "optimum is the floor end" framing failing. The memory-bound
+  workloads (`copy`, `reduce`, `layernorm`, `softmax`) peak at 840–1050 MHz, below the floor's end, as the
+  5060 Ti's fine-grid sweeps did.
+- **11f HOLDS** (registered prediction): 30 odd-count targets, both extracts on a 6.25 mV grid.
+- **11d** (descriptive): floor 0.744 V against the 3070 Ti's 0.812/0.819 V, and floor end 1290 against
+  1500 MHz. Borrowing the 3070 Ti's floor end predicts 1470 MHz, **262.5 MHz** above this card's median
+  optimum. Cut-down GA104, GDDR6 and another board, so this is not chip-to-chip variation alone.
+
+**Repeat session**, same configuration, same evening, `data/frequency-sweeps/rtx3070-20261103-repeat/`:
+- **Dense sweeps:** ascending FLAT_FLOOR (0.744 V, end 1290 MHz); descending **NON_MONOTONIC**: 1185 MHz
+  read 0.738 V, one code under the floor. So **11a is UNDECIDABLE** on the repeat. Its median optimum is
+  1260 MHz.
+- **11f HOLDS** (27 odd-count targets).
+- **4 of 12 per-workload optima differ from the primary, all upward.** That is the same-card repeat count
+  §23's control will be read beside.
+
+**Which session counts.** The rule was written in the operator's notes at about 21:50, when the repeat
+session had just started and had produced no data: the first complete session is primary, the repeat is
+reported beside it and never instead of it, and the repeat becomes primary only if the closed-log re-check
+below is rejected on review. That rule picks the less favourable outcome.
+
+**Disclosed, and how each is covered:**
+- **MSI Afterburner was installed on the PC 2026-11-03 16:59–18:50, before any RTX 3070 data existed.** It
+  was opened once with nothing stored (an empty `[Startup]` section, no profiles), and Raymond confirms it
+  made no changes. It was then uninstalled, and the driver was reinstalled clean (the third attempt; the
+  NVIDIA App log reads `Setting clean install: 1`). That is the remedy this amendment names. Power limit
+  220 W = default and NVML offset 0 MHz afterwards.
+- **The primary's ascending dense step was `unchecked` for desktop load at run time**: 22 of 25 windows,
+  because the card's second fan appeared as a sensor mid-log and added two columns. It was imported with
+  `--recheck-closed-log` (`886a79e`), added after collection and before scoring: the same checker, re-run
+  on the closed log, read 25 of 25 windows quiet. It is an acceptance rule written after the data. **GPT Job 121 audited it
+  (2026-11-04): no P1; its per-window gaps do not apply to this session** (see the README). The repeat passed every check at run time.
+- Armoury Crate was running during collection; whether it can set GPU clocks on this board was not
+  checked. SignalRGB was closed and OpenRGB was not running.
+
+**For §23:** F = 1290 MHz. Stock `gemm` reaches about 1660–1674 MHz before the 220 W limit holds it, so
+F + 300 is reachable. Recorded so B2 states it before collection: `reduce`'s stock optimum is already the
+suite grid's lowest point (840 MHz), and `copy` and `layernorm` sit one point above it, so §23's M2
+(at least 9 of 12 strictly below stock) can reach at most 11 of 12.
+
 ## 12. RTX 5060 Ti: the `membw` plateau with memory matched (worklist 4j). Registered 2026-09-26, before collection — ✅ COLLECTED THE SAME DAY: PRIMARY HOLDS, voltage clause fails as worded
 
 **Why.** The only committed pair with voltage and crossbar telemetry
@@ -3486,6 +3627,1447 @@ by `python analysis/score_repeatability.py data/repeatability/day*`, which print
 roughly normal day values. Five consecutive dates in one week of October, no ambient instrument; room
 temperature is an unmeasured candidate source of the variation. The regret is observed grid regret within
 this 20-target panel, not a physical optimum.
+
+## 23. RTX 3070: the curve manipulation and its control. Design registered 2026-10-25, before the card is installed; Amendments 1 (2026-11-04), 2 and 3 (2026-11-05) registered before any session data; Amendment 4 (2026-11-07) after attempt 2; numbers (B2) registered after the stock protocol and before any edit
+
+**Approved by Raymond 2026-10-25 15:15 ("approved, register it"), covering stage B1 below as drafted in `docs/agents/DRAFT-3070-registration.md`, together with §11's RTX 3070 amendment.** Stage B2 (the numbers) is a separate amendment, approved separately, after the stock data and before any edited data.
+
+**Why.** The floor manipulation holds on the 5060 Ti (§16, registered, control clean). On the 3070 Ti it
+moved the median but **the control moved too** (§4b FAIL), and the repeat was not scoreable (§8d). So the
+floor-region attribution is established on one chip. The 3070 is the first owned second card, and the
+first that can be re-measured at leisure.
+
+**Two stages, both before any edited data:**
+- **B1, registered here:** the design, the scoring rules and every threshold, written as functions of quantities the
+  stock protocol will measure.
+- **B2, after the stock data of §11's RTX 3070 amendment and before any curve edit:** an amendment filling in the numbers (the
+  stock floor end F, the grid, the edited floor end F′, the two curves as built and decoded, and their
+  store hash). B2 may not change any rule in B1. If a rule cannot be met as written, B2 says so and the
+  affected prediction is NOT SCOREABLE, never rewritten.
+
+### What the 3070 Ti taught, and how this design answers it
+
+| 3070 Ti problem | this design |
+|---|---|
+| The control (Edit 2) lowered a floor-band point by 15 MHz, so it was not purely above the floor | **Disjoint regions, checked before collection:** E1's changed voltage codes and E2's changed codes share none, and E2 changes nothing at or below the floor band plus one code. Checked on the decoded curves in B2; if they overlap, rebuild before collecting |
+| The control's dose was 263 MHz, under the registered 300, because the card was power-capped at ~1763 MHz | **Dose is registered as a minimum:** E2 lowers the curve by **at least 300 MHz** at every edited point where the card reaches that high under `gemm` at stock. If the stock suite shows the card cannot reach F + 300 MHz, the dose is whatever exists above F, and **below 200 MHz the control is NOT SCOREABLE** (too weak to mean anything) |
+| Edit 1's floor ended at 1230–1275 MHz, not the 1200 it was built for (8b FAIL) | **The prediction uses the MEASURED edited floor end:** a dense `gemm` sweep on E1 runs before E1's suite, and M1 is scored against its floor end F′, not the decoded value. Both are reported |
+| A forced ramp below stock (driver limit ~60 MHz per point) extended Edit 1 into the region above the floor | Allowed, and declared in B2: the ramp counts as part of E1's changed region, so the disjointness rule above covers it |
+| The workloads split in direction (6 down / 4–6 up) | M2 below makes direction a registered prediction, with the repeat-noise count beside it |
+
+### Design
+
+**One session, operator absent,** after the stock protocol of §11's RTX 3070 amendment and a stability check of each curve.
+Four 12-workload suites on the stock protocol's grid, **stock → E1 → E2 → stock**, the order §16 used.
+- **E1 (manipulation):** shortens the floor. Every voltage code in the stock floor band is capped so the
+  floor ends at **F′ ≤ F − 300 MHz** (at least two suite grid steps lower). Shortening is the safe
+  direction: lower clock at the same voltage.
+- **E2 (control):** lowers the curve only above the region E1 changes, by the dose rule above, and leaves
+  the floor band and E1's ramp at stock, code for code.
+- **Before E1's suite:** a dense `gemm` sweep on E1, descending, over F′ − 150 to F + 150 MHz, to measure F′.
+- Profiles applied from Afterburner slots, verified by store hash; the store snapshot committed to
+  `data/afterburner-profiles/` before collection (safety rule 4).
+- §15's conditions: HWiNFO framerate screen with one retry, Claude minimized, Codex and ChatGPT closed,
+  driver recorded, HWiNFO at 0.5 s.
+
+**Scoreable only if (§10's rule):** the two stock suites have the same median, and no workload's median
+absolute matched-target throughput change between them exceeds 1.5%. Otherwise every prediction is NOT
+SCOREABLE, which is not a failure. E1 must also pass its floor check: no target above F′ reads within
+0.003 V of the stock floor voltage, and every target at or below F′ does.
+
+### Predictions (optimum = `analyze_sweep.efficiencyPeak` per workload on the target grid)
+
+- **M1 (manipulation, primary):** E1's median optimum lies within **0.5 grid positions** of the measured
+  F′ (11a's rule).
+- **M2 (manipulation, secondary):** at least **9 of 12** E1 optima lie strictly below the opening stock
+  suite's optimum for the same workload.
+- **C (control):** E2's median optimum equals the opening stock median.
+
+**Reported, always:**
+- how many workloads E2 changes against the opening stock suite, **beside the stock–stock repeat count**,
+  like for like (§16's correction);
+- E1's optima above, equal to and below stock;
+- F′ decoded against F′ measured;
+- each slot's witness (memory clock under load, power limit), and regret at the grid point nearest F′.
+
+### What each outcome means, decided now
+
+- **M1, M2 and C HOLD:** the floor manipulation and its control hold on a second chip, on a second
+  architecture generation from the 5060 Ti. Still n = 1 chip per model; a 3070 is a cut-down relative of
+  the 3070 Ti, not a replication of it.
+- **M1 holds, C FAILS:** the 3070 Ti's outcome repeats on a second GA104 chip. Then the floor-region
+  attribution fails on both GA104 cards and holds only on Blackwell, and the paper says so.
+- **M1 FAILS:** the median does not track the shortened floor on this card. Reported as the headline for
+  the card, as §4a required of the 3070 Ti.
+- **NOT SCOREABLE** (gate, floor check, dose, or overlap): no verdict, reported with the reason. Re-run
+  only under a new amendment registered before the re-run.
+
+### Safety (this card is kept, not sold)
+
+1. Power limit stays at the default. Memory clock untouched.
+2. No point's voltage above the stock curve's maximum; edits only lower clocks at a given voltage.
+3. Store snapshot before the first change; a 30-minute stability run of E1 and of E2 before the session
+   (protocol v1.0.0, CLEAN required).
+4. Afterwards, return to stock and verify by read-back: power limit, memory clock under load, peak core.
+
+### ⛔ Amendment 1, registered 2026-11-04 23:54: E1 as built (P5), E2 as this card allows, and a re-run rule. Before any edited data
+
+**Approved by Raymond 2026-11-04 ("approved, plan for full runs tomorrow"), after the gist of A1–A7 was
+put to him in chat, and committed before any sweep or suite on an edited curve.** Drafted in
+`docs/agents/DRAFT-3070-section23-amendment.md` (last change `d6520e5`, live read-back note `c2f3b41`);
+the text below is that draft's, unchanged. Build checks run before approval and disclosed in it: P3's A5b
+reading (PASS), P3's and stock's 30-minute soaks (A7), and P5's live read-back (MATCH). **A5c and P5's
+soak are conditions on the session and had not run at registration.** B2's numbers follow separately.
+
+#### What could not be built, and why
+
+1. ~~**E1 cannot shorten the floor by 300 MHz.**~~ ✅ **It can, and P5 does (2026-11-04, late).** The first
+   build (P2) stopped every floor-band point at **1110 MHz**. The cause is the editor's view, not the card:
+   its voltage axis starts at **700 mV** (Afterburner's `VFCurveEditorMinVoltage = 700`), the hidden
+   693.75 mV point sits at exactly 1110 on stock, and the editor will not store a point below the one to
+   its left (the rule that clamped E2; see 2). ⛔ *`d082ab3` called this "a minimum whose cause is not
+   identified" and said the neighbour rule did not explain it; Raymond's earlier attempt could not reach
+   the hidden points, so it never tested the rule.*
+   **How P5 was built (Raymond, by hand):** the core slider at **−345**, which lowers every point including
+   the hidden ones; the range from 750 mV up raised back to stock; a ramp, because the editor would not
+   jump from the floor to stock in one point; and the floor-band points dragged to their final values.
+   **Decoded** (`data/afterburner-profiles/rtx3070-20261104-p5-e1/`, `e53642e`, next-record pairing; rechecked on this PC):
+   floor band 700–743.75 mV = 795 / 810 / 840 / 855 / 885 / 885 / 885 / **915**; ramp 750–793.75 mV =
+   975 / 1035 / 1095 / 1155 / 1215 / 1275 / 1335 / 1395 (+60 per point); 800 mV and up equal P1 except
+   three points at −15 (base drift). **The floor ends at 915 MHz = F − 375, which meets B1's
+   F′ ≤ F − 300 as written.** Everything from 450 to 725 mV sits at P1 − 345 or lower, below the floor
+   voltage and so not used under load (checked, not assumed: see A5c).
+2. **E2 cannot lower the curve by 300 MHz where the card runs at stock.** B1: *"at least 300 MHz at every
+   edited point where the card reaches that high under `gemm` at stock."* The editor will not store a
+   point below the point to its left. So lowering from 806.25 mV up by 315 holds every point whose shifted
+   value would fall below the 800 mV point (1455 MHz) at 1455. The decoded lowering is **0 at 800 mV, then
+   −15 to −300 across 806.25–931.25 mV, and −315 to −330 from 937.5 mV up**. Stock `gemm` tops out near
+   1660–1674 MHz, around 880–894 mV, inside the clamped stretch.
+   - Starting E2 high enough to avoid the clamp, about 930 mV and up, would put the whole edit above any
+     clock the card reaches at stock. That would be a control that changes nothing the card uses.
+3. **"Stock" is not one stored curve.** P1 (stock, saved 16:43) and P4 (stock saved again, unchanged,
+   17:01) differ at **38 points, every one by ±15 MHz**, in the stored base, with every offset 0. E2's 14
+   base-field changes at or below 793.75 mV, including 762.5 mV inside E1's region, are exactly that
+   drift: same points, same values. The cause is not established. N = 1 pair of stock saves.
+4. ~~**Consequence for §24:** the floor ladder cannot be built on this card through the curve editor.~~
+   ⛔ *That rested on the 1110 limit, which item 1 now explains away.* P5's method can place the floor end
+   below 1110, so a ladder may be buildable. Draft §24 stays withdrawn; whether to redraft it is a separate
+   decision, not part of this amendment.
+
+#### The amendment
+
+**A1. A point is "changed" only if its clock differs from P1 by MORE than 15 MHz** (next-record
+pairing), because two unchanged stock saves differ by up to 15 MHz. Flagged points use the next-record
+value; where it and the stored value disagree, the curve editor's reading is recorded beside it.
+✅ **Checked in the editor for P2 (`b214a44`):** with P2 applied, the squares match the next-record pairing at
+every flagged point, within about ±10 MHz read by eye, and rule out the stored pairing at 700, 750 and
+762.5 mV. The thin line in the editor is the stored base field, not the curve. P3's editor screenshot
+(shown in chat, flat at about 1455 MHz from 806.25 mV) agrees with its next-record pairing too, but is not yet in the repository.
+Under this rule (from the committed decodes):
+- **E1 (P5) changes 56 points, 450–793.75 mV, and none above:** the floor band, the ramp, and the points
+  below the floor band. B1 already counts the ramp as part of E1's region.
+- E2 (P3) changes **812.5 mV and up**; 806.25 is −15 and so unchanged.
+- **Disjoint:** 800 and 806.25 mV are unchanged in both, so the regions are 18.75 mV (three codes) apart,
+  and E2 changes nothing at or below the floor band plus one code, or on E1's ramp. B1's disjointness rule
+  is met as written, with this definition of "changed".
+- ⛔ *Until 2026-11-04 late this listed E1 as P2 (700–768.75 mV) with a 43.75 mV gap. P2 is the withdrawn
+  1110 build and is not used in the session.*
+
+**A2. E1 is P5, built to B1.** ~~E1 is P2 as built, F′ = 1110 (F − 180), replacing "F′ ≤ F − 300".~~
+**Withdrawn: P5 meets B1's E1 rule as registered, so nothing about E1 is amended** except the definition of
+"changed" in A1 and the check in A5c. As B1: the dense descending `gemm` sweep before E1's suite, over
+F′ − 150 to F + 150, which with the decoded F′ is **1440 down to 750 MHz, 30 MHz apart (24 targets)**, written
+into the run list; the floor check; and **M1 scored against the MEASURED F′**. The dense sweep reaches
+below the suite grid's 840 MHz; it measures voltage, not efficiency, so the 40% minimum-frequency rule for
+efficiency sweeps does not bear on it.
+
+**A3. ~~M2 kept although E1 gives only 180 MHz; expected to FAIL.~~ Withdrawn with A2.** M2 is B1's,
+unchanged. **Stated before data, for P5:**
+- The decoded F′ = 915 is nearest the **945** grid point. M1 holds if E1's median lies within 0.5 grid
+  positions of the measured F′.
+- **The expected M2 count is 9 of 12, exactly the bar.** The nine workloads whose stock optima are
+  1050–1260 (`softmax`, the five `bgemm`, `attention`, `conv`, `gemm`) have room to move to about 945.
+  `copy` and `layernorm` (stock 945) would have to reach 840, and `reduce` (stock 840, the grid's
+  lowest point) cannot go strictly below. So M2 has no margin: one of the nine staying put fails it.
+- **Reported beside it:** how many of the nine moved.
+
+**A4. E2 is P3 as built, and its dose is stated as the extra voltage it needs at a given clock**,
+replacing *"≥ 300 MHz"* and the *"< 200 MHz is NOT SCOREABLE"* rule. That is the quantity the card
+experiences: under E2, any clock above 1455 MHz needs a point from 950 mV up. From the decode:
+
+| suite target | stock needs | E2 needs | extra |
+|---|---|---|---|
+| ≤ 1365 MHz | unchanged | unchanged | 0 |
+| 1470 MHz | 806.25 mV | 950 mV | **+143.75 mV** |
+| 1575 MHz | 850 mV | 1031.25 mV | **+181.25 mV** |
+| ≥ 1680 MHz | up to ~894 mV, power-capped near 1670 | **unreachable**: E2 tops out at 1650 | capped |
+
+⚠️ **The table is the decode at save time, and the driver's base moves (found 2026-11-04, after it was
+written).** With P3 applied, the RTX 3070 session read Afterburner's live curve twice. At 19:51 it matched
+the stored base; at 19:58, after a 13 s `gemm` at a 1260 MHz lock (peak 60 °C), the live base sat **+15
+to +45 MHz** above it at 96 points, every offset unchanged. N = 1; the cause is not established.
+- **The 1470 row does not survive that.** E2's flat stretch is the 800 mV point's clock, 15 MHz under
+  1470. At 19:58 the live E2 already reached 1470 at 806.25 mV (base 1785, offset −315), so its extra
+  voltage there was about one code.
+- **The 1575 row does.** A base shift of −15 to +45 MHz moves E2's 1575 point to 993.75–1043.75 mV and
+  stock's to 831.25–856.25 mV. Even with the two shifted in opposite directions, the extra voltage stays
+  between +0.1375 and +0.2125 V.
+- **Nothing scored depends on a decoded clock.** F and F′ are measured by dense sweeps, and A5 below now
+  reads 1575.
+
+- **Why this is the strongest disjoint control the card allows:** E2 must leave E1's changed points
+  (to 793.75 mV with P5) and one code more alone, so its first changed point cannot be below 806.25 mV,
+  at a stock clock of 1470. P3's first changed point is 812.5 mV. ⛔ *This said "to 768.75 mV … 781.25 mV"
+  while E1 was P2.*
+- ⚠️ **Stated before data:** every stock optimum is at or below 1260 MHz, and E2 leaves everything up to
+  1440 MHz alone. So C holds unless the edit reaches beyond its region. That is what the control tests: on
+  the 3070 Ti, the control moved the median through a point it changed inside the floor band.
+
+**A5. E2's measured check, replacing the dose rule.** In E2's suite voltage extracts:
+- every target at or below 1365 MHz reads within one code (0.00625 V) of the opening stock suite at the
+  same target, median across the twelve workloads;
+- the **1575 MHz** target reads at least **0.05 V above** stock there.
+If either fails, C is NOT SCOREABLE. 0.05 V is about a third of the smallest extra voltage at 1575 across a
+−15 to +45 MHz base drift (+0.1375 V), so power-limit or VID effects cannot fail it by accident. ⛔ *This
+read 1470 MHz until 2026-11-04 evening; the live drift above removes the 1470 dose, so 1470 is reported
+beside it, not checked.* Stock reaches 1575 under `gemm` (dense sweeps 2026-11-03 locked it exactly).
+
+**A5b. A check before the session, because P3 stores `CoreClkBoost=-315000`.** Every other curve-edited
+profile on every card stores −502296, the slider's documented minimum. If Afterburner applied −315 MHz on
+top of the curve, E2 would lower the floor band too and the control would be void. The editor reading of
+P3 (low points at stock) and the 5060 Ti's non-additive −502 argue against that, but this value is
+untested. **With P3 applied, lock 1260 MHz under `gemm` for a few seconds: it must read 0.744 V, as stock
+does.** If it does not, P3 is rebuilt before the session. ✅ **Run 2026-11-04 19:56 as a build check,
+before approval: median 0.744 V over 16 samples (min 0.738), PASS.** A −315 MHz shift would have put 1260
+at stock's 1575 point, 850 mV, so a ±45 MHz base drift cannot explain the reading away. Found on review, 2026-11-04 (A4's 1575 row
+corrected the same pass: 1031.25 mV, not "about 1019").
+
+**A5c. A check before the session, because P5 lowers points below the floor voltage.** On every card
+so far the load floor has been a fixed voltage, but no curve here has lowered the points under it.
+If the driver used them, E1's floor would sit below 0.744 V and the floor check would fail mid-session.
+P5 stores `CoreClkBoost=-502296`, the slider minimum, like P2, although it was built with the slider at
+−345. **With P5 applied, under `gemm`, a few seconds each:**
+- lock **840 MHz**: must read **0.744 V** (within 0.003 V), as stock does;
+- lock **1050 MHz**: must read **at least 0.756 V**, two codes above the floor. Stock runs 1050 at the
+  floor; P5's decoded curve needs 762.5 mV there.
+If either fails, P5 is rebuilt or this amendment is redrafted before the session. Live read-back of P5
+(`read_live_curve.py --compare`, offsets equal) comes first.
+
+**A6. Re-runs, the same rule as drafted for §24.** Only a NOT SCOREABLE attempt is re-run; a FAIL is a
+result and is never re-run. The whole session is re-run, with the cause addressed first. At most two
+re-runs, three attempts in all. The first scoreable attempt is the result, and every attempt is reported
+with its gate outcome. This replaces B1's *"Re-run only under a new amendment registered before the
+re-run."*
+
+**A7. The stability gate, as this card and driver allow it.** B1: *"a 30-minute stability run of E1 and of
+E2 before the session (protocol v1.0.0, CLEAN required)"*. P3's build-check soak (2026-11-04 19:57, protocol
+v1.2.0) returned **INCONCLUSIVE**, and the only flag was 874 samples carrying a throttle bit the logger
+cannot decode (0x400, with 0x600 / 0x604 / 0x404). It had no crash events, no telemetry failures and the full
+duration, its loaded fraction was 0.961, and drift was `gemm` +0.02% / `membw` −0.02%. The logger turns any
+flag into a verdict other than CLEAN, although `ThrottleReasons.ps1` says unknown bits are *"recorded,
+counted and surfaced - not judged"*. The RTX 3070's stock sweeps on 621.01 carry the same masks
+(`rtx3070-20261103`), so the gate as worded may be unattainable at stock too. Replaced by:
+- **Protocol v1.2.0** (it changes nothing for a run without aborts: 1.1.0 records preflight evidence,
+  1.2.0 stops at the first abort);
+- **PASS = CLEAN, or INCONCLUSIVE where every flag is the undecodable-bit flag**, with 0 crash events, 0
+  telemetry failures, full duration, loaded fraction ≥ the logger's minimum, and no aborted iteration;
+- **and only if a stock (P1) soak under the same protocol, card and driver shows the same undecodable
+  bits.** If stock is CLEAN, the bits are a property of the curve, and the edited curve FAILS the gate.
+- The logger is not changed. Changing its verdict logic after a result would be choosing the rule by
+  the outcome.
+- ⚠️ **Disclosed: A7 was written after P3's INCONCLUSIVE.** Its stock-control condition was pushed
+  (`e047431`) before the stock soak ran and has not been changed since.
+
+**The stock soak, run 2026-11-04 20:41 (build check, P1, protocol v1.2.0, same card, driver and HWiNFO
+log):**
+- 28 iterations, 0 aborted, 0 crash events, 0 telemetry failures, loaded 0.947, drift `gemm` −0.01% /
+  `membw` +0.02%.
+- **874 undecodable-bit samples: 0x400 ×803, 0x600 ×64, 0x624 ×4, 0x404 ×3.** As bits, the undecodable ones
+  are 0x400 and 0x200, the same two as P3. 0x200 never appears alone: only inside 0x600 and 0x624 here,
+  and 0x600 and 0x604 on P3. The equal count is a coincidence, unexplained.
+- **So P3 meets A7.** E1 (P5) has not had its soak yet; it is judged against this same stock soak.
+- ⚠️ **Stock's own verdict is FLAGGED, not INCONCLUSIVE.** Four samples carried 0x624, which is
+  SwPowerCap + **SwThermalSlowdown** + 0x600. All four were at 1935 MHz, memory 7001 and 59–60 °C, at what
+  look like iteration starts. P3 had none, and peaks at 1635 MHz, so it may never reach that state. The
+  stock sweeps carry 0x624 at 3 of 206 points (primary) and 1 of 206 (repeat). The cause of a thermal
+  slowdown bit at 60 °C is not established. A7 asks only whether stock shows the undecodable bits, so this
+  is reported beside it and changes no verdict.
+
+**Unchanged from B1:** the session order (stock → E1 dense → E1 → E2 → stock), the stock-return gate,
+M1, C (E2's median equals the opening stock median), everything reported always, and the safety rules
+(power limit 220 W, memory untouched, no voltage above stock's maximum, store snapshot first, 30-minute
+stability per curve, verified return to stock).
+
+
+### ⛔ Amendment 2, registered 2026-11-05 17:40: A5c failed on a cool card; its bar replaced by stock at matched temperature. Before any session data
+
+**Approved by Raymond 2026-11-05 ("approve"), after the gist was put to him in chat, and committed before
+any suite on an edited curve.** Drafted in `docs/agents/DRAFT-3070-section23-amendment2.md` (`835b657`);
+the text below is that draft's, unchanged. ⚠️ **Written after A5c failed and after the three build checks
+that explain it; disclosed as a rule chosen with those results in hand.** A5c's failure as registered in
+Amendment 1 stands and is reported wherever A5c is.
+
+#### What happened, all committed
+
+| run | config | how 840 MHz was reached | voltage under `gemm`, in order | where |
+|---|---|---|---|---|
+| A5c, 2026-11-04 23:57 | P5 | from idle, no settle | 0.750 ×39, peak 47 °C | `data/stability-runs/20261104-235746_rtx3070-p5-a5c_*` (`911bcae`) |
+| dense build check, 11-05 00:15 | P5 | descending from 1440, 8 s settle | 0.744 at every target 750–930, 55–59 °C | `data/frequency-sweeps/rtx3070-p5-dense-buildcheck-20261105/` (`51c51ef`) |
+| A | P5 | from idle, no settle | 0.750 ×36, 45.7 → 50.0 °C | `…20261105-170139_rtx3070-p5-a5c-discrepancy_*` (`f166b20`) |
+| B | P5 | from idle, 8 s settle | 0.750 ×31, then 0.744 ×4 from 51.7 °C | same |
+| C | P5 | from 1050 MHz, no reset | 0.744 ×33, then 0.738 ×2 from 56.7 °C | same |
+| S-A | **P1 (stock)** | from idle, no settle | 0.750 ×35, 47.1 → 51.0 °C | `…20261105-172829_rtx3070-p1-840-control_*` (`d782464`) |
+| S-B | **P1 (stock)** | from idle, 8 s settle | 0.750 ×21, then 0.744 ×14 from 51.7 °C | same |
+
+Read back here from the committed voltage series (2026-11-05), not taken from the RTX 3070 session's
+summary.
+
+**What the data shows:** at 840 MHz under `gemm`, the reported voltage steps DOWN as the card warms, on
+stock and on P5 alike: 0.750 V below about 51.7 °C, 0.744 V above it, and on P5 0.738 V from 56.7 °C (stock
+was not taken that warm). **P5 and stock step at the same first sample temperature, 51.7 °C.** A5c's bar
+(0.744 ± 0.003) came from stock sweeps whose `gemm` averaged 51.4–53.4 °C, while A5c ran on a cool card.
+
+**What it does not show:** temperature and time under load rose together in every run, so which of the two
+drives the step is not separated. The cause is not tested. N = 1 card, one driver (621.01), one evening.
+The stock live base clocks also sat up to +60 MHz above the stored ones after load, which is consistent
+with a curve that moves with temperature, but that link is not tested either.
+
+**Differences between P5 and stock at 840 MHz, reported, not checked:** crossbar under load 1125 (P5)
+against 975 (stock); the reading at 840 MHz before load starts, 0.713 V (P5) against 0.669 V (stock).
+P5's matches its decoded 840 MHz point (712.5 mV); stock's does not (its decoded 840 MHz point is
+637.5 mV), so the near-idle reading is not simply the curve point. `gemm` throughput equal within 0.2%.
+
+#### The amendment
+
+**A5c′. A5c's first bar is replaced: P5 at 840 MHz must read the same voltage code as stock at matched
+temperature.** Matched means the same side of the step seen in both: below 51.7 °C, both 0.750; at or
+above it, both 0.744. **Met:** A against S-A (0.750 / 0.750, both below 51.7 °C) and B against S-B (both
+0.750, then both 0.744 from the first sample at 51.7 °C). A5c's second bar, 1050 MHz at least 0.756 V,
+already passed and is unchanged (0.756 in A5c and in run C, against stock's 0.744 there).
+⛔ *A5c as registered in Amendment 1 FAILED (0.750 at 840, 2026-11-04 23:57). That failure is reported
+wherever A5c is; this replaces the bar, it does not erase the result.*
+
+**B1's floor check in the session is NOT changed.** It reads E1's dense sweep: every target at or below F′
+within 0.003 V of the stock floor voltage (0.744), and none above. Stated before data:
+- The P5 dense build check met it at 55–59 °C: 0.744 from 750 to 930 MHz, 0.750 at 960, F′ = 930.
+- In the session, E1's dense sweep runs straight after the opening stock suite and starts at 1440 MHz, so
+  the card should be warm. **If it is not, and the floor band reads 0.750, the floor check fails and M1 and
+  M2 are NOT SCOREABLE**, re-run under A6. The rule is kept as registered rather than loosened to "the
+  floor code at that temperature", because loosening a check after seeing it nearly fail is the move this
+  project has had to retract before.
+- The session's voltage extracts record temperature beside voltage at every target, and both are
+  reported.
+
+**Not changed:** A1–A7 otherwise, and everything Amendment 1 left as B1. P5's 30-minute soak under A7 still
+runs before the session.
+
+#### Consequence outside §23, stated narrowly
+
+The floor voltage has been treated in this project as a fixed per-card number (0.720 V on the 5060 Ti,
+0.744 V on the 3070). On the RTX 3070 it is one code higher on a cool card. **Every floor reading here so far
+was taken warm and descending**, so this does not undo any of them, but "the floor voltage" should be
+written with its temperature from now on. Whether the 5060 Ti does the same is not measured. ⚠️ GPU Boost's
+temperature dependence is widely documented; this is a measurement on this card, not a discovery, and any
+paper sentence about it needs the search rule's log first.
+
+⛔ **Correction, 2026-11-05 (after registration; the rule above is unchanged).** The paragraph above says
+*"Every floor reading here so far was taken warm"* and *"Whether the 5060 Ti does the same is not
+measured."* **Both are wrong as written.** GPT Job 106 (`docs/gpt-findings/2026-10-18-vid-temperature-step.md`,
+descriptive, committed corpus, N = 1 5060 Ti) found cold points in the 5060 Ti's stock sweeps, and an
+association in the same direction: at targets ≤1575 MHz, **40 of 171** points averaging ≤41 °C sit one 5 mV
+code above their sweep's minimum, against **1 of 912** at ≥43 °C. It could not separate temperature from
+workload or session. So the RTX 3070's step is the second card showing a cold reading one code high, and the
+first where it was seen at a fixed clock within one window. The sentence was written without checking the
+project's own findings index, which already had it.
+
+
+### ⛔ Amendment 3, registered 2026-11-05 18:58: A7 judges a SwThermalSlowdown flag against stock, as it does the undecodable bits. Before any session data
+
+**Approved by Raymond 2026-11-05 ("do option 1", where option 1 was put to him as "ignore it, and pass P5
+under Amendment 3"), in the main chat, and committed before any suite on an edited curve.** It follows his
+ruling in the RTX 3070 PC's chat (`1955991`). Drafted in `docs/agents/DRAFT-3070-section23-amendment3.md`;
+the text below is that draft's, unchanged. ⚠️ **Written after E1's soak came back FLAGGED; disclosed as a
+rule chosen with that result in hand.** The logger's FLAGGED verdict stands and is reported wherever the soak is.
+
+#### What happened, all committed
+
+| soak (protocol v1.2.0, 30 min) | verdict | crashes / telemetry failures / aborts | drift `gemm` / `membw` | 0x624 samples |
+|---|---|---|---|---|
+| stock P1, 2026-11-04 20:41 (`4316d8a`) | FLAGGED | 0 / 0 / 0 | −0.01% / +0.02% | **4** |
+| E2 P3, 2026-11-04 19:57 (`72bcb2b`) | INCONCLUSIVE | 0 / 0 / 0 | +0.02% / −0.02% | 0 |
+| **E1 P5, 2026-11-05 17:45 (`2f912f0`)** | **FLAGGED** | 0 / 0 / 0 | −0.01% / −0.02% | **1** |
+
+Mask counts recounted here from the committed `_samples.csv` files. 0x624 is SwPowerCap (0x4) +
+**SwThermalSlowdown (0x20)** + the undecodable 0x400 and 0x200. P5's single sample was at 18:04:10, 1950 MHz,
+memory 7001, **1% utilisation**, 59.4 W, 53.8 °C, apparently between iterations; stock's four were at 1935
+MHz, memory 7001, 59–60 °C. Loaded fraction 0.947 (both), full duration, peak 70.2 °C (P5) against 69.8 °C
+(stock). The room was warmer than on 11-04 by Raymond's report; it was not measured. Why a thermal-slowdown
+bit is set at 54–60 °C is not established.
+
+**Checked by the RTX 3070 session at Raymond's request (`5980419`, README note):**
+- nvidia-smi 621.01 describes the bit as clocks reduced *"because GPU temperature is higher than Max
+  Operating Temp"*. This card reports Max Operating **93 °C**, slowdown 95 °C, shutdown 98 °C. The sample
+  read **53.8 °C with the clock at 1950 MHz, the highest SM clock of the run**, so the clock was not
+  reduced.
+- HWiNFO reads "Performance Limit - Thermal: Yes" at 6 of 3796 samples, all at the top clock (1935/1950
+  MHz), 53.7–58.8 °C (hot spot ≤70.8 °C), apparently at iteration starts. Its thermal limit field is 83 °C.
+- **Reading, not verified:** GPU Boost stepping its top bin down as the chip warms (1950 at ~54 °C, 1935
+  at ~59 °C). Raymond's view is that it is not a heat problem.
+So the flag does not mark overheating. That is context for A7′ below; A7′ does not depend on it.
+
+**Read here from the committed `_samples.csv` files (2026-11-05):** all five SwThermalSlowdown samples, four
+stock and one P5, sit **between iterations**, at 0–1% utilisation, with the clock at the run's top boost
+clock (1935 on stock, 1950 on P5) and the die cooling from ~69 °C toward 54–60 °C. During iterations the card
+runs ~1620–1650 MHz at 100%, held by the 220 W limit. On P5 the top clock reached is 1950 MHz in the 52–58 °C
+bands and 1935 in the 60–62 °C bands. **Reading, not verified:** the top boost clock is capped by temperature
+in steps, and the driver reports that cap under this bit. No flagged sample is under load.
+
+**A7 as registered:** PASS = CLEAN, or INCONCLUSIVE where every flag is the undecodable-bit flag, and only if
+stock shows the same undecodable bits. **P5 is FLAGGED, so it does not meet A7 as written.** Stock does not
+either, which A7 reported beside its verdict without saying how a FLAGGED edited curve is judged.
+
+**Raymond's ruling, given in the RTX 3070 PC's chat after the result:** *"let it pass as clean, unless you
+can prove that its inconclusive"*. The RTX 3070 session recorded it in the soak README (`1955991`) as: P5
+passes A7 by that post-result ruling, as INCONCLUSIVE (the 873 undecodable-bit samples alone make it at
+least that) with one SwThermalSlowdown sample ruled benign; the logger's FLAGGED verdict unchanged. **This
+amendment turns that ruling into a rule** that applies equally to any edited curve, and it is registered
+only on his approval in the main chat.
+
+#### The amendment
+
+**A7′. A7 also passes an edited curve whose verdict is FLAGGED when every flag is either the
+undecodable-bit flag or SwThermalSlowdown, and the stock soak under the same protocol, card and driver
+shows SwThermalSlowdown too.** All other A7 conditions are unchanged: 0 crash events, 0 telemetry failures,
+full duration, loaded fraction at or above the logger's minimum, no aborted iteration, and the stock soak
+showing the same undecodable bits. The counts are reported beside the verdict (here P5 1, stock 4).
+- **Why this rule and not a looser one:** it is A7's own reasoning applied to one more bit. A flag that
+  stock shows under the same conditions is a property of the card and driver, not of the curve. Any other
+  flag (HwSlowdown, HwThermalSlowdown, HwPowerBrakeSlowdown, a crash, a driver reset) still FAILS, and so
+  does SwThermalSlowdown on a curve if stock never shows it.
+- **Met by P5:** its only flags are the undecodable bits (stock shows 0x400 and 0x200) and one
+  SwThermalSlowdown sample (stock shows four).
+- **Not used:** a re-run of the soak until it comes back cleaner. That would be choosing the outcome.
+- The logger is not changed.
+
+**Nothing else changes.** P3 already met A7 (INCONCLUSIVE, no thermal flag).
+
+
+### ⛔ B2, registered 2026-11-05 19:36: the numbers, the curves as built and the run list. Before any session data
+
+**Approved by Raymond 2026-11-05 ("Approved"), covering §23 B2 as filled in from `rtx3070-20261103` and the curves
+below, after its gist was put to him in chat, and committed before the first E1 sweep.** The full text is
+`docs/agents/DRAFT-3070-section23-B2.md` as of `c8e9b7f`, unchanged; this block is its summary. **B2 changes no
+rule in B1 or in Amendments 1–3.**
+
+- **Stock (A):** floor 0.744 V, **F = 1290 MHz** (both directions agree); the suite grid is **840, 945, 1050, 1155,
+  1260, 1365, 1470, 1575, 1680, 1785, 1890, 1995, 2100 MHz**; stock median optimum 1207.5 MHz; the same-card
+  stock–stock repeat count is 4 of 12. M2 is capped at 11 of 12 (`reduce` already sits at 840).
+- **Curves (B):** store `data/afterburner-profiles/rtx3070-20261104-p5-e1/` (`e53642e`), Profile1–5 section hash
+  `DC2C45C54707ED3173ECD66663966D0091C67840D568CBA8FCA51660C844F3F5`; **P1 stock, P5 E1, P3 E2**; E1's floor
+  ends at **915 MHz decoded** (930 in the build check, `51c51ef`); changed points under A1, E1 56 (450–793.75 mV)
+  and E2 68 (812.5–1231.25 mV), disjoint; every pre-session check passes as amended (`docs/section23/curves.json`).
+- **Run list (C):** `tools/bench-app/catalog/section23-rtx3070.json` (`e1c37a0`, `9f45b49`): stock-1 → E1 dense
+  `gemm` sweep, **1440 down to 750 MHz, 30 MHz apart** → e1-2 → e2-3 → stock-4, the 2026-11-03 iteration
+  counts fixed, memory 6801 MHz, power 220 W. Each slot is identified before it measures by its voltage at
+  locked 1155 MHz (stock and P3 0.735–0.756 V, P5 0.759–0.790) and 1575 MHz (stock and P5 0.825–0.870 V, P3
+  0.975–1.065). The list runs only on this card's UUID. About 5 h 10 min.
+- **Ambient:** recorded with the Elitech RC-5+ if it is set up before launch, otherwise the record says
+  **"ambient unmeasured"**. ⚠️ Raymond ordered it 2026-11-05; it arrives Saturday 2026-11-07, so a session
+  before then is "ambient unmeasured". Reported only; no rule depends on it.
+- **Scoring (D):** `analysis/score_section23.py` (`6c7814d`) as read in the draft: the stock-return gate and an
+  overlap block all three predictions; E1's checks block M1 and M2; E2's checks block C.
+- **Stated before data:** a cool card reads 0.750 V at 840 MHz (Amendment 2), which would fail the dense floor
+  check; the sweep follows the 67-minute opening suite. And the import → score path has not been run on a
+  session of this shape; the session is its first test.
+
+### ⛔ Amendment 4, registered 2026-11-07 21:40: P3's 1575 MHz slot witness runs `copy`, not `gemm`. After attempt 2 (NOT SCOREABLE) and before attempt 3
+
+**Approved by Raymond 2026-11-07 ("approved, register it"), in the main chat, after its gist was put to him, and committed before attempt 3's line in `docs/section23/ATTEMPTS.md`.** Drafted in `docs/agents/DRAFT-3070-section23-amendment4.md` (`749d985`); the text below is that draft's, unchanged. ⚠️ **Written after attempt 2 failed at P3's 1575 `gemm` witness, and after the P3 build check (`bench-session-20261107-200223`) had been run and read; disclosed as a rule chosen with that result in hand.** Not yet done at registration: the run-list change and the live witness-only build check (step 3 below).
+
+#### The change, in full
+
+**A8. P3's locked-1575 MHz slot witness runs `copy`.** Its iteration count is **9960**: copy's calibrated
+suite count (2988) times the ratio the `gemm` witness already uses (400 / 120). Everything else in that witness
+stays as B2 registered it:
+- the lock is 1575 MHz, with core bounds 1560–1590;
+- memory bounds are 6700–7100 MHz;
+- the voltage band is **0.975–1.065 V**;
+- at least four loaded samples must fall inside the core and memory bounds, and their median is the reading.
+
+**Nothing else changes.** That covers:
+- P1's and P5's witnesses: both locks, still `gemm`;
+- P3's 1155 MHz witness, still `gemm`;
+- the revert witness;
+- the curves, the run list's order, targets, iteration counts, memory and power limit;
+- A5's check, the predictions M1, M2 and C, the scorer, the gate and A6.
+
+So attempt 3 runs the same session as attempts 1 and 2, with one witness step running a different workload.
+
+#### Why
+
+The witness only identifies the slot: it confirms P3 is applied before E2's suite. It is not the dose check;
+A5 is.
+
+The `gemm` witness asked P3 for something it cannot do at 220 W:
+- P3's curve does not reach 1575 MHz until about 1031 mV;
+- `gemm` at that voltage hits the power-limit flag and falls back to about 1470 MHz.
+
+In attempt 2, 61 of 61 loaded rows sat there (`ATTEMPTS.md`, line 2). P3's 1575 witness had never run live
+before: the 2026-11-05 build check covered P1 and P5 only.
+
+**The band is not re-derived from the build check.** It stays at B2's 0.975–1.065 V. That band came from
+P3's decoded 1575 point and the measured ±base drift before any P3 load data existed. The build check only
+shows that `copy` reads inside it. That keeps the bound independent of the one pass that prompted the change.
+
+#### The evidence, from the P3 build check
+
+`bench-session-20261107-200223`, 2026-11-07 20:02–20:45, passed 54 of 54. These are 3-point ascending sweeps
+(1365, 1470, 1575 MHz) of the twelve suite workloads at the suite's iteration counts. The data is **not
+imported**, and the figures come from the RTX 3070 PC's scratchpad scripts, summarized in
+`DRAFT-3070-section23-attempt3.md` and the mailbox (`7357734`, `9f2ae7e`). One pass, so this is a build check,
+not session data.
+
+- **`copy` at locked 1575:**
+
+  | profile | held the lock | voltage | power-limit flag rows |
+  |---|---|---|---|
+  | P3 | yes | 1.019–1.025 V, inside the P3 band | 0 |
+  | stock | yes | 0.838–0.844 V, inside P1's 0.825–0.870 V band | n/a |
+
+  The two profiles are about 0.18 V apart, so a P1 slot cannot pass P3's witness, and P3 cannot pass P1's.
+- **Under P3 at 1575,** six of the twelve held 1575 at 1.019–1.025 V with no flag: copy, reduce, softmax,
+  layernorm, bgemm32 and attention. The other six fell to 1473–1528 MHz with the flag on, at 162–208 W: bgemm64,
+  bgemm128, bgemm256, bgemm1024, conv and gemm.
+- **`copy` was chosen** because it is a memory-bound workload. Its power draw does not grow with the voltage the
+  way the compute-bound workloads' does, so it is the least likely to reach the limit on a warmer day. That is
+  reasoning, not a measurement.
+
+#### Stated before attempt 3's data
+
+1. **A5 is unchanged and is expected to pass, but not certain to.** On the build check, A5 computed as
+   `score_section23.py` does gives:
+   - at or below 1365: a median code difference of 0;
+   - at 1575: a median of **+0.166 V**, 9 of 12 workloads above 0.05 V. The three below are bgemm256,
+     bgemm1024 and gemm, at −0.044 V each.
+
+   The margin rests on the six workloads that held plus three partial ones. If more than three shift below
+   0.05 V on the day, A5 fails and C is NOT SCOREABLE. That would be a result, reported as one.
+2. **The heavy workloads will undershoot their locks on P3 at 1575 MHz and above.** Their rows stay in the
+   13-point grid, because `analyze_sweep` excludes only a clock that ran *above* its lock.
+   - On the build check, P3's efficiency at 1470 and at 1575 is below its own 1365 value on 12 of 12 workloads,
+     so an undershot point cannot become the optimum.
+   - **P3 was not sampled at 1680–2100 MHz.** Those points sit higher on the same curve, but that is unmeasured.
+   - The report lists the undershot rows per workload and target.
+3. **At 1365 MHz P3 matches stock in everything measured,** where the stock optima live (1155–1260, median
+   1207.5):
+   - throughput within 0.2% on all twelve;
+   - XBAR 1290 against 1298 MHz, inside each other's range;
+   - efficiency ratio median 1.011, range 0.990–1.040.
+
+   gemm (+4.0%) and reduce (+3.0%) sit outside a loose stock-against-stock range of 0.982–1.024. That range comes
+   from two protocols 4 h apart, so it is not a matched repeat. One or two workloads moving a grid step under E2
+   would not move the median. B1 already requires E2's changed-workload count to be reported beside the
+   stock-against-stock count.
+4. **The power-limit flag at 1470 on P3 is unexplained.** It appears on bgemm256, bgemm1024, gemm and conv,
+   where P3 and stock both read 0.800 V, hold the lock and draw about the same power. Stock shows no flag. It
+   changes neither throughput nor XBAR there. It is reported, and no rule uses it.
+5. **What a null C shows is narrow.** E2 changes nothing below about 1440 MHz, and every stock optimum is at or
+   below 1260. So C tests an edit that stays out of the optimum's region. That was registered in Amendment 1
+   ("C holds unless the edit reaches beyond its region"), and it is restated here so a null is not oversold.
+6. **This is attempt 3 of 3** under A6. A NOT SCOREABLE outcome leaves §23 without a scoreable attempt on this
+   card. It is not re-run a fourth time, and it is reported as such.
+
+#### Before attempt 3
+
+1. Raymond approves this text in the main chat. It is committed to §23 as Amendment 4 and pushed.
+2. The run-list builder (`tools/bench-app/catalog/build_section23.py`) gives P3's 1575 witness `copy`, with 9960
+   iterations, and leaves every other step byte-identical.
+   - Regenerate `section23-rtx3070.json`.
+   - A test pins the one changed step, and checks that a diff against the attempt-2 run list touches only that
+     step.
+   - Then the full gates and a kit sync.
+3. **A live build check of the new witness alone.** It is not an attempt: apply P3, run that one witness, then
+   revert. This is the step that was missing before attempt 2. It needs Raymond's go in the 3070 chat.
+   It also confirms what the build check's summary does not show:
+   - that memory under `copy` reads inside the 6700–7100 MHz bounds;
+   - that 9960 iterations give at least four loaded samples.
+
+   If either fails, this draft is revised before approval, not patched after it.
+4. Then the usual pre-launch order:
+   - the update check;
+   - `Update-Kit.ps1`;
+   - a quiet machine, with ChatGPT/Codex closed and Claude minimized;
+   - P1 applied and 220 W confirmed;
+   - HWiNFO in Sensors-only mode, with its update popup closed;
+   - Raymond's go in the 3070 chat, then the ATTEMPTS line;
+   - the Elitech armed, then launch.
+
+#### Not addressed here
+
+GPT's §23 score-path findings (`docs/gpt-findings/main-20261107-s23-score-path.md`) are left for a separate
+decision. They cover A6 history enforcement, report fields, the importer's UUID check, and B2's witness count
+(21 against 14 in the catalog). None of them blocks attempt 3.
+
+## 24. RTX 3070: a floor ladder, two rungs below stock (L1, L2) and two above (U1, U2). Design registered 2026-11-07 23:10, before any rung exists and before §23's attempt 3; Amendment 1 (soak gate, failed L rung) registered 2026-11-08, before any rung exists; Amendment 2 (forced 60 MHz ramp, idle live check) registered 2026-11-08 after L1's first build check, before any session data; Amendment 3 (live-curve identity check, margined witness bands) and the numbers (a B2-style block) registered 2026-11-09, after the rung build checks and two live witness checks, before any session data; a clarification of A3-2 (how the scorer counts live-curve checks) registered 2026-11-09, before any session data; a clarification of the re-run rule (an arm-level block is not an attempt-level NOT SCOREABLE) registered 2026-11-10, after attempt 1's data — **attempt 1 is the result**
+
+**Approved by Raymond 2026-11-07 ("register it now"), as drafted in `docs/agents/DRAFT-3070-section24-ladder.md`.** Raymond chose the upward rungs ("we can add the upward rung aswell, I think its a good idea we play with undervolting aswell"; U2: "we can add it") and the time budget; the predictions are Claude's. Registered before §23's attempt 3 is run, so nothing in it can have been shaped by that result. **N = 1 card.** The later numbers block may not change any rule here; a rule that cannot be met as written makes the affected prediction NOT SCOREABLE, never rewritten.
+
+This revives the withdrawn draft `DRAFT-3070-ladder-amendment.md`, and keeps its predictions, gates and re-run
+rule. What changed:
+- **The reason for withdrawal no longer holds.** It said the curve editor "will not take a point below
+  1110 MHz". The same evening, P5 was built around the editor's hidden points and measured F′ = 930 MHz
+  (§23 Amendment 1, item 1; build check `51c51ef`).
+- **Rungs are written by the offline profile writer** (`docs/gpt-findings/main-20261107-profile-writer/`,
+  `ebb1f69`), not dragged in the editor. That writer has never applied a profile. Its first live test is a
+  precondition (step 1 below).
+- **Two upward rungs, U1 and U2, are added.** Each holds the floor voltage to a higher clock, the undervolting
+  direction, so the upward side is a ladder of its own.
+
+### What is being tested
+
+§23 asks a yes/no question: does the median optimum move when the floor is shortened? The 5060 Ti's ladder put
+the median on its predicted grid point at four floor positions in order. A quantity that tracks a knob across
+several levels, in both directions, is stronger evidence than one move. This ladder gives the 3070 five floor
+positions in one session (U2, U1, stock, L1, L2), plus §23's E1 descriptively as a sixth.
+
+| position | floor end | nearest grid point | acceptance window (measured floor end) | status |
+|---|---|---|---|---|
+| **U2** | aimed at **1575** | 1575 | **1522.5–1627.5 MHz** | to build |
+| **U1** | aimed at **1470** | 1470 | **1417.5–1522.5 MHz** | to build |
+| S (stock) | 1290, measured 2026-11-03 | 1260 | — | have it |
+| **L1** | aimed at **1155** | 1155 | **1102.5–1207.5 MHz** | to build |
+| **L2** | aimed at **1050** | 1050 | **997.5–1102.5 MHz** | to build |
+| E1 (§23) | 930 in the build check; attempt 3 re-measures it | 945 | — | built; descriptive only |
+
+**The curves.** Each rung is the stock curve (P1) with ONLY its floor band edited. Everything above stays stock.
+- **L1 and L2 (shortening, the safe direction):** every voltage code in the stock floor band is capped at the
+  rung's clock, the method of §23's E1. That gives a lower clock at the same voltage.
+- **U1 and U2 (lengthening, the undervolting direction):** every code from the stock floor voltage (0.744 V) up
+  to the last code where stock is still below the rung's clock (1470 MHz for U1, 1575 MHz for U2) is raised to
+  that clock. Codes from that point up stay stock. In stock P1, 1365 MHz reads 0.762 V, 1470 reads 0.800 V and
+  1575 reads 0.838 V (the 2026-11-03 stock suite, `rtx3070-20261103/20261103-203346_newcard-suite/`,
+  `bgemm1024` and `attention`). So U2 runs at 0.744 V a clock that stock gives 0.094 V more. The exact codes are
+  fixed at build, from the decoded P1.
+- **No point's voltage changes.** No clock above the stock curve's maximum. Power limit and memory are untouched.
+
+### Why the predictions are about order first
+
+⚠️ **This card's stock median is a six–six split** (1155 / 1260, median 1207.5). Four memory-bound workloads
+(`copy`, `reduce`, `softmax`, `layernorm`) already peak at 840–1050 MHz, below the floor end, which is why 11a
+FAILED_BELOW at stock. The mechanism says the eight compute-bound workloads follow the floor and the four
+memory-bound ones stay where they are. Under that reading the medians are:
+
+| rung | compute-bound eight at | implied median |
+|---|---|---|
+| U2 | 1575 | **1575** (as U1) |
+| U1 | 1470 | **1470** (the 6th and 7th ranked are both compute-bound) |
+| L1 | 1155 | **1155** |
+| L2 | 1050 | **1050** |
+
+Those values are what the mechanism implies, written down before any rung exists. They are what the
+predictions test.
+
+⚠️ **For U1 and U2, stated before data:** a higher floor end may not raise compute-bound optima to the rung's
+clock. Efficiency at 1470 or 1575 at 0.744 V competes with lower clocks at the same voltage, and throughput per
+watt at a fixed voltage need not keep rising with clock. The 5060 Ti's upward move (+465 MHz median, all 12
+upward) is the only precedent, on another architecture. If a rung falls short, P1's order can still hold. P2 and
+P3 on the upward rungs are the stricter tests, and U2 is the stricter of the two.
+
+### The predictions
+
+- **P1 (primary), order:** the median optimum rises strictly with floor end, **U2 > U1 > S > L1 > L2**, all five
+  from this one session. A tie or a reversal anywhere refutes it.
+  - Also reported, decided now: **P1-down** (S > L1 > L2) and **P1-up** (U2 > U1 > S) as separate halves, so a
+    failure on one side is located. They are reported, not extra pass/fail predictions; P1 is the verdict.
+- **P2, the compute-bound workloads follow the floor:** on each rung, at least **6 of the 8** compute-bound
+  workloads (`bgemm32`, `bgemm64`, `bgemm128`, `bgemm256`, `bgemm1024`, `attention`, `conv`, `gemm`) have their
+  optimum within **0.5 grid positions of that rung's measured floor end**.
+  - The list is fixed by arithmetic intensity.
+  - ⚠️ At stock, 6 of 8 met this against F = 1290, so 6 of 8 is what stock itself achieves, no stricter.
+- **P3, the 5060 Ti ladder's form:** on each rung the median optimum lies within **0.5 grid positions of the
+  measured floor end** (11a's rule).
+  - ⚠️ Stated before data: stock FAILS this (−0.79 positions), so P3 may fail on the rungs for the same reason.
+    It is registered anyway, so that a failure counts.
+- **P4, direction, the form of §23's M2:**
+  - on L1 and on L2, at least **9 of 12** optima sit strictly below the opening stock suite's optimum for that
+    workload. Capped at 11 of 12, since `reduce` already sits at 840;
+  - on U1 and on U2, at least **6 of 8** compute-bound optima sit strictly above stock's. The memory-bound four
+    are predicted NOT to move, so the count is over the eight.
+
+**Reported always:**
+- each rung's optima above / equal / below stock;
+- the changed-workload count against stock, beside this session's stock–stock count and the registered 4 of 12;
+- each rung's decoded floor end against its measured one;
+- regret at the grid point nearest each measured floor end;
+- the undershot rows per rung, workload and target, as §23 Amendment 4 reports them;
+- §23's E1 median beside the ladder as a sixth position. It comes from a different session, so it is never part
+  of P1.
+
+#### What each outcome means, decided now
+
+- **P1–P4 HOLD:** the optimum tracks the floor across five positions, in both directions, on a second
+  architecture.
+- **P1, P2 and P4 HOLD, P3 FAILS:** the compute-bound workloads follow the floor and the median moves in order,
+  but the memory-bound four hold the median off the floor end, as at stock.
+- **The down rungs hold and the up rungs do not:** shortening the floor moves the optimum on this card, and
+  lengthening it does not. The rule then works as a cap from above, not as a placement in both directions.
+  Reported as such.
+- **U1 moves up and U2 adds nothing over it:** the upward effect saturates between 1470 and 1575 at 0.744 V on
+  this card. P1 fails on the U2 > U1 step, and that is reported as where it failed, not hidden in the verdict.
+- **P1 FAILS:** the optimum does not move in order with the floor on this card. Reported as the headline for the
+  ladder.
+- **NOT SCOREABLE** (any gate below): no verdict for that attempt, reported with its reason. The re-run rule
+  applies.
+
+#### Re-runs, fixed before any data (as §23's A6)
+
+1. **Only a NOT SCOREABLE attempt is re-run.** A FAIL is a result and is never re-run.
+2. **The whole session is re-run**, stock suite to stock suite, never one piece.
+3. **The cause is addressed first.**
+   - A rung outside its window, or one failing its floor check, is rebuilt and passes a new build check.
+   - A failed stock return is checked for desktop load and a driver change.
+   - A slot witness that cannot be passed for a reason unrelated to the curve is handled by amendment, as §23's
+     Amendment 4 was.
+4. **At most three attempts.** The FIRST scoreable attempt is the result. Every attempt is reported with its gate
+   outcome.
+
+### Design
+
+**One session, after §23, operator absent:**
+stock-1 suite → L1 dense → L1 suite → L2 dense → L2 suite → U1 dense → U1 suite → U2 dense → U2 suite →
+stock-last suite.
+- **About 8.5 h.** Raymond: time is not a major constraint.
+- **The upward rungs run last, U2 after U1, before the closing stock suite.** They are the rungs most likely to
+  crash, U2 most of all. A driver reset clears the curve, the slot witness then fails, and the attempt is NOT
+  SCOREABLE however late it happens. So the order costs nothing in scoreability, and it keeps an early crash from
+  also wasting the later rungs' time.
+- **Suites:** the stock protocol's grid, 840–2100 MHz, 105 MHz apart, the 13 targets exactly. They use §23's
+  calibrated iteration counts, held constant across all six suites.
+- **Dense sweeps:** descending `gemm`, from the rung's aimed floor end −150 to +150 MHz, 30 MHz apart, with
+  targets written into the run list (`targetsMhz`, which sweeps now support). Each one measures that rung's floor
+  end.
+- **Slot witnesses,** as §23: each slot identified by its voltage at two locked clocks. They are chosen per rung
+  at build, from the build check, with `copy` used wherever `gemm` cannot hold the lock (Amendment 4's lesson).
+  - **The witness bands come from the decoded curves before the build check,** as B2's were. The build check
+    only confirms them.
+- **Profiles:** in Afterburner slots, verified by store hash, with the store snapshot committed before the first
+  change.
+  - **Slot assignment:** P1 stock plus four rungs uses all five Afterburner slots, so §23's P3 and P5 are
+    overwritten. That happens only after §23 is finished and both are archived by store hash, and the
+    assignment is recorded in the B2-style block.
+- **§15's conditions apply:** HWiNFO framerate screen, Claude minimized, Codex and ChatGPT closed.
+
+**Scoreable only if:**
+1. **Stock return**, as §23: the two stock suites share a median, and no workload's median absolute
+   matched-target throughput change exceeds 1.5%. Otherwise every prediction is NOT SCOREABLE.
+2. **Each rung's floor check**, as §23's E1: every dense target at or below the measured floor end reads within
+   0.003 V of the stock floor voltage (0.744 V), and none above it does.
+   - A rung that fails blocks its own P2–P4, and P1.
+   - ⚠️ A cool card reads 0.750 V at low clocks (§23 Amendment 2). U1's dense sweep starts at 1620 MHz and U2's
+     at 1725, and the card is warm by then.
+3. **Each rung in its acceptance window.** Two rungs on one grid point are one rung, so a rung outside its window
+   blocks P1 and its own P2–P4.
+4. **Each slot witness passes before its suite**, as §23.
+
+### Safety: the envelope's six rules, and one departure from §23's
+
+- Power limit at the default (220 W). Memory untouched. No point's voltage above the stock curve's maximum.
+- ⚠️ **One departure from §23, stated so it is not hidden.** §23's safety item 2 reads "edits only lower clocks
+  at a given voltage". L1 and L2 keep to it. **U1 and U2 do not:** they raise the clock at 0.744 V. The
+  envelope's rule 3 permits this, since it caps voltage, not clock ("Reshaping means moving clocks at a given
+  voltage, not raising voltage"). Raymond asked for the undervolt direction. No rung's clock exceeds the stock
+  curve's maximum at any point.
+- Store snapshot before the first change.
+- **Every rung passes the stability protocol before the session: OCCT GPU:3D Adaptive, error detection on,
+  10 minutes**, plus §23's 30-minute soak, with CLEAN required.
+  - **The upward rungs are the ones that can fail.** Holding 0.744 V at 1470 MHz is an undervolt, and at 1575 MHz
+    a deeper one.
+    - If U2 is unstable, it is dropped and the ladder runs with U1 as its only upward rung. It is not moved lower,
+      because any point below 1522.5 shares U1's window.
+    - If U1 is unstable, U1 is aimed lower (1365, window 1312.5–1417.5) and re-checked, and U2 is dropped
+      unless it passed on its own.
+  - Either change is a change to this draft before registration, or an amendment after it, never a silent swap.
+- The failure mode is a driver reset, which clears the curve. After any crash, verify the card's actual state by
+  read-back, not by its settings string.
+- Return to stock and verify by read-back afterwards. Uninstall at the end, per the envelope.
+
+### Order of work, and what this needs
+
+1. **The profile writer's first live apply on the 3070** (Raymond's go in that chat): a small curve, applied with
+   Afterburner running, read back with `read_live_curve.py --compare`, inspected in the editor, then reset. It
+   settles whether a written file is accepted at all. If it is not, rungs are built by hand as E1 was, and an
+   amendment Raymond approves says so before any rung build.
+2. ✅ **The design registered** (this text, approved by Raymond 2026-11-07), before any rung build.
+3. **The rungs written**, each checked by the writer's round-trip report, the snapshot committed, then per rung:
+   - a build-check dense sweep (reported, never scored);
+   - OCCT;
+   - the soak.
+4. **A B2-style numbers block registered:** measured build-check floor ends, slot witnesses and bands, slots,
+   store hash, run list.
+5. **Tooling, committed before any ladder data:**
+   - `analysis/score_section24.py` with fixtures, reusing `score_section23.py`'s readers and floor check;
+   - a catalog builder `build_section24.py`, with a test pinning the run list.
+6. **The session.**
+
+### Settled at registration
+
+- **When to register:** before §23's attempt 3 (it runs 2026-11-08), so the ladder's predictions are blind to it.
+  Raymond, 2026-11-07: "register it now".
+- **One upward rung or two:** two. Raymond added U2 on 2026-11-07 ("we can add it").
+- **§24 runs only after §23 is finished**, because it overwrites §23's P3 and P5 slots.
+
+### ⛔ Amendment 1, registered 2026-11-08 16:20: the rung soak follows §23's A7 and A7′, and a failed L rung is rebuilt once. Before any rung exists
+
+**Approved by Raymond 2026-11-08 in the main chat ("go with (a), include S3, register it").** It is the draft
+`docs/agents/DRAFT-3070-section24-amendment1.md`, with S2 resolved to option (a) and S3 included.
+- ⚠️ **Disclosed:** it was written after §23's A7 and A7′, which were each written after an edited curve's soak came
+  back non-CLEAN.
+- It was written before any §24 rung exists and before any rung soak has run.
+- §23's attempt 3 had been scored when it was written. Nothing here depends on that result.
+
+**Why.** "Safety", as registered above, requires §23's 30-minute soak "with CLEAN required". On this card and driver,
+that is very likely unattainable at stock:
+- The stock (P1) soak of 2026-11-04 20:41 returned **FLAGGED** (`data/stability-runs/20261104-204158_rtx3070-p1-stock-a7check_*`,
+  `…204159…`).
+  - It had 874 samples with throttle bits the logger cannot decode (0x400, 0x200).
+  - It had four SwThermalSlowdown (0x624) samples, at 1935 MHz and 59–60 °C.
+  - It had no crash, no telemetry failure and no aborted iteration.
+- As worded, a rung could fail on flags stock shows under the same protocol, card and driver.
+
+**S1. A rung's 30-minute soak passes when it meets §23's A7 as extended by A7′, judged against the stock
+control in S2.** In full:
+- protocol v1.2.0, 30 minutes, 0 crash events, 0 telemetry failures, full duration, a loaded fraction at or above
+  the logger's minimum, and no aborted iteration; **and**
+- the verdict is CLEAN, **or** every flag is the undecodable-bit flag or SwThermalSlowdown, the stock control shows
+  the same undecodable bits, and, where the rung shows SwThermalSlowdown, the stock control shows it too.
+- **Any other flag fails the rung:** HwSlowdown, HwThermalSlowdown, HwPowerBrakeSlowdown, a crash, a driver
+  reset, or SwThermalSlowdown when stock never shows it.
+- The logger's printed verdict stands. It is reported beside the gate result, with each flag's count for the rung
+  and for stock.
+
+**S2. The stock control is the existing stock soak of 2026-11-04 20:41**, the one §23's A7 and A7′ were judged
+against: same card, driver 621.01, protocol v1.2.0. It is already committed, so it is fixed before any rung exists.
+No fresh stock soak replaces it or is added to it.
+
+**S3. An L rung that fails OCCT or its soak is rebuilt once at the same aim and re-checked.** If it fails again,
+it is dropped.
+- **P1 is then scored on the remaining rungs in the same order.** The same applies when U2 is dropped under
+  "Safety" above.
+- **A dropped rung's P2–P4 are NOT SCOREABLE**, and are reported as dropped, not as failed.
+- **The rungs that run, and U1's aim and window if it is moved to 1365, are fixed in the numbers block** before
+  any session data.
+
+**Tooling consequence, stated so it is not mistaken for a rule change:**
+- `analysis/score_section24.py` and `tools/bench-app/catalog/build_section24.py` assume all four rungs at their
+  registered aims. Neither reads soaks.
+- Supporting a dropped rung or a moved U1 is an implementation of S3 and of "Safety" above. If any rung is dropped
+  or moved, it is committed, with tests, before any ladder data.
+
+**Unchanged:**
+- OCCT GPU:3D Adaptive with error detection, 10 minutes; an OCCT error fails the rung.
+- The U1 and U2 fallbacks.
+- The logger and its verdict logic.
+- Gates 1–4, P1–P4 and the session order.
+
+**Not used:** re-running a soak until it comes back cleaner.
+
+### ⛔ Amendment 2, registered 2026-11-08: the rungs carry the forced 60 MHz ramp, and an idle live check comes before any load. After L1's first build check, before any §24 session data
+
+**Approved by Raymond 2026-11-08 in the main chat** ("go for 1 and 2 right now", answering "approve the rebuilt curves, and say 'register it' for Amendment 2 if the draft reads right"). It is the draft `docs/agents/DRAFT-3070-section24-amendment2.md`, unchanged. Raymond saw pictures of the rebuilt curves before approving.
+
+#### Why
+
+L1's first dense build check (`894c6bf`, `data/frequency-sweeps/rtx3070-s24-l1-buildcheck-20261108/`) measured a
+floor end of **1275 MHz**. L1 was aimed at 1155 and its window is 1102.5–1207.5, so L1 as built missed. The builds
+stopped there: no OCCT, no soak, and U1 and U2 were never applied. **N = 1 card, one sweep.**
+
+**The cause, from Afterburner's live curve.** This is shared memory, not the driver's table, and it comes from two
+reads of one curve. The live clock at code *i* is live `base[i] + offset[i]`, because the live records already
+carry the next-record pairing.
+
+| code (mV) | L1 as designed | live as applied (17:33) | live after the sweep (17:38) |
+|---:|---:|---:|---:|
+| 731.25 | 1155 | 1155 | 1185 |
+| 737.5 | 1155 | **1185** | **1215** |
+| **743.75** (floor code) | **1155** | **1245** | **1275** |
+| 750 (unedited) | 1305 | 1305 | 1335 |
+
+- In both reads, each code sits exactly 60 MHz below the code above it: 1305 → 1245 → 1185, then 1335 → 1275 → 1215.
+  The card held no code more than 60 MHz below its neighbour above. That pulled the floor code up to 1245, and
+  to 1275 after the sweep. **1275 is the measured floor end.**
+- **It is not base drift.** Across all 127 codes, P1's live curve and L1's after-sweep curve sit the same amount
+  above the stored bases: 0 to +60 MHz, about +30 near the floor. The only codes outside that pattern are 737.5 and
+  743.75. Drift alone would have put L1's floor end near 1185, inside its window. *(The build-check README first
+  gave base drift as the cause; the 3070 PC corrected it in `9a63a02` and reproduced the step-limit reading.)*
+- **The project has seen this limit twice before, also as exactly 60 MHz per code:**
+  - the 3070 Ti's Edit 1, whose "forced ramp" climbed 1215, 1275, 1335 … (§4b Amendment 2, 2026-09-23);
+  - this card's own §23 E1. Its decoded P5 climbs 915, 975, 1035 … 1395 above the floor code, and its build check
+    measured F′ = 930, on aim.
+- **Status: a hypothesis, not a decoded rule.** It rests on two reads of one curve, plus two curves built in the
+  editor on two Ampere cards. Nobody has shown whether the driver or Afterburner enforces it, or whether it applies
+  upward too, where a code sits far above its neighbour below. U1 and U2 would be the first test of that.
+
+**What it does to the registered text.** §24's "The curves" says two things that cannot both hold for L1 and L2:
+- "Each rung is the stock curve (P1) with ONLY its floor band edited. Everything above stays stock."
+- L1 and L2 use "the method of §23's E1", and E1 carries the ramp above its floor.
+
+With the limit, a cap at the floor code can sit at most 60 MHz below the unedited code above it: about 1245 for any
+L rung. L1 (1155) and L2 (1050) cannot be reached that way.
+
+#### The amendment
+
+**A2-1. L rungs carry the forced ramp above the floor code.** The floor band is capped as registered. Then each
+code above 743.75 mV is held to at most 60 MHz above the code below it, until the ramp meets stock:
+- **L1:** 750 → 1215, 756.25 → 1275, 762.5 → 1335 (stock 1305, 1320, 1350). 3 codes.
+- **L2:** 750 → 1110, 756.25 → 1170, 762.5 → 1230, 768.75 → 1290, 775 → 1350 (stock 1305–1380). 5 codes.
+
+These codes lower the clock, the safe direction. At those codes the card needs more voltage than stock for the
+same clock, at most as much more as at the floor code itself: 37.5 mV for L1 and 56.25 mV for L2.
+
+**A2-2. U rungs carry the mirror ramp below the floor code, written explicitly.** The floor-band raise is as
+registered. Then each code below 743.75 mV is held to at least 60 MHz below the code above it, until the ramp
+meets stock:
+- **U1:** 718.75 → 1230, 725 → 1290, 731.25 → 1350, 737.5 → 1410 (stock 1200–1260). 4 codes.
+- **U2:** 700 → 1155, 706.25 → 1215, 712.5 → 1275, 718.75 → 1335, 725 → 1395, 731.25 → 1455, 737.5 → 1515
+  (stock 1140–1260). 7 codes.
+
+These codes raise the clock, an undervolt **below the floor voltage**. They are written into the file rather than
+left to the card, so the stored curve is the curve expected to run and the idle live check (A2-3) can confirm it.
+- Whether the card would force this ramp on its own is **not measured**.
+- No ramp code is a deeper undervolt than its rung's registered floor code. For each code, compare the voltage at
+  which stock first reaches that clock: U1's ramp is at most 50 mV below it, against 62.5 mV at its floor code;
+  U2's is at most 87.5 mV, against 106.25 mV.
+- In L1's build check the card read 0.744 V at every lock from 1275 down to 1005 MHz under gemm. So under that load
+  it did not use codes below 743.75. At light load it may.
+- OCCT GPU:3D Adaptive varies the load, so it exercises these codes. The soak (Amendment 1) is unchanged.
+
+**A2-3. An idle live check before any load.** After the store is installed, each rung is applied **at idle**. Its
+live curve is read with `read_live_curve.py`, with P1 read just before and just after. Then
+`docs/section24/rung-specs/check_live_rung.py` is run against both P1 reads.
+- **It must report MATCH both times.** Every code must be within 15 MHz of the design, after the common drift
+  between the two reads is removed. Codes pinned at the 210 MHz minimum are left out.
+- A rung that reports MISMATCH is not loaded. It is a rung outside its window under re-run item 3, so it is
+  rebuilt and re-checked.
+- The check's pictures go to Raymond, and **no rung is loaded until he approves them.**
+- Validation: the check reports MISMATCH, at 737.5 mV (+30) and 743.75 mV (+90), for the original L1 against both
+  of its live reads. It reports MATCH for P1 against itself.
+
+**A2-4. The step is 60 MHz, the largest step seen held live.**
+- The live clocks drift by code. In P1's live read, neighbours between 650 and 900 mV drifted at most 15 MHz apart
+  (one read, N = 1 card). So a written 60 MHz step can read
+  75 live and be clamped by 15. At the floor code that moves the floor end by at most 15 MHz, inside every window.
+- The idle live check sees any clamp.
+- The build sweep measures the floor end, as registered.
+
+#### Unchanged
+
+- **The rungs' aims, grid points and acceptance windows.** L1 1155, L2 1050, U1 1470, U2 1575, each window ±52.5.
+- **The decoded floor ends,** which still equal the aims.
+- **P1–P4, the reporting list, the gates and the re-run rules.**
+- **Amendment 1.**
+- **The envelope.** No voltage is written, no clock exceeds stock's 1965 MHz maximum, and the power limit and
+  memory are untouched. Every rung slot is a byte copy of P1 before its offsets, so core boost is 0.
+- **The tooling.** `score_section24.py` and `build_section24.py` read neither curves nor ramps. The numbers block
+  fixes slots, witnesses and the store hash as before. The rebuilt store's hash differs from `36df5f0`'s.
+
+**Reported always (added):** each rung's ramp codes and clocks, its idle live-check result, and the measured floor
+end against the decoded one.
+
+#### Disclosure
+
+- **Written after L1's build check,** which is a build check, not §24 session data. No §24 session data exists.
+  The build check's miss is the reason for this amendment, and it is stated, not hidden.
+- **The L rungs are no longer floor-only edits.** As with the 3070 Ti's Edit 1, they also lower the clock at
+  750–762.5 mV (L1) and 750–775 mV (L2). The contrast the design needs survives: the clock at the floor voltage
+  moves to 1155 or 1050, and the ramp codes sit above the floor voltage, so under load they serve clocks above the
+  floor end.
+- **The U rungs now also change codes below the floor voltage.** That is new in this amendment.
+- **The alternative considered.** Keep "everything above stays stock" as written. L1 and L2 then cannot be built,
+  and §24's own clause ("a rule that cannot be met as written makes the affected prediction NOT SCOREABLE") would
+  leave P1's down half and every L rung's P2–P4 NOT SCOREABLE. The amendment is chosen because the registered text
+  names E1's method, which already had the ramp. The 3070 Ti precedent recorded its forced ramp before collection,
+  with the predictions unchanged.
+- **The rungs were rebuilt before this draft is registered.** They are offline files, and nothing is applied.
+  Registration does not depend on them.
+
+#### The rebuilt rungs (decoded, not applied)
+
+`docs/section24/rung-specs/`:
+- `make_rung_specs.py`, with the ramp rule and the ramp checks;
+- `build_rungs.py`: the chained writer build, the independent decode and the pictures;
+- `check_live_rung.py`: the idle live check;
+- the specs, the reports and `rungs-decoded.json`;
+- the store `VEN_10DE_section24-rungs.cfg`, SHA-256 `34e5281b13f64b999e9e0d04377974297fc27c52a2ab55413ddd78341351bfc5`;
+- `rungs-zoom.png` and `rungs-overview.png`.
+
+### ⛔ Amendment 3, registered 2026-11-09: a live-curve identity check after every profile apply, and witness bands with a one-code margin. Before any §24 session data
+
+**Approved by Raymond 2026-11-09 in the 3070 PC chat** ("Yes, register both"). He chose the approach that morning ("Margins + live check").
+The full text is `docs/agents/DRAFT-3070-section24-amendment3.md` as registered; this block is its summary.
+**N = 1 card** (`GPU-RTX3070-UNIT1`), driver 621.01.
+
+**Why.** The first live witness check (`bench-session-20261109-132653`, 35 of 35) read four witnesses one code
+below the draft model and put six of twelve on a band-edge code. A one-code margin removes that risk, but then
+voltage can no longer tell stock, L1 and L2 apart: L1 passes L2's witnesses at no shift at all
+(`docs/section24/analysis/witness_margin_bands.py`, model reasoning). So identity moves to a check that does not
+depend on voltage.
+
+**A3-1. After every profile apply in a §24 session, the engine checks the live curve.** That covers preflight,
+every dense and suite run, stock-last, cleanup and the revert.
+- The check is `tools/afterburner/read_live_curve.py --gpu DEV_2484 --compare <installed store> --profile N`.
+  The store is the one the hash gate has just pinned (Profile1–5 section hash `6FBC43F3…`).
+- **Exit 0 (MATCH) passes. Exit 1 (MISMATCH) or 2 (cannot read) fails the step and stops the session.**
+- It reads up to three times, 5 s apart, and passes on the first MATCH.
+- If Afterburner is not running, the step starts it minimized first and records that it did. A probe on
+  2026-11-09 (N = 1) found that `-profileN -q` exits when no Afterburner is running.
+
+**A3-2. Scoreability item 4 becomes:** "Each slot's live-curve check and both its witnesses pass before its suite."
+A failed live-curve check makes the attempt NOT SCOREABLE, as a failed witness does. It counts as an attempt
+under re-run item 4.
+
+**A3-3. The witness bands widen.** Each covers the draft model's codes plus one code on each side. The model's
+floor is 737.5 or 743.75 mV. Where the earlier band was wider, it is kept, so no band narrows. The bands are
+fixed in the numbers block below.
+
+**What each check shows.**
+- The live-curve check identifies the slot **Afterburner holds**. Every pair of the five slots differs at 9 to 26
+  points. It does not show what the driver applies.
+- The witnesses then confirm that the driver serves a rung curve. By the model, under a whole-card shift of −1, 0
+  or +1 code:
+  - L2, U1 and U2 exclude stock;
+  - U1 and U2 exclude every other slot;
+  - L1 excludes stock except at +1 code. Stock on L1 would then fail gate 3, which is reasoning, not tested;
+  - **L1 and L2 cannot be told apart by voltage.**
+  These are properties of a model fitted to one card, not a hardware rule.
+
+**Checked before registration.**
+- The engine step is built and dry-run tested.
+- The second live witness check, `bench-session-20261109-171342`, passed 41 of 41 on Raymond's go ("Yes, run it").
+  - All seven live-curve checks matched on the first read, the revert included.
+  - All twelve witness readings sat inside the new bands with a code to spare, identical to the first check's.
+- **Still untested live:** the step's start-Afterburner path, since Afterburner was running throughout.
+
+**Unchanged:** P1–P4, the rungs, their windows, gates 1–3, Amendments 1 and 2, the re-run rules and the envelope.
+
+### ⛔ Numbers (B2-style), registered 2026-11-09: slots, store, witnesses and run list. Before any §24 session data
+
+**Approved by Raymond 2026-11-09 in the 3070 PC chat** ("Yes, register both"), together with Amendment 3.
+The full text is `docs/agents/DRAFT-3070-section24-numbers.md`, revision 3 as registered; this block is its
+summary. **It changes no rule in §24 or Amendments 1–3.**
+
+- **Stock (A):** unchanged from §23 B2. Floor 0.744 V, F = 1290 MHz. The suite grid is 840–2100 MHz, 105 MHz apart,
+  13 targets, with §23's calibrated iteration counts. Stock median optimum 1207.5 MHz; stock–stock repeat count
+  4 of 12.
+- **Rungs (B):** all four run, and U1 is not moved.
+  - The safety record is in `data/stability-runs/README.md`. Each rung had 10 min of OCCT GPU:3D Adaptive with no
+    error observed, and a 30-min Amendment 1 soak, FLAGGED like the stock control. Each meets S1, by Claude's
+    reading and the main PC's independent one.
+  - Measured build-check floor ends: L1 1185, L2 1080, U1 1470, U2 1575. All are inside their windows. Build checks
+    are reported, never scored.
+  - The A2-3 idle live check returned MATCH for all four.
+- **Store:** `docs/section24/rung-specs/VEN_10DE_section24-rungs.cfg`.
+  - Whole-file SHA-256 `34e5281b13f64b999e9e0d04377974297fc27c52a2ab55413ddd78341351bfc5`.
+  - Profile1–5 section hash `6FBC43F355D716AC36FBEFF7BE12D6605AC00598C587AEA0887759561BCFB076`.
+  - **Slots:** P1 stock, P2 L1, P3 L2, P4 U1, P5 U2. §23's P3 and P5 are archived in
+    `data/afterburner-profiles/rtx3070-20261104-p5-e1/`.
+- **Witnesses (C):** each runs gemm, 400 iterations, with core at the lock ±15 MHz and memory at 6700–7100 MHz. Each
+  reading is §23's steady median.
+
+| slot | witness 1 | witness 2 |
+|---|---|---|
+| stock (P1) | 1290 MHz: 0.728–0.753 V | 1470 MHz: 0.775–0.830 V |
+| L1 (P2) | 1200 MHz: 0.728–0.759 V | 1290 MHz: 0.747–0.772 V |
+| L2 (P3) | 1200 MHz: 0.747–0.772 V | 1305 MHz: 0.759–0.785 V |
+| U1 (P4) | 1440 MHz: 0.728–0.756 V | 1575 MHz: 0.816–0.875 V |
+| U2 (P5) | 1440 MHz: 0.728–0.756 V | 1575 MHz: 0.728–0.756 V |
+
+- **Run list (D):** built by `tools/bench-app/catalog/build_section24.py`, 12 runs:
+  - preflight;
+  - stock-1 → L1 dense → L1 → L2 dense → L2 → U1 dense → U1 → U2 dense → U2 → stock-last;
+  - cleanup.
+  - Each dense sweep runs descending gemm at the aim ±150 MHz, 30 MHz apart (L1 1305→1005, L2 1200→900,
+    U1 1620→1320, U2 1725→1425). The builder estimates about 8 h, not a duration.
+  - Every apply is followed by the A3-1 check. Memory 6801 MHz, power limit 220 W with the gate's 264 W maximum,
+    and this card's UUID only.
+- **Stated before data:**
+  - U2's top dense targets may undershoot (build check: 1725 reached 1661 MHz at 211 W), 90–150 MHz above its
+    floor end, so gate 2 is unaffected.
+  - U1's 1575 witness peaked at 196.3 W in the first live check, under the 220 W limit.
+  - The engine-launched HWiNFO stops on its startup dialog, so HWiNFO is opened in Sensors-only mode before launch.
+
+### ⛔ Clarification of A3-2, registered 2026-11-09: how the scorer counts live-curve checks. Before any §24 session data
+
+**Approved by Raymond 2026-11-09 in the main PC chat** ("yes to both, go ahead with the scorer change"). Review on
+the main PC found that `analysis/score_section24.py` never read the live-curve records. Two readings were
+left open, because A3-1 says every check "fails the step and stops the session", while A3-2's scoreability wording
+names only each slot's check "before its suite". **It changes no prediction, rung, window, gate threshold or envelope.**
+
+- **C1. A suite run's check counts once.** Each suite run's check needs exactly one record: a PASS with exit 0 for
+  its planned slot, before that run's suite. If a check failed and a resume then re-ran it and it passed, that
+  does not count. G4 already treats a duplicated witness the same way.
+- **C2. Any failed check blocks.** A failed or missing check anywhere makes the attempt NOT SCOREABLE. That covers
+  preflight, a dense run, stock-last, cleanup and the revert's (recorded as `revertLiveCurve`). Outside the suite
+  runs, a check that passed twice (as a resume leaves it) is not a failure.
+- Both, like a failed witness, block every prediction, and the attempt counts under re-run item 4 as A3-2 says.
+- The scorer also refuses a plan in which an apply is not followed by the same slot's check, or whose revert has
+  no check. The registered run list has all twelve plus the revert.
+- Every live-curve record is printed in the scorer's report. Tests: `analysis/test_score_section24.py`, synthetic
+  CPU-only fixtures, no session data.
+
+### ⛔ Clarification of the re-run rule, registered 2026-11-10, AFTER attempt 1's data: an arm-level block does not make an attempt NOT SCOREABLE
+
+**Written after attempt 1 (`bench-session-20261110-085000`) was imported and scored, so it is post hoc.** It changes
+no prediction, rung, window, gate threshold, envelope or verdict.
+
+**The two readings it settles.** The outcome list says "NOT SCOREABLE (any gate below): no verdict for that attempt",
+and re-run item 3 names "a rung … failing its floor check" as a cause to fix before a re-run. Gate 2 states its own
+consequence: "A rung that fails blocks its own P2–P4, and P1". Gate 3 is scoped the same way.
+
+**The reading applied:**
+- **Attempt-level gates.** Gate 1 (stock return), gate 4 (slot witnesses), and Amendment 3's live-curve checks with
+  C1/C2 make the whole attempt NOT SCOREABLE.
+- **Gates 2 and 3 block only the predictions they name.** An attempt with no attempt-level failure is **scoreable**
+  in the sense of re-run item 4, and its scored predictions are results.
+- **Re-run item 3's rebuild clause applies only when a re-run is otherwise triggered.** An arm-level block is never
+  a reason to re-run.
+
+**Why this reading:**
+- re-run item 1 ("A FAIL is a result and is never re-run"), because attempt 1's L1 and L2 FAILs would otherwise be
+  re-measured;
+- Amendment 1 S3 ("A dropped rung's P2–P4 are NOT SCOREABLE, and are reported as dropped, not as failed");
+- §24's clause that an unmeetable rule "makes the affected prediction NOT SCOREABLE";
+- `score_section24.py`, committed before any data, which already separates global blocks from per-rung blocks.
+
+**What follows.** Attempt 1 is §24's result:
+- L1: P2 FAIL, P3 HOLD, P4 FAIL;
+- L2: P2, P3 and P4 FAIL;
+- U2: P2, P3 and P4 HOLD;
+- U1's P2–P4 and P1 are NOT SCOREABLE (U1's floor check: 0.738 V at 1380 MHz).
+
+P1 is reported as NOT SCOREABLE, never as FAIL. Descriptively, L1 = L2 = 1207.5 MHz is a tie in its down half.
+No further attempt is run. **Approved by Raymond 2026-11-10 in the main PC chat** ("register it"). N = 1 card.
+
+## 25. RTX 3070: does the optimum follow the floor end or the voltage cliff past it? An edge test (R1 cliff, R2 shelf) and a deeper ladder (R3, R4). Design registered 2026-11-10, after §24's result and before any §25 rung exists; Amendment 1 (soak gate, R1 drop, one-code tolerance) registered 2026-11-11, before any §25 soak; the numbers (a B2-style block) registered 2026-11-11, after the soaks and a live witness check, before any session data; Amendment 2 (the energy counter reported beside sampled power, deciding nothing) registered 2026-11-12, after attempt 1's data
+
+**Approved by Raymond 2026-11-10 in the main PC chat ("Yes, register tonight"), as drafted in
+`docs/agents/DRAFT-3070-section25.md` (`a444c0b6`), with its two open questions settled: R4 is included, and R2's
+shelf ends at 1590 MHz.** Raymond asked for the edge test and for deeper undervolts; the hypothesis, arms and
+predictions are Claude's. **N = 1 card** (Raymond's EVGA RTX 3070 XC3 Black, driver 621.01), the card of §23 and §24.
+The later numbers block may not change any rule here; a rule that cannot be met as written makes the affected
+prediction NOT SCOREABLE, never rewritten.
+
+**Precondition, met:** §24 attempt 1 is settled as §24's result (clarification of the re-run rule, above). §25 is a
+**new** experiment. It does not re-run §24 and cannot change any §24 verdict. **R1 has U1's shape, but it does not
+rescue U1's or P1's NOT SCOREABLE**, and no write-up may present it as doing so.
+
+### Why, stated as post hoc
+
+The hypothesis comes from §24's data, which were seen before it was written. §25 is its registered test.
+
+In §24 and at stock, where the compute-bound optima landed tracked **how steeply voltage rises just past the floor
+end** (decoded curves, `docs/section24/rung-specs/rungs-decoded.json`):
+
+| curve | exit just past the floor end | compute-bound optima |
+|---|---|---|
+| L1, L2 (forced 60 MHz/code ramp above the floor) | one code (6.25 mV) per 60 MHz | at or above stock's, not at the floor end |
+| stock | one code per 15 MHz | 6 of 8 within 0.5 grid positions of 1290 |
+| U2 (flat to 843.75 mV, then stock at 856.25 mV = 1590) | about 112 mV for 15 MHz | 7 of 8 at the floor end (1575) |
+
+**H-edge:** the efficiency optimum of a compute-bound workload sits where the voltage cost per MHz turns steep, not
+at the last clock of the floor voltage as such. The floor rule (11a) and H-edge agree whenever the floor ends in a
+cliff, and **disagree when a gentle ramp follows the floor**. Three curve types on one card are a pattern, not a
+mechanism.
+
+**Compute-bound eight and memory-bound four** are §24's split: the memory-bound four are `copy`, `reduce`,
+`softmax` and `layernorm`; the other eight of the twelve are compute-bound. Every "median" below is the
+compute-bound eight's median optimum unless it says otherwise.
+
+### The arms (decoded designs; clocks against the P1 stock curve)
+
+The stock floor code is 743.75 mV (reads 0.744 V). Stock reaches 1470 MHz at 806.25 mV, 1590 at 856.25, 1680 at
+893.75 and 1785 at 950. Each arm keeps §24 Amendment 2's forced 60 MHz/code ramp **below** the floor code, as U1
+and U2 do. Grid 840–2100 MHz, 105 MHz apart, as §23 and §24.
+
+| arm | slot | floor end (decoded) | above the floor end | acceptance window (measured floor end) |
+|---|---|---|---|---|
+| **R1, cliff** | P2 | 1470 | codes 743.75–800 mV raised to 1470; stock resumes at 806.25 (1470), then 1485 at 812.5 | 1417.5–1522.5 |
+| **R2, shelf** | P3 | 1470 | 750 mV → 1530, 756.25 → 1590 (60 MHz/code), then **flat 1590** to 850 mV; stock resumes at 856.25 (1590), then 1605 at 862.5 | 1417.5–1522.5 |
+| **R3, deeper** | P4 | 1680 | codes 743.75–887.5 mV raised to 1680; stock resumes at 893.75 (1680) | 1627.5–1732.5 |
+| **R4, deepest** | P5 | 1785 | codes 743.75–943.75 mV raised to 1785; stock resumes at 950 (1785) | 1732.5–1837.5 |
+
+- **R1 versus R2 is the edge test.** They differ only at 750–850 mV, the exit region. The floor code, the floor end
+  and everything from 856.25 mV up are identical. The floor rule predicts both at the 1470 grid point; H-edge
+  predicts R2 at the 1575 grid point, one grid step higher.
+- **R3 and R4 are the deeper undervolts.** R3 holds 0.744 V at 1680, about 150 mV under stock's voltage for that
+  clock; R4 holds it at 1785, about 206 mV under. §24's U2 (1575, about 106 mV under) passed OCCT and its soak; R3
+  and R4 have not been tried.
+- **R2's shelf is itself an undervolt** (1590 at a 756.25 mV code), within one code of U2's shape, which was stable.
+  It still gets its own stability checks.
+- ⚠️ **R1 has U1's shape, and U1 failed §24's floor check** (0.738 V, one code low, at 1380 MHz inside its floor).
+  R2 shares R1's floor and below-floor ramp. Why U1 read low is not established. So R1's and R2's build-check dense
+  sweeps must pass the floor check (gate 4's rule) before the session.
+  - **A rung that fails its build-check floor check is rebuilt once and re-checked**, as §24 Amendment 1 rebuilds a
+    failed L rung.
+  - **If the rebuild also fails, the arm is dropped:** its predictions are NOT SCOREABLE, reported as dropped, not
+    as failed. Any arm R1 or R2 dropped makes Q1 NOT SCOREABLE.
+  - Build checks are reported, never scored.
+
+### Predictions
+
+- **Q1 (primary), the edge test:** R2's median is **strictly above** R1's, AND R2 has at least **6 of 8**
+  compute-bound optima at or above the 1575 grid point.
+  - Reported beside it, decided now: R1 and R2 per-workload directions, and the memory-bound four, predicted NOT to
+    move between R1 and R2, since both share the floor code.
+  - **If Q1 fails** (R2 sits at 1470 like R1): the floor end, not the exit slope, places the optimum, and H-edge is
+    refuted on this card. §24's L-rung failure then needs another explanation, and the write-up says so.
+- **Q2, the cliff baseline:** on R1, at least 6 of 8 compute-bound optima lie within 0.5 grid positions of R1's
+  measured floor end (§24's P2 form).
+- **Q3, the deeper ladder:** on R3 and on R4, at least 6 of 8 compute-bound optima lie within 0.5 grid positions of
+  the rung's measured floor end, AND the medians rise strictly with floor end, **R1 < R3 < R4**, all from this one
+  session.
+  - §24's U2 (1575) is reported beside the ladder as a descriptive position from another session, never scored.
+  - **If the median stops rising** (R4 = R3, say), the upward effect saturates, and that is reported as where it
+    stopped.
+  - If R4 is dropped (Safety below), Q3's order is R1 < R3.
+- **Always reported:** each arm's optima above / equal / below the opening stock suite's; the stock-stock changed
+  count; decoded against measured floor ends; regret at the grid point nearest each measured floor end; undershot
+  rows; dense voltages by target, with VID codes.
+
+### Design
+
+- **One session, operator absent**, as §24: stock-1 suite → R1 dense → R1 suite → R2 dense → R2 suite → R3 dense →
+  R3 suite → R4 dense → R4 suite → stock-last suite. About 8.5 h. The deepest rungs run last, so an early crash
+  cannot waste the later ones.
+- **Suites:** the stock protocol's 13 targets with §23's calibrated iteration counts, held constant across all
+  suites.
+- **Dense sweeps** (descending `gemm`, 30 MHz apart, `targetsMhz` in the run list):
+  - R1, R3, R4: decoded floor end −150 to +150, as §24;
+  - **R2: 1320–1740 MHz, 15 targets** (its floor end −150 to its shelf end +150), so that voltage is measured across
+    the whole shelf.
+- **Slot witnesses, live-curve checks, store hash and snapshot:** as §24 and its Amendment 3. Their numbers go in a
+  B2-style block registered after the build checks and before any session data.
+- **§15's conditions:** HWiNFO framerate screen, Claude minimized, Codex and ChatGPT closed.
+
+### Gates
+
+**Attempt-level gates.** Any one failing makes the whole attempt NOT SCOREABLE:
+1. stock return (§24 gate 1: the two stock suites share a median, and no workload's median absolute matched-target
+   throughput change exceeds 1.5%);
+2. every slot witness before its suite;
+3. every live-curve check (§24 Amendment 3, C1/C2, counted as §24's clarification of A3-2).
+
+**Arm-level gates.** These block ONLY the predictions named here:
+
+4. **Floor check**, as §24 gate 2: every dense target at or below the measured floor end reads within 0.003 V of
+   0.744 V, and none above it does. A failing arm blocks its own Q2/Q3 and its place in Q3's order. **R1 or R2
+   failing also blocks Q1.**
+   - For R2, the shelf's reads (predicted about 0.750–0.756 V) lie above the floor end, so they count as "above
+     it" and must not read 0.744.
+5. **Acceptance windows** (table above), as §24 gate 3. An arm outside its window blocks its own Q2/Q3 and its place
+   in Q3's order. R1 and R2 share a window by design; for them the window check is the floor check, and either one
+   outside it also blocks Q1.
+
+**Scoreable, defined now:** an attempt is SCOREABLE when no attempt-level gate fails. Its scored predictions are its
+results, and arm-level blocks are reported as NOT SCOREABLE for the predictions they name. **The first scoreable
+attempt is the result.**
+
+**Re-runs:** only an attempt-level NOT SCOREABLE is re-run, as a whole session, with the cause addressed first; at
+most three attempts. A FAIL is never re-run, and **an arm-level block is never a reason to re-run.**
+
+### Safety (the envelope, unchanged)
+
+- Power limit at the default (220 W). Memory untouched. No voltage is written: frequency offsets only, and no
+  point's clock above stock's maximum (1965 MHz). Store snapshot before the first change.
+- R2, R3 and R4 raise clocks at a given voltage, like U1 and U2; the envelope's rule 3 caps voltage, not clock (the
+  departure §24's Safety section states).
+- **Every arm passes OCCT GPU:3D Adaptive, error detection on, 10 minutes, plus §23's 30-minute soak, CLEAN
+  required, before the session.** Wording for any pass: "no failure observed", never "stable".
+  - R4 unstable: dropped, not moved lower. Q3 runs R1 < R3.
+  - R3 unstable: not re-aimed lower, because one grid step lower is 1575, U2's floor end, already measured in §24.
+    R3 and R4 are dropped, and Q3 is NOT SCOREABLE, reported as "the card would not hold a deeper floor". That is a
+    result about the card.
+  - R2 unstable: Q1 is NOT SCOREABLE; R1, R3 and R4 still run.
+  - Any drop is recorded in the numbers block before any session data, never a silent swap.
+- A driver reset clears the curve. After any crash, read the card's state back; never trust the settings string.
+- Return to stock and verify by read-back afterwards.
+
+### Order of work
+
+1. ✅ §24 attempt 1 settled and its clarification registered.
+2. ✅ **This design registered** (Raymond, 2026-11-10), before any §25 rung exists.
+3. Rung specs: `make_rung_specs.py` gains R1–R4. R2 is a new shape, a ramp then a shelf above the floor code, and
+   needs its envelope check extended. Built by GPT, reviewed on the main PC.
+4. On the 3070 PC, with Raymond's go in that chat: write the store, idle live check, build-check dense sweeps, OCCT
+   and soak per arm.
+5. The B2-style numbers block registered: measured floor ends, witnesses and bands, slots, store hash, run list.
+6. Tooling committed before data: `score_section25.py` with synthetic fixtures (reusing §24's readers), and a
+   catalog builder with a pinned run list.
+7. The kit re-synced, then the session.
+
+**Holds until then:** the 3070 stays on driver 621.01, and Afterburner and the §24 store stay installed. The §24
+store is already committed by hash, so overwriting P2–P5 loses nothing.
+
+### ⛔ Amendment 1, registered 2026-11-11: the arm soak follows §24 Amendment 1's S1/S2, an R1 drop is defined, and the floor check tolerates one code low inside R1's and R2's floor. After the build checks and OCCT, before any §25 soak or session data
+
+**Approved by Raymond 2026-11-11 in the main PC chat ("Register A, B and C").** The draft is
+`docs/agents/DRAFT-3070-section25-amendment1.md` (`881acc0b`). N = 1 card.
+
+- ⚠️ **Disclosed, all three parts are post hoc in timing.** They were written after R3's two driver faults and its
+  drop with R4 (`f92a0aa`), after R2's rebuild re-check and high-target check (`a935101`), and after R1's and R2's
+  OCCT runs (`e93a691`: "No errors detected" on both, loggers INCONCLUSIVE, R2 with two undecoded 0x400 samples
+  under load). They come before any §25 soak and before any §25 session data.
+
+**A. The soak gate.** In §25 Safety, "§23's 30-minute soak, CLEAN required" is met as **§24 Amendment 1's S1 and
+S2** define it, unchanged:
+- S1: protocol v1.2.0, 30 minutes, 0 crash events, 0 telemetry failures, full duration, a loaded fraction at or
+  above the logger's minimum, and no aborted iteration; **and** the verdict is CLEAN, **or** every flag is the
+  undecodable-bit flag or SwThermalSlowdown, the stock control shows the same undecodable bits and, where the arm
+  shows SwThermalSlowdown, the stock control shows it too. Any other flag fails the arm (HwSlowdown,
+  HwThermalSlowdown, HwPowerBrakeSlowdown, a crash, a driver reset, or SwThermalSlowdown when stock never shows it).
+- S2: the stock control is the committed stock soak of 2026-11-04 20:41, the one §24 used. No fresh stock soak
+  replaces it or is added to it.
+- The logger's printed verdict stands. It is reported beside the gate result, with each flag's count for the arm
+  and for stock. The OCCT half is unchanged.
+- **Why:** on this card and driver, stock itself does not soak CLEAN (FLAGGED on 2026-11-04: 874 undecodable-bit
+  samples, four SwThermalSlowdown), and every §24 rung soak was FLAGGED like it. §25 restated §24's original wording
+  without citing the amendment §24 needed to meet it.
+
+**B. R1 unstable.** §25 Safety named the consequence for R2, R3 and R4, not R1. **R1 unstable: R1 is dropped, and
+Q1 and Q2 are NOT SCOREABLE**, reported as dropped. With R3 and R4 already dropped, no prediction remains, and
+**the session is not run.**
+
+**C. One code low inside R1's and R2's floor (gate 4).**
+- For R1 and R2 only, gate 4 also passes a dense sweep whose only departure from §24 gate 2 is **one target**
+  that reads **one code low**: within 0.003 V of 0.7375 V. That target must lie strictly between the sweep's lowest
+  target and the measured floor end. The lowest target must read 0.744 V.
+- The measured floor end is unchanged: the highest target within 0.003 V of 0.744 V. Nothing above it may read
+  0.744 V, and R2's shelf rule is unchanged.
+- A pass under C is reported as such, with the target and its reading. Any second off-floor target, a read more
+  than one code low, or a low read at the lowest target fails gate 4 as before.
+- **Evidence it was chosen on:** below 743.75 mV, R1 is identical to §24's U1 at all 127 codes, and R2 is
+  identical to both there. That curve read 0.744 V at 1380 MHz in three checks (U1's build check, R1's build check,
+  R2's rebuild re-check) and 0.738 V, one code low, at 1380 in two (U1's §24 session, R2's first build check).
+  The cause is not established.
+- **Why it does not touch the prediction:** Q1 compares where R1's and R2's optima land relative to the exit
+  region, at 1470 MHz and above. The two arms are identical below it.
+- **Tooling:** `analysis/score_section25.py` implements C with fixtures, committed before any §25 session data.
+
+### ⛔ Numbers (B2-style), registered 2026-11-11: arms, drops, store, witnesses and run list. Before any §25 session data
+
+**Approved by Raymond 2026-11-11 in the 3070 PC chat** ("Approve the block"). The full text is
+`docs/agents/DRAFT-3070-section25-numbers.md` as of `21831eb`, marked registered; this block is its summary.
+**It changes no rule in §25 or its Amendment 1.** N = 1 card (`GPU-RTX3070-UNIT1`),
+driver 621.01.
+
+- **Stock (A):** unchanged from §23 B2 and §24. Floor 0.744 V. Suite grid 840–2100 MHz, 105 MHz apart, 13 targets,
+  §23's calibrated iteration counts. P1 is byte-identical to the §24 store's P1.
+- **Arms (B):**
+  - **R1** (P2, core boost +180): retained. Build check PASS, measured floor end **1470 MHz**, inside 1417.5–1522.5.
+  - **R2** (P3, core boost +270): retained. The first build check failed (0.738 V at 1380); the rebuild check
+    passed, measured floor end **1500 MHz**, inside 1417.5–1522.5. The high-target check showed no driver fault.
+  - **R3** (P4): **dropped** 2026-11-10 after two identical driver resets at its 1830 MHz first target. **R4** (P5)
+    is dropped with it, as registered. Q3 R3, Q3 R4 and Q3 order are NOT SCOREABLE, reported under "the card would
+    not hold a deeper floor", with the facts beside it: both faults at 1830 MHz / 0.981 V, where R3's decoded curve
+    equals stock, at the step to full memory as gemm started, never on the 0.744 V region. Cause not established.
+  - **Q1 and Q2 remain.** Build checks are reported, never scored.
+- **Safety record:** R1 and R2 each had 10 min of OCCT with no error observed (`e93a691`), and a 30-min Amendment 1
+  soak (`d30ddc3`), FLAGGED like the stock control `20261104-204159`. Both meet S1, by the 3070 PC's reading and the
+  main PC's recount from the raw files. So R1 is not unstable under Amendment 1 B. "No failure observed in thirty
+  minutes", not stability.
+- **Store:** `docs/section25/rung-specs/VEN_10DE_section25-rungs.cfg`.
+  - Whole-file SHA-256 `4898114bc8cd3632a216c11377cd7de30c07fc34f73fd03f01b713ea94e7f419`.
+  - Profile1–5 section hash `DE13A9ADF108DF6C1F305241530BFB396E0BF35BBE0C962FDB88230832C828CB`.
+  - **Slots:** P1 stock, P2 R1, P3 R2, P4 R3, P5 R4. P4 and P5 stay written and are never applied.
+- **Witnesses (C):** each runs gemm, 400 iterations, core at the lock ±15 MHz, memory 6700–7100 MHz, §23's steady
+  median. Identity is carried by the live-curve check after every apply (§24 Amendment 3, adopted by gate 3).
+
+| slot | witness 1 | witness 2 |
+|---|---|---|
+| stock (P1) | 1290 MHz: 0.728–0.753 V | 1470 MHz: 0.775–0.830 V |
+| R1 (P2) | 1440 MHz: 0.728–0.756 V | 1575 MHz: 0.816–0.875 V |
+| R2 (P3) | 1440 MHz: 0.728–0.756 V | 1575 MHz: 0.741–0.766 V |
+
+- The 1575 witness separates R1 from R2; 1440 separates neither from the other. The live witness check
+  `bench-session-20261111-172147` (not an attempt) passed 29 of 29 steps with every reading inside its band.
+- **Run list (D):** `tools/bench-app/catalog/section25-rtx3070.json`, built by `build_section25.py --drop R3`,
+  8 runs: preflight → stock-1 → R1 dense → R1 suite → R2 dense → R2 suite → stock-last → cleanup.
+  - Dense sweeps descend in gemm, 30 MHz apart: R1 1620→1320 (11 targets), R2 1740→1320 (15 targets).
+  - Every apply is followed by the live-curve check. Power limit 220 W with the gate's 264 W maximum, revert core
+    band 1500–2100 MHz, this card's UUID only. The builder estimates about 5.3 h, not a duration.
+  - The builder's NUMBERS carry `dropped_arms: ["R3", "R4"]`; witnesses are required for retained arms only, and
+    `build()` refuses a drop list that differs from `dropped_arms`. The list is pinned by SHA-256 in
+    `analysis/test_bench_app.py`. Scorer context: `docs/section25/scorer-context.json`.
+- **Stated before data:**
+  - R2's dense targets 1680–1740 undershoot (rebuild check: 1662–1673 MHz at about 205 W), 180–240 MHz above its
+    floor end, so gate 4 is unaffected. R1's top target (1620) did not undershoot.
+  - The suites' 1785–2100 MHz targets undershoot on both arms, as on stock (power-capped).
+  - R1 and R2 have different measured floor ends (1470 and 1500), though their designs share 1470. Q1 compares
+    optima, not floor ends, so this is reported, not gated.
+  - Amendment 1 C applies to both arms' session dense sweeps.
+
+### ⛔ Amendment 2, registered 2026-11-12: NVML's energy counter is reported beside sampled power and decides nothing. AFTER attempt 1's data
+
+**Approved by Raymond 2026-11-12 in the main PC chat ("register it all now").** The draft is
+`docs/agents/DRAFT-3070-section25-amendment2.md`, marked registered, with its disclosure corrected on registration
+(below). N = 1 card (`GPU-RTX3070-UNIT1`), driver 621.01.
+
+- ⚠️ **Disclosed, post hoc in timing.** It was written after attempt 1 (`10624af`, NOT SCOREABLE on the stock-return
+  gate). Before writing it, the main PC had already computed attempt 1's optima on both power figures:
+  - **Stock:** with the counter, the twelve-workload medians are 1260 and 1260, with 2 of 12 changed. With sampled
+    power they are 1207.5 and 1260, with 7 of 12 changed. The compute-eight medians are 1260 and 1260 on both.
+  - **R1 and R2:** their twelve-workload medians move from 1470 to 1417.5. Their compute-eight medians, which Q1
+    and Q2 use, stay at 1470 on both figures. So attempt 1's Q1 and Q2 conditions on the counter were visible too.
+    Attempt 1 is NOT SCOREABLE, and none of these are §25 results.
+  - **§24 (not re-scored):** its twelve-workload medians move on three of six suites (L1 and L2 1207.5 → 1155,
+    U2 1575 → 1522.5). Its compute-eight medians~~, which its predictions use,~~ move on two (L1 1260 → 1155, a full
+    step; L2 1312.5 → 1260, half a step).
+    - ⛔ **Corrected 2026-11-14 (main PC): §24's predictions use the TWELVE-workload median, not the compute-eight.**
+      `score_section24.py` takes the median over all twelve optima for P1 and P3. The struck clause was wrong when
+      registered, and so the approved draft's line was right as written. The compute-eight figures are correct as
+      numbers, but §24 does not score them. This corrects a disclosure; the rule does not change.
+  - The draft as approved named only the twelve-workload shifts, without saying which median it meant. The
+    compute-eight figures above were found while registering, by the main PC. The rule below does not change.
+- **That is why the counter is reported and decides nothing.** A rule chosen after seeing which figure rescues a gate
+  is the forking path the registration exists to prevent.
+- **Why.** Six of attempt 1's seven stock-to-stock changes were decided by efficiency margins under 1%.
+  - Across the 1,630 suite and dense rows of §24 and §25, sampled power over the counter has a median of 0.995 and a
+    5th–95th percentile range of 0.970–1.038.
+  - Ambient air is ruled out as the cause: the Elitech read 28.37 °C mean over stock-1's benchmark windows and
+    28.36 °C over stock-last's (`0667c46`).
+  - Which figure is right is unknown. Neither is a shunt, and repeatability is not accuracy.
+
+**A. The secondary figure.**
+- **Every §25 gate value and every Q1–Q3 value is also computed with `energy_avg_power_w`** in place of
+  `power_avg_w`: optima, medians, stock return, changed counts, directions and regret.
+  - `energy_avg_power_w` is NVML's integrated energy over the benchmark window, divided by that window.
+- **Only the registered figure (`power_avg_w`) decides anything:** SCOREABLE / NOT SCOREABLE, HOLD / FAIL, and the
+  re-run rule. The counter figure is labelled REPORTED.
+- **Agreement or disagreement is reported for every gate and prediction, side by side.** Where the two figures give
+  different verdicts, the paper says the result depends on the power estimator and quotes both.
+- **A row without a valid counter value** makes that workload's counter figure unavailable. Invalid means absent,
+  non-finite, non-positive, or an energy window more than 0.01 s from `bench_wall_seconds`. The registered figure is
+  unaffected.
+
+**B. Scope.**
+- **Attempt 1 is unchanged: NOT SCOREABLE.** Its counter figures are reported, labelled as computed before this
+  amendment.
+- **Attempt 2, if Raymond gives the go in the 3070 PC chat, runs with every registered gate unchanged.** This
+  amendment does not address the cause. Attempt 2 may fail the stock return the same way, and two stock pairs (§24
+  passed, §25 attempt 1 failed) cannot say how likely that is.
+- **The Elitech ambient logger runs for attempt 2**, as it did for attempt 1. This is a record, not a gate.
+- **§24 is not re-scored.** The same side-by-side report may be produced for it as a descriptive sensitivity
+  analysis, labelled post hoc, for the paper's limits (§5.5.12).
+
+**C. Tooling consequence, stated so it is not mistaken for a rule change.**
+- `analysis/score_section25.py` gains a REPORTED pass over the same rows with the counter figure (`counter_report`,
+  `counter_lines`). It prints only after the registered lines, and every registered line is byte-identical: checked
+  on attempt 1's data and by `analysis/test_score_section25.py` (three new tests; the synthetic fixture now writes
+  the counter columns).
+- No change to the run list, the importer, the bench engine or the kit. The counter is already recorded by every
+  sweep.
+
+**Not changed:** Q1–Q3, every gate, the windows, the drops (R3, R4), the numbers block, Amendment 1, the re-run rule
+and the safety envelope.
 
 ## Safety envelope — these cards are going to be sold
 

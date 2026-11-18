@@ -21,8 +21,12 @@ function Get-SuiteTopProblem([int]$tableTopMhz, $card) {
 # matches card.namePattern. It may only run stock (Test-Plan refuses profiles, witnesses and a
 # revert slot in one), so matching by pattern cannot apply a curve meant for another card.
 # Added 2026-09-25 for REGISTERED-PREDICTIONS 11, the new-card protocol.
-function Test-CardMatches([string]$gpuName, $card) {
+function Test-CardMatches([string]$gpuName, $card, [string]$gpuUuid='') {
     if ($card.generic) { return ($gpuName -match [string]$card.namePattern) }
+    # A run list pinned to one physical card (card.uuid, 2026-11-05) matches that card only, so a
+    # second card of the same model falls through to the generic stock protocol. With no UUID to
+    # compare (nvidia-smi gave none), a pinned list never matches.
+    if ($null -ne $card.uuid -and [string]$card.uuid -ne $gpuUuid) { return $false }
     return ($gpuName -eq [string]$card.name)
 }
 
@@ -43,4 +47,32 @@ function Get-TableTopMoveProblem([int]$recordedTopMhz, [int]$currentTopMhz) {
     if ($recordedTopMhz -le 0 -or $recordedTopMhz -eq $currentTopMhz) { return $null }
     return ("The card's supported-clock table top moved from {0} MHz to {1} MHz during this " +
             "session. Later grids would not match earlier ones, so nothing more was run.") -f $recordedTopMhz, $currentTopMhz
+}
+
+# A sweep with an explicit target list (2026-11-05, section 23's E1 dense sweep) must have swept
+# exactly that list, in the step's direction: its scorer refuses any other. Returns $null, or a
+# sentence saying why the step failed.
+function Get-SweepTargetProblem([string]$csvPath, $targets, [string]$direction) {
+    $got=@(Import-Csv $csvPath | ForEach-Object { [int][double]$_.target_frequency_mhz })
+    $want=@($targets | ForEach-Object { [int]$_ })
+    if ($direction -eq 'descending') { $want=@($want | Sort-Object -Descending) } else { $want=@($want | Sort-Object) }
+    if (($got -join ',') -eq ($want -join ',')) { return $null }
+    return "Sweep CSV targets ($($got -join ',')) are not the plan's list in its order ($($want -join ',')): $csvPath"
+}
+
+# The witness voltage is the median over samples taken UNDER LOAD: those whose own core and memory
+# clocks sit inside the witness's bounds, with a voltage read. Returns @{ voltage; count }, voltage
+# $null when no sample qualifies; the caller requires at least four.
+# WHY (2026-11-05, the RTX 3070's first live section 23 check): the median used to run over every
+# sample after the first four. That witness's gemm took 17.3 minutes to start loading the card, so
+# the median was the idle code (0.706 V) and the step failed, although all 86 of 87 loaded samples
+# read 0.744 V, inside the stock bounds. The bounds were right; the sample selection was not.
+function Get-WitnessVoltage($samples, $step) {
+    $inBand=@($samples | Where-Object {
+        $null -ne $_.voltage -and [double]$_.voltage -gt 0 -and
+        [double]$_.core -ge [double]$step.coreMin -and [double]$_.core -le [double]$step.coreMax -and
+        [double]$_.memory -ge [double]$step.memoryMin -and [double]$_.memory -le [double]$step.memoryMax
+    } | ForEach-Object { [double]$_.voltage } | Sort-Object)
+    if ($inBand.Count -eq 0) { return @{ voltage=$null; count=0 } }
+    return @{ voltage=$inBand[[int][math]::Floor($inBand.Count/2)]; count=$inBand.Count }
 }

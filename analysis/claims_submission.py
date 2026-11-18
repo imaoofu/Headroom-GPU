@@ -280,7 +280,9 @@ def subCensus():
     return (f"{len(grade)} dataset-grade sweeps and {verification} early verification runs: "
             f"{cards['NVIDIA GeForce RTX 5060 Ti']} on the RTX 5060 Ti, "
             f"{cards['NVIDIA GeForce RTX 3070 Ti']} on the RTX 3070 Ti, "
-            f"{cards['NVIDIA GeForce RTX 2060 SUPER']} on the RTX 2060 Super and "
+            f"{cards['NVIDIA GeForce RTX 2060 SUPER']} on the RTX 2060 Super, "
+            f"{cards['NVIDIA GeForce RTX 3070']} on the RTX 3070, "
+            f"{cards['NVIDIA GeForce RTX 3070 (second unit)']} on a second RTX 3070 and "
             f"{cards['NVIDIA GeForce RTX 3060']} on the RTX 3060")
 
 
@@ -729,7 +731,7 @@ def subAbstractCensus():
     manifest = build_data_manifest.buildManifest(build_data_manifest.loadSessions())
     grade = [e for e in manifest if e["category"] == "dataset-grade"]
     verification = sum(1 for e in manifest if e["category"] == "verification")
-    words = {3: "three", 4: "four", 5: "five"}
+    words = {3: "three", 4: "four", 5: "five", 6: "six"}
     cards = len({e["gpu"] for e in grade})
     return (f"We present {len(grade)} dataset-grade sweeps and {verification} early verification runs "
             f"on {words.get(cards, cards)} consumer NVIDIA cards")

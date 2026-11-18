@@ -165,7 +165,14 @@ def python_dependencies(source, destination, repo):
             elif call in ('exec', 'eval', 'runpy.run_path') or call.endswith('.SourceFileLoader'):
                 unresolved.append((node.lineno, 'Dynamic Python loader requires explicit support'))
         if isinstance(node, ast.Call) and ast.unparse(node.func).startswith('sys.path.'):
-            unresolved.append((node.lineno, 'sys.path mutation requires explicit support'))
+            # read_live_curve.py explicitly prepends its own directory before importing its
+            # decoder. This exact form uses the sibling resolution already checked above;
+            # other directories, insertion positions and dynamic expressions still fail closed.
+            sibling_insert = (ast.unparse(node) == 'sys.path.insert(0, str(Path(__file__).resolve().parent))'
+                              and bindings.get('sys') == 'sys' and bindings.get('Path') == 'pathlib.Path'
+                              and 'str' not in bindings)
+            if not sibling_insert:
+                unresolved.append((node.lineno, 'sys.path mutation requires explicit support'))
     return result, unresolved
 
 
@@ -227,7 +234,10 @@ def ps_dependencies(parsed, destination, kit):
 def check(repo, pairs, ps):
     errors, edges, code_files = [], [], 0
     with tempfile.TemporaryDirectory(prefix='headroom-kit-check-') as temporary:
-        kit = Path(temporary) / 'kit'
+        # Resolved, because every reference below is resolved before it is compared with the kit. On
+        # a temp folder reached through an 8.3 short name (the GitHub runner's C:\Users\RUNNER~1), an
+        # unresolved kit made every reference "escape" it (found 2026-11-05, the first CI run since 10-12).
+        kit = Path(temporary).resolve() / 'kit'
         stage(repo, pairs, kit)
         sources = {kit / destination: source for source, destination in pairs}
         paths = [str(p) for p in sources if p.suffix.lower() == '.ps1']

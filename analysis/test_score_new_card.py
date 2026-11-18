@@ -42,7 +42,7 @@ def dense_volts(floor_end, floor_v=0.720, dip_at=None):
 
 
 def write(root, label, targets, peak, volts=None, order=None, gpu="NVIDIA GeForce RTX 4060",
-          power=("115.00", "115.00")):
+          power=("115.00", "115.00"), counts=None):
     csv_path = root / f"20990101-000000_{label}_sweep.csv"
     meta = {"session_label": label, "gpu_name": gpu, "driver_version": "synthetic",
             "power_limit_enforced_w": power[0], "power_limit_default_w": power[1]}
@@ -64,7 +64,7 @@ def write(root, label, targets, peak, volts=None, order=None, gpu="NVIDIA GeForc
         writer.writeheader()
         for t in targets:
             writer.writerow({"target": t, "achieved": t, "voltage": (volts or {}).get(t, 0.8),
-                             "sampleCount": 40})
+                             "sampleCount": (counts or {}).get(t, 40)})
 
 
 def evaluate(asc_end=1652, desc_end=1652, peak=1700, peaks=None, dip=False, gpu="NVIDIA GeForce RTX 4060",
@@ -314,6 +314,113 @@ def main():
           "an optimum 2.6 grid steps below F fails although it is within half a median spacing")
     check(tuple(round(v, 6) for v in run["window"]) == (1642.0, 1662.0),
           "the pass window is reported in MHz, from the local steps")
+
+    ga104_checks()
+
+
+# ---- The RTX 3070 amendment (drafted 2026-10-25): 11d, 11e and 11f ----------------------------------
+
+GA104 = "NVIDIA GeForce RTX 3070"
+
+
+def volts_625(floor_end, floor_v=0.8125, codes_per_step=1):
+    """A floor, then one 6.25 mV code per dense step, written to three decimals as HWiNFO does."""
+    return {t: round(floor_v if t <= floor_end else floor_v + 0.00625 * codes_per_step * ((t - floor_end) // 52), 3)
+            for t in DENSE}
+
+
+def card_3070(root, floor_end=1652, floor_v=0.8125, peak=1700, counts=None, volts=None, gpu=GA104):
+    v = volts or volts_625(floor_end, floor_v)
+    write(root, "newcard-dense-asc", DENSE, 0, v, "ascending", gpu, counts=counts)
+    write(root, "newcard-dense-des", DENSE, 0, v, "descending", gpu, counts=counts)
+    for name in WORKLOADS:
+        write(root, f"newcard-suite-{name}", SUITE, peak, gpu=gpu)
+
+
+def scored_3070(**kwargs):
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        card_3070(root, **kwargs)
+        return score(root, require_import=False)
+
+
+ODD = {t: 9 for t in DENSE}
+
+
+def ga104_checks():
+    from score_new_card import ga104_variant, pair, rule_11f
+
+    # 11d: only the RTX 3070 is compared against the 3070 Ti, and labelled as a cut-down relative.
+    r = scored_3070(counts=ODD)
+    check(r["ga104"] is not None and "cut-down GA104" in r["ga104"]["variant"],
+          "an RTX 3070 gets the 11d comparison, labelled as a cut-down GA104")
+    check(r["ga104"]["borrowed_grid_point"] == 1545 and r["ga104"]["borrowed_error_mhz"] == 1700 - 1545,
+          "11d borrows the 3070 Ti's 1500 MHz floor end at the nearest suite point and reports the error")
+    check(r["comparison"] is None, "an RTX 3070 gets no GB206 (11c) comparison")
+    for other in ("NVIDIA GeForce RTX 3070 Ti", "NVIDIA GeForce RTX 3070 Laptop GPU", "NVIDIA GeForce RTX 4070 Ti",
+                  "NVIDIA GeForce RTX 3060"):
+        check(ga104_variant(other) is None, f"{other} gets no 11d comparison")
+    check(evaluate()["ga104"] is None and evaluate()["code_step"] is None,
+          "an RTX 40/50 card gets neither 11d nor 11f")
+
+    # 11f on the grid it predicts, with readings rounded to three decimals.
+    check(r["code_step"][0] == "HOLDS" and r["code_step"][2] == 50,
+          "a 6.25 mV ladder written to three decimals HOLDS, scored on all 50 odd-count targets")
+    off = volts_625(1652)
+    off[DENSE[20]] = round(off[DENSE[20]] + 0.0012, 4)
+    bad = scored_3070(counts=ODD, volts=off)
+    check(bad["code_step"][0] == "FAILS" and bad["code_step"][1]["ascending"][0] == "FAILS",
+          "one reading 1.2 mV off the grid FAILS 11f")
+    five = {t: round(0.720 + 0.005 * max(0, (t - 1652) // 52), 3) for t in DENSE}
+    check(scored_3070(counts=ODD, volts=five)["code_step"][0] == "FAILS", "a 5 mV ladder FAILS 11f")
+    # An even-count median halfway between two codes is not a reading, so it cannot fail the test...
+    mid = volts_625(1652)
+    mid[DENSE[20]] = round(mid[DENSE[20]] + 0.003125, 4)
+    counts = dict(ODD)
+    counts[DENSE[20]] = 8
+    check(scored_3070(counts=counts, volts=mid)["code_step"][0] == "HOLDS",
+          "a half-code median from an even sample count is left out, not failed")
+    # ...but the same value with an odd count is a reading, and does fail.
+    check(scored_3070(counts=ODD, volts=mid)["code_step"][0] == "FAILS",
+          "the same half-code value from an odd sample count FAILS")
+    few = {t: (9 if i < 4 else 8) for i, t in enumerate(DENSE)}
+    check(scored_3070(counts=few)["code_step"][0] == "NOT_SCOREABLE",
+          "fewer than 10 odd-count targets across both sweeps is NOT SCOREABLE")
+    check(scored_3070()["code_step"][0] == "NOT_SCOREABLE", "a sweep whose counts are all even is NOT SCOREABLE")
+    # On committed extracts from cards with known steps: a 6.25 mV card holds, the 5 mV 5060 Ti fails.
+    from score_new_card import read_voltage_counts
+    ti_files = sorted(f for d in ROOT.glob("rtx3070ti-*") for f in d.rglob("*_voltage.csv"))
+    five_files = sorted((ROOT / "5060ti-finefloor-20260922").rglob("*_voltage.csv"))
+    # Only files with at least five odd-count targets: two floor readings agree with any grid.
+    def enough(f):
+        return sum(1 for _, _, n in read_voltage_counts(f) if n % 2) >= 5
+    ti_files, five_files = [f for f in ti_files if enough(f)], [f for f in five_files if enough(f)]
+    if ti_files and five_files:
+        held = [rule_11f({"x": read_voltage_counts(f)})[1]["x"][0] for f in ti_files]
+        failed = [rule_11f({"x": read_voltage_counts(f)})[1]["x"][0] for f in five_files]
+        check(all(h in ("HOLDS", "NONE") for h in held) and held.count("HOLDS") >= 80,
+              f"every committed 3070 Ti extract holds on 6.25 mV ({held.count('HOLDS')} files)")
+        check(failed and all(x == "FAILS" for x in failed),
+              f"every committed 5060 Ti fine-floor extract fails on 6.25 mV ({len(failed)} files)")
+
+    # 11e: two units of one model, each scored on its own, the borrowed error both ways.
+    a = scored_3070(floor_end=1652, floor_v=0.8125, peak=1700, counts=ODD)
+    b = scored_3070(floor_end=1548, floor_v=0.825, peak=1545, counts=ODD)
+    p = pair(a, b)
+    check(p["floor_v_codes"] == 2 and p["floor_v_mv"] == 13.0 and p["floor_end_mhz"] == 1548 - 1652 and p["median_mhz"] == 1545 - 1700,
+          "11e reports the floor voltage in codes, and the floor end and median differences in MHz")
+    check(p["borrowed_A"][0] == 1545 and p["borrowed_A"][1] == 1700 - 1545,
+          "borrowing B's floor end on A predicts B's grid point, and the error is A's median minus it")
+    check(p["borrowed_B"][0] == 1700 and p["borrowed_B"][1] == 1545 - 1700,
+          "and the other way round, on B's grid")
+    check(pair(a, scored_3070(floor_end=2600, counts=ODD)) is None,
+          "11e is not computed when one unit's floor end is not located")
+    try:
+        pair(a, scored_3070(gpu="NVIDIA GeForce RTX 3070 Ti", counts=ODD))
+        refused = False
+    except ValueError:
+        refused = True
+    check(refused, "11e refuses two different models")
 
 
 if __name__ == "__main__":

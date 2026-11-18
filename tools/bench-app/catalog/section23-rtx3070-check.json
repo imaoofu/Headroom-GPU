@@ -1,0 +1,331 @@
+{
+  "schemaVersion": 1,
+  "title": "RTX 3070 section 23: CHECK ONLY (preflight, E1 dense sweep, cleanup), not session data",
+  "retired": true,
+  "volumeLabel": "ESD-USB",
+  "minimizeKnownRenderers": [
+    "claude"
+  ],
+  "card": {
+    "name": "NVIDIA GeForce RTX 3070",
+    "uuid": "GPU-RTX3070-UNIT1",
+    "minClockMhz": 405,
+    "maxClockMhz": 2100
+  },
+  "revert": {
+    "slot": 1,
+    "witness": {
+      "workload": "gemm",
+      "iterations": 400,
+      "coreMin": 1500,
+      "coreMax": 2100,
+      "memoryMin": 6700,
+      "memoryMax": 7100
+    }
+  },
+  "runs": [
+    {
+      "id": "preflight",
+      "name": "Preflight: profile store, stock, power, quiet card",
+      "why": "Reject a changed profile store, a raised power limit or a busy card before measuring.",
+      "minutes": 3,
+      "priority": 0,
+      "preselected": true,
+      "locked": true,
+      "requires": [],
+      "group": null,
+      "finalRun": false,
+      "steps": [
+        {
+          "id": "profile-hash",
+          "type": "gate-hash",
+          "name": "Verify Afterburner P1-P5 are the snapshotted store",
+          "estimatedMinutes": 0.1,
+          "path": "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg",
+          "prefix": "DC2C45C54707ED31",
+          "sections": [
+            "Profile1",
+            "Profile2",
+            "Profile3",
+            "Profile4",
+            "Profile5"
+          ]
+        },
+        {
+          "id": "profile",
+          "type": "apply-profile",
+          "name": "Apply profile P1 (stock)",
+          "estimatedMinutes": 0.2,
+          "slot": 1
+        },
+        {
+          "id": "power",
+          "type": "gate-power",
+          "name": "Power limit 220 / 220 / 264 W (default)",
+          "estimatedMinutes": 0.1,
+          "limit": 220,
+          "default": 220,
+          "max": 264
+        },
+        {
+          "id": "quiet",
+          "type": "gate-quiet",
+          "name": "Quiet pmon baseline and video engines",
+          "estimatedMinutes": 0.3,
+          "maxUtil": 5
+        },
+        {
+          "id": "sensors",
+          "type": "human",
+          "name": "Confirm HWiNFO Sensors window",
+          "estimatedMinutes": 0.5,
+          "instruction": "HWiNFO has launched from the kit (if it was not already running). Open Sensors only and close any update popup. The run continues by itself once the Sensors window is detected; Continue also works.",
+          "launchHwinfo": true
+        },
+        {
+          "id": "witness-log-start",
+          "type": "hwinfo-start",
+          "name": "Start short witness voltage log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s23check-preflight-witness.csv"
+        },
+        {
+          "id": "witness-1155",
+          "type": "witness",
+          "name": "Locked 1155 MHz voltage witness for stock (P1), 0.735-0.756 V",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1140,
+          "coreMax": 1170,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1155,
+          "voltageMin": 0.735,
+          "voltageMax": 0.756
+        },
+        {
+          "id": "witness-1575",
+          "type": "witness",
+          "name": "Locked 1575 MHz voltage witness for stock (P1), 0.825-0.870 V",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1560,
+          "coreMax": 1590,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1575,
+          "voltageMin": 0.825,
+          "voltageMax": 0.87
+        },
+        {
+          "id": "witness-log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop witness voltage log",
+          "estimatedMinutes": 0.2
+        }
+      ]
+    },
+    {
+      "id": "e1-dense",
+      "name": "E1 dense floor sweep, 1440-750 MHz descending",
+      "why": "Measures E1's floor end F', which M1 is scored against (B1, Amendment 1 A2).",
+      "minutes": 15,
+      "priority": 0,
+      "preselected": true,
+      "locked": true,
+      "requires": [
+        "preflight"
+      ],
+      "group": "section23",
+      "finalRun": false,
+      "steps": [
+        {
+          "id": "profile",
+          "type": "apply-profile",
+          "name": "Apply profile P5 (e1)",
+          "estimatedMinutes": 0.2,
+          "slot": 5
+        },
+        {
+          "id": "witness-log-start",
+          "type": "hwinfo-start",
+          "name": "Start short witness voltage log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s23check-e1-dense-witness.csv"
+        },
+        {
+          "id": "witness-1155",
+          "type": "witness",
+          "name": "Locked 1155 MHz voltage witness for E1 (P5), 0.759-0.790 V",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1140,
+          "coreMax": 1170,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1155,
+          "voltageMin": 0.759,
+          "voltageMax": 0.79
+        },
+        {
+          "id": "witness-1575",
+          "type": "witness",
+          "name": "Locked 1575 MHz voltage witness for E1 (P5), 0.825-0.870 V",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1560,
+          "coreMax": 1590,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1575,
+          "voltageMin": 0.825,
+          "voltageMax": 0.87
+        },
+        {
+          "id": "witness-log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop witness voltage log",
+          "estimatedMinutes": 0.2
+        },
+        {
+          "id": "minimize",
+          "type": "minimize-known-renderers",
+          "name": "Minimize Claude before measuring",
+          "estimatedMinutes": 0.1
+        },
+        {
+          "id": "log-start",
+          "type": "hwinfo-start",
+          "name": "Start HWiNFO log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s23check-e1-dense.csv"
+        },
+        {
+          "id": "sweep",
+          "type": "sweep",
+          "name": "Dense gemm sweep on E1, 1440 down to 750 MHz, 24 targets",
+          "estimatedMinutes": 13,
+          "label": "rtx3070-s23check-e1-dense",
+          "workload": "gemm",
+          "iterations": 120,
+          "points": 24,
+          "direction": "descending",
+          "targetsMhz": [
+            750,
+            780,
+            810,
+            840,
+            870,
+            900,
+            930,
+            960,
+            990,
+            1020,
+            1050,
+            1080,
+            1110,
+            1140,
+            1170,
+            1200,
+            1230,
+            1260,
+            1290,
+            1320,
+            1350,
+            1380,
+            1410,
+            1440
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23check-e1-dense",
+          "settings": "BUILD CHECK, not section 23 session data; E1 P5 as built: floor band 700-743.75 mV ending 915 MHz decoded (930 measured, build check 51c51ef), ramp +60 MHz per point 750-793.75 mV, stock from 800 mV; dense gemm 1440-750 MHz DESCENDING, 30 MHz apart (Amendment 1, A2); profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct; REGISTERED-PREDICTIONS 23"
+        },
+        {
+          "id": "log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop HWiNFO log",
+          "estimatedMinutes": 0.2
+        }
+      ]
+    },
+    {
+      "id": "cleanup",
+      "name": "Verify stock and the power limit",
+      "why": "End on stock, read back.",
+      "minutes": 2,
+      "priority": 0,
+      "preselected": true,
+      "locked": true,
+      "requires": [
+        "preflight"
+      ],
+      "group": null,
+      "finalRun": true,
+      "steps": [
+        {
+          "id": "profile",
+          "type": "apply-profile",
+          "name": "Apply profile P1 (stock)",
+          "estimatedMinutes": 0.2,
+          "slot": 1
+        },
+        {
+          "id": "power",
+          "type": "gate-power",
+          "name": "Power limit is still 220 W",
+          "estimatedMinutes": 0.1,
+          "limit": 220,
+          "default": 220,
+          "max": 264
+        },
+        {
+          "id": "witness-log-start",
+          "type": "hwinfo-start",
+          "name": "Start short witness voltage log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s23check-cleanup-witness.csv"
+        },
+        {
+          "id": "witness-1155",
+          "type": "witness",
+          "name": "Locked 1155 MHz voltage witness for stock (P1), 0.735-0.756 V",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1140,
+          "coreMax": 1170,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1155,
+          "voltageMin": 0.735,
+          "voltageMax": 0.756
+        },
+        {
+          "id": "witness-1575",
+          "type": "witness",
+          "name": "Locked 1575 MHz voltage witness for stock (P1), 0.825-0.870 V",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1560,
+          "coreMax": 1590,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1575,
+          "voltageMin": 0.825,
+          "voltageMax": 0.87
+        },
+        {
+          "id": "witness-log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop witness voltage log",
+          "estimatedMinutes": 0.2
+        }
+      ]
+    }
+  ],
+  "checkOnly": true
+}

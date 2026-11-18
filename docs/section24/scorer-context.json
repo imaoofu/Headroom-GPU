@@ -1,0 +1,8 @@
+{
+  "_note": "Context for analysis/score_section24.py --context. decodedFloorEndMhz is from docs/section24/rung-specs/rungs-decoded.json (decoded_floor_end_mhz). section23E1 is descriptive only and never enters P1 (section 24, Reported always). Written 2026-11-09 after the numbers block was registered, before any section 24 session data.",
+  "decodedFloorEndMhz": {"L1": 1155, "L2": 1050, "U1": 1470, "U2": 1575},
+  "section23E1": {
+    "medianMhz": 1207.5,
+    "source": "section 23 attempt 3, bench-session-20261108-100800.json, e1-2 median optimum (docs/section23/ATTEMPTS.md line 3; data/frequency-sweeps/rtx3070-s23-20261108/README.md)"
+  }
+}

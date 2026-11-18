@@ -32,8 +32,8 @@
     {
       "path": "docs/REGISTERED-PREDICTIONS.md",
       "reason": "Registered rules, including hardened notes; read in context with outcomes.",
-      "bytes": 242661,
-      "sha256": "7c0fc3785621ada447c9ec3cc46e5bbc89d1b6fa444b47ae5c0989f806b3e984"
+      "bytes": 363510,
+      "sha256": "49ea3633e4304f378495b51592eb285b2f38a2f7d978369bee0d00438ed78741"
     },
     {
       "path": "docs/desktop-load-census-20261003.csv",

@@ -54,10 +54,36 @@ PAPER_CLAIMS = {
     "NVIDIA GeForce RTX 5060 Ti": 846,
     "NVIDIA GeForce RTX 3070 Ti": 137,
     "NVIDIA GeForce RTX 2060 SUPER": 91,
+    # Added 2026-11-03: the RTX 3070's two stock sessions (primary and repeat), 14 sweeps each.
+    # 2026-11-05: plus two P5 (E1) dense build checks, the second from the section 23 live check,
+    # both counted by Raymond's decision.
+    # 2026-11-08: plus the section 23 session (attempt 3), four 12-workload suites and E1's dense sweep, 49.
+    # 2026-11-08: plus the section 24 L1 rung dense build check (outside its window, not session data), 1.
+    # 2026-11-08: plus the rebuilt L1 rung dense build check (Amendment 2, inside its window), 1.
+    # 2026-11-08: plus the L2, U1 and U2 rung dense build checks (Amendment 2, each inside its window), 3.
+    # 2026-11-10: plus the section 24 session (attempt 1), six 12-workload suites and four rung dense sweeps, 76.
+    # 2026-11-10: plus the section 25 R1 and R2 rung dense build checks (R1 passes its floor check, R2 fails it), 2.
+    #   R3's build check ended in a driver reset with no result and sits under failed-invocations/.
+    # 2026-11-10: plus R2's registered rebuild re-check (floor check passes) and a four-target R2
+    #   high-target check (no driver fault; every lock undershot at the power limit), 2.
+    # 2026-11-12: plus the section 25 session (attempt 1, NOT SCOREABLE on the stock-return gate), four
+    #   12-workload suites and two arm dense sweeps, 50.
+    # 2026-11-14: plus the section 25 session (attempt 2, SCOREABLE; Q1 FAIL, Q2 HOLD), four 12-workload
+    #   suites and two arm dense sweeps, 50.
+    # 2026-11-16: plus two stock-protocol sessions on driver 621.24 (primary and repeat), 28.
+    "NVIDIA GeForce RTX 3070": 292,
+    # 2026-11-14: a SECOND RTX 3070, a different physical card (an OEM Lenovo board in its owner's PC),
+    # stock protocol only, 14 sweeps. nvidia-smi gives both cards the same name, so SECOND_UNIT_DIRS
+    # below renames it; without that the census would call two cards one.
+    "NVIDIA GeForce RTX 3070 (second unit)": 14,
     "NVIDIA GeForce RTX 3060": 14,
 }
+
+# Directories whose sweeps come from a second physical card that shares a GPU name with another.
+# Literal directory names, so a wrong card shows in the diff.
+SECOND_UNIT_DIRS = {"rtx3070-unit2-20261114": "NVIDIA GeForce RTX 3070 (second unit)"}
 PAPER_VERIFICATION_RUNS = 3
-PAPER_TOTAL = 1091
+PAPER_TOTAL = 1397
 
 # ---------------------------------------------------------------------------------------------
 # CLASSIFICATION. Every exclusion names itself. A sweep is never dropped silently, and the reason
@@ -182,7 +208,8 @@ def buildManifest(rows):
             "category": category,
             "rule": rule,
             "why": why,
-            "gpu": session.get("gpu_name", ""),
+            "gpu": next((unit for part, unit in SECOND_UNIT_DIRS.items() if part in relative),
+                        session.get("gpu_name", "")),
             "label": session.get("session_label", ""),
             "schema": session.get("schema_version", ""),
             "driver": session.get("driver_version", ""),

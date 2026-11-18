@@ -1,0 +1,192 @@
+{
+ "schema": 1,
+ "tool": "analysis/import_bench_session.py",
+ "session": {
+  "file": "bench-session-20261103-214916.json",
+  "sha256": "504E80665D2FA140F3DA38A0D77BB407E63B79FE6984D12D5FE187EA4D890DEA",
+  "plan": "bench-plan-20261103-214916.json",
+  "planSha256": "0574F7111A874107B056FD4ECC96FADDE380A5629E7494512B96EB8DFCF16DB3",
+  "status": "PASS",
+  "gpuName": "NVIDIA GeForce RTX 3070",
+  "gpuUuid": "GPU-RTX3070-UNIT1",
+  "driver": "621.01",
+  "start": "2026-11-03T21:49:18.9848117-08:00",
+  "end": "2026-11-03T23:22:28.9427660-08:00"
+ },
+ "accepted": [
+  {
+   "key": "dense-asc/sweep",
+   "type": "sweep",
+   "start": "2026-11-03T21:50:49.2792075-08:00",
+   "end": "2026-11-03T22:02:21.6360374-08:00",
+   "desktopLoad": {
+    "status": "quiet",
+    "flagged": 0,
+    "unchecked": 0
+   },
+   "utcOffset": "-08:00",
+   "log": {
+    "name": "hwinfo-bench-session-20261103-214916-newcard-dense-asc.csv",
+    "sha256": "ED972333A8BFAC238D3999241377230AFAFA79D529C9928C300A3ED81FA15538"
+   },
+   "joins": [
+    {
+     "csv": "bench-session-20261103-214916-newcard-dense-asc/20261103-215059_newcard-dense-asc_sweep.csv",
+     "voltage": "bench-session-20261103-214916-newcard-dense-asc/20261103-215059_newcard-dense-asc_sweep_voltage.csv",
+     "voltageSha256": "C00DDCC7BB3B7BD6B05940B0662E61E895A3F3287C24003EDBADCBB0CA60F1D6"
+    }
+   ],
+   "files": {
+    "bench-session-20261103-214916-newcard-dense-asc/20261103-215059_newcard-dense-asc_sweep.csv": "994077FF8B961549A586EC203048F7477F3EA5CBEF3721937E6FE6CD5FFEE6D1",
+    "bench-session-20261103-214916-newcard-dense-asc/20261103-215059_newcard-dense-asc_sweep.json": "29F7756F7D90D068A7ED215CF0CE1A28D758C9FCF3EF61798FF13D110394E7A8",
+    "bench-session-20261103-214916-newcard-dense-asc/20261103-215059_newcard-dense-asc_sweep_voltage.csv": "C00DDCC7BB3B7BD6B05940B0662E61E895A3F3287C24003EDBADCBB0CA60F1D6"
+   }
+  },
+  {
+   "key": "dense-desc/sweep",
+   "type": "sweep",
+   "start": "2026-11-03T22:02:39.2874441-08:00",
+   "end": "2026-11-03T22:14:10.1615763-08:00",
+   "desktopLoad": {
+    "status": "quiet",
+    "flagged": 0,
+    "unchecked": 0
+   },
+   "utcOffset": "-08:00",
+   "log": {
+    "name": "hwinfo-bench-session-20261103-214916-newcard-dense-des.csv",
+    "sha256": "EC22A56F5ABDD7BBA0C99C5F866940BDA7E7DD5EC93D60678EE3FCE91F3792C5"
+   },
+   "joins": [
+    {
+     "csv": "bench-session-20261103-214916-newcard-dense-des/20261103-220249_newcard-dense-des_sweep.csv",
+     "voltage": "bench-session-20261103-214916-newcard-dense-des/20261103-220249_newcard-dense-des_sweep_voltage.csv",
+     "voltageSha256": "845B86862C3ADDF82FF490D9A7A3DF907A28B700F6D3458F78FC0BF5000567E3"
+    }
+   ],
+   "files": {
+    "bench-session-20261103-214916-newcard-dense-des/20261103-220249_newcard-dense-des_sweep.csv": "4B34EEA3A29871B5C8073DFFB3184D505A34503D046BE82269B47C19EC2519E6",
+    "bench-session-20261103-214916-newcard-dense-des/20261103-220249_newcard-dense-des_sweep.json": "F1061F365A751692DD267E68D6090DF43DDA72A09A6E044C5E9C1C2C424B8B7D",
+    "bench-session-20261103-214916-newcard-dense-des/20261103-220249_newcard-dense-des_sweep_voltage.csv": "845B86862C3ADDF82FF490D9A7A3DF907A28B700F6D3458F78FC0BF5000567E3"
+   }
+  },
+  {
+   "key": "suite/collect",
+   "type": "suite",
+   "start": "2026-11-03T22:14:27.8790174-08:00",
+   "end": "2026-11-03T23:22:17.5739147-08:00",
+   "desktopLoad": {
+    "status": "quiet",
+    "flagged": 0,
+    "unchecked": 0
+   },
+   "utcOffset": "-08:00",
+   "log": {
+    "name": "hwinfo-bench-session-20261103-214916-newcard-suite.csv",
+    "sha256": "8ACDB0DA1BFAEF8C2E3B0CF2612CF720485BFAAF6E186E3AE1F82492E4B1E16F"
+   },
+   "joins": [
+    {
+     "csv": "20261103-221503_newcard-suite/20261103-221510_newcard-suite-copy_sweep.csv",
+     "voltage": "20261103-221503_newcard-suite/20261103-221510_newcard-suite-copy_sweep_voltage.csv",
+     "voltageSha256": "F7D28C9A83673769ACA1520481DEDA12411017AF5DE6E201C9AE08ABBD488D15"
+    },
+    {
+     "csv": "20261103-221503_newcard-suite/20261103-222025_newcard-suite-reduce_sweep.csv",
+     "voltage": "20261103-221503_newcard-suite/20261103-222025_newcard-suite-reduce_sweep_voltage.csv",
+     "voltageSha256": "9CB24BB477944F61CBF7F116074EDF208ACAF818E374C37BAFD921265EFE938C"
+    },
+    {
+     "csv": "20261103-221503_newcard-suite/20261103-222539_newcard-suite-softmax_sweep.csv",
+     "voltage": "20261103-221503_newcard-suite/20261103-222539_newcard-suite-softmax_sweep_voltage.csv",
+     "voltageSha256": "ACE7ED77535EC0779DD8D57F1146EE58C1E229DDA1CCFD69AE18D5B58FC5E008"
+    },
+    {
+     "csv": "20261103-221503_newcard-suite/20261103-223057_newcard-suite-layernorm_sweep.csv",
+     "voltage": "20261103-221503_newcard-suite/20261103-223057_newcard-suite-layernorm_sweep_voltage.csv",
+     "voltageSha256": "799901ABDF2D8113BA382C592D987B9169B703E39F34FDE61B1D5C265C2D6A11"
+    },
+    {
+     "csv": "20261103-221503_newcard-suite/20261103-223611_newcard-suite-bgemm32_sweep.csv",
+     "voltage": "20261103-221503_newcard-suite/20261103-223611_newcard-suite-bgemm32_sweep_voltage.csv",
+     "voltageSha256": "DB8C4B29B0EEBF4BE4AE481B4468F4A651B7A6437CC0A6E87369242D03371796"
+    },
+    {
+     "csv": "20261103-221503_newcard-suite/20261103-224201_newcard-suite-bgemm64_sweep.csv",
+     "voltage": "20261103-221503_newcard-suite/20261103-224201_newcard-suite-bgemm64_sweep_voltage.csv",
+     "voltageSha256": "57D536532A38112EB433C23BA3761667535D9F4467C46133FE11F9B3548BD9CE"
+    },
+    {
+     "csv": "20261103-221503_newcard-suite/20261103-224750_newcard-suite-bgemm128_sweep.csv",
+     "voltage": "20261103-221503_newcard-suite/20261103-224750_newcard-suite-bgemm128_sweep_voltage.csv",
+     "voltageSha256": "63FFC953A76B7D9ACE53B9F93171757241CC682DAFBCEF427B473827A73250E8"
+    },
+    {
+     "csv": "20261103-221503_newcard-suite/20261103-225311_newcard-suite-bgemm256_sweep.csv",
+     "voltage": "20261103-221503_newcard-suite/20261103-225311_newcard-suite-bgemm256_sweep_voltage.csv",
+     "voltageSha256": "97094573A1C350CAD5EFDA055414EE48412E49EF7D77086B3D7D8955D3644065"
+    },
+    {
+     "csv": "20261103-221503_newcard-suite/20261103-225856_newcard-suite-bgemm1024_sweep.csv",
+     "voltage": "20261103-221503_newcard-suite/20261103-225856_newcard-suite-bgemm1024_sweep_voltage.csv",
+     "voltageSha256": "749AADE589369FE1740DA3405355AD8826FC88D243D2439103B9283C0D089E1C"
+    },
+    {
+     "csv": "20261103-221503_newcard-suite/20261103-230445_newcard-suite-attention_sweep.csv",
+     "voltage": "20261103-221503_newcard-suite/20261103-230445_newcard-suite-attention_sweep_voltage.csv",
+     "voltageSha256": "6CB7323BA49422BDB4789EABCD7D754D63C9A0A7760699C0F5B6A0AAF22758CC"
+    },
+    {
+     "csv": "20261103-221503_newcard-suite/20261103-231048_newcard-suite-conv_sweep.csv",
+     "voltage": "20261103-221503_newcard-suite/20261103-231048_newcard-suite-conv_sweep_voltage.csv",
+     "voltageSha256": "EF378475729826E7D218A3C4DF6BFFD297CA9F6C4CF1417010BD96EF0728EB46"
+    },
+    {
+     "csv": "20261103-221503_newcard-suite/20261103-231633_newcard-suite-gemm_sweep.csv",
+     "voltage": "20261103-221503_newcard-suite/20261103-231633_newcard-suite-gemm_sweep_voltage.csv",
+     "voltageSha256": "211A40168AD658BCC4BD1E65EA4CF82C59ED4883F378DC017E4F6B01EB5566DE"
+    }
+   ],
+   "files": {
+    "20261103-221503_newcard-suite/20261103-221510_newcard-suite-copy_sweep.csv": "0B820416919AAE585F49371E53679FF33BEA284929AC0805AB8D46CB4F0773C7",
+    "20261103-221503_newcard-suite/20261103-221510_newcard-suite-copy_sweep.json": "DFA192364A85BBCF95A52344866B48EC9A54F2977FA5AFB03B5BD7211B0B4682",
+    "20261103-221503_newcard-suite/20261103-221510_newcard-suite-copy_sweep_voltage.csv": "F7D28C9A83673769ACA1520481DEDA12411017AF5DE6E201C9AE08ABBD488D15",
+    "20261103-221503_newcard-suite/20261103-222025_newcard-suite-reduce_sweep.csv": "0023098D2DF0CBC093E264342FB372BBAB45DDD776BA12097B4536FBBFC561E3",
+    "20261103-221503_newcard-suite/20261103-222025_newcard-suite-reduce_sweep.json": "3AF90B8596778C945C1B94B8DD8EF2EA3F3A879F6633FD534127EC1D03B948F0",
+    "20261103-221503_newcard-suite/20261103-222025_newcard-suite-reduce_sweep_voltage.csv": "9CB24BB477944F61CBF7F116074EDF208ACAF818E374C37BAFD921265EFE938C",
+    "20261103-221503_newcard-suite/20261103-222539_newcard-suite-softmax_sweep.csv": "1E90E5B088EE32F73F4198D08A909C613112631D2481713E80140E38AEBE64AF",
+    "20261103-221503_newcard-suite/20261103-222539_newcard-suite-softmax_sweep.json": "E69130D7A0DB49E61731EEFDE9A682391515E2EDBBCB892D8086E4E4CFC27D0B",
+    "20261103-221503_newcard-suite/20261103-222539_newcard-suite-softmax_sweep_voltage.csv": "ACE7ED77535EC0779DD8D57F1146EE58C1E229DDA1CCFD69AE18D5B58FC5E008",
+    "20261103-221503_newcard-suite/20261103-223057_newcard-suite-layernorm_sweep.csv": "CCB9B5240E4F71AE4A6CE5A525B2C5AB87DDC90D9273C0C10D139AB837E46FA0",
+    "20261103-221503_newcard-suite/20261103-223057_newcard-suite-layernorm_sweep.json": "DD5F56AD512A407E6D04867DFAE090BC93787A64F992B587D2936D909190CAA0",
+    "20261103-221503_newcard-suite/20261103-223057_newcard-suite-layernorm_sweep_voltage.csv": "799901ABDF2D8113BA382C592D987B9169B703E39F34FDE61B1D5C265C2D6A11",
+    "20261103-221503_newcard-suite/20261103-223611_newcard-suite-bgemm32_sweep.csv": "5A35F42EE577ADEA28074ECBE0E1A2403642C309694540468307BA12433B7844",
+    "20261103-221503_newcard-suite/20261103-223611_newcard-suite-bgemm32_sweep.json": "751F251726EAFC7D5EBB54CDB4F9C198DFA027191D2BE3BA05296F058859C728",
+    "20261103-221503_newcard-suite/20261103-223611_newcard-suite-bgemm32_sweep_voltage.csv": "DB8C4B29B0EEBF4BE4AE481B4468F4A651B7A6437CC0A6E87369242D03371796",
+    "20261103-221503_newcard-suite/20261103-224201_newcard-suite-bgemm64_sweep.csv": "0A1681FFD5E5ABD432587D8432E6D02EA34845BDFF137AFEB075DDA4D62A2679",
+    "20261103-221503_newcard-suite/20261103-224201_newcard-suite-bgemm64_sweep.json": "28F84D28E63DE3E04150D21CCAF265185764130523289AB32CB64C4EE6051995",
+    "20261103-221503_newcard-suite/20261103-224201_newcard-suite-bgemm64_sweep_voltage.csv": "57D536532A38112EB433C23BA3761667535D9F4467C46133FE11F9B3548BD9CE",
+    "20261103-221503_newcard-suite/20261103-224750_newcard-suite-bgemm128_sweep.csv": "99E7942AC4EBF137F24638B62E10936C5E15D9C6074DDDAD428CD77B3C335A47",
+    "20261103-221503_newcard-suite/20261103-224750_newcard-suite-bgemm128_sweep.json": "13CF82A2993C7D37396180D2DC611835B2268E32A11ACC6C0D354AE1F66604E7",
+    "20261103-221503_newcard-suite/20261103-224750_newcard-suite-bgemm128_sweep_voltage.csv": "63FFC953A76B7D9ACE53B9F93171757241CC682DAFBCEF427B473827A73250E8",
+    "20261103-221503_newcard-suite/20261103-225311_newcard-suite-bgemm256_sweep.csv": "E14924D5B3E1E57D5468CF4F3169798F3ADB566DD5EF0DC1F0372513864C1834",
+    "20261103-221503_newcard-suite/20261103-225311_newcard-suite-bgemm256_sweep.json": "66A0ED23BA82638071E8BDD7AA4897EDBA2E2DBF54CAB643003BE697E9AC70E3",
+    "20261103-221503_newcard-suite/20261103-225311_newcard-suite-bgemm256_sweep_voltage.csv": "97094573A1C350CAD5EFDA055414EE48412E49EF7D77086B3D7D8955D3644065",
+    "20261103-221503_newcard-suite/20261103-225856_newcard-suite-bgemm1024_sweep.csv": "D7CAD3A74B6F0C2267B886BE4D33F4582E09353EAB3946C4D795882A8969F01F",
+    "20261103-221503_newcard-suite/20261103-225856_newcard-suite-bgemm1024_sweep.json": "47E6454198BD9C5A993C620FA184F050C5125250BE42305D96BA7384247BC05A",
+    "20261103-221503_newcard-suite/20261103-225856_newcard-suite-bgemm1024_sweep_voltage.csv": "749AADE589369FE1740DA3405355AD8826FC88D243D2439103B9283C0D089E1C",
+    "20261103-221503_newcard-suite/20261103-230445_newcard-suite-attention_sweep.csv": "64282BAB6FDA40A5A718B2BDC30AACF321B1A7EEBF7444C6C81299D2F5D11804",
+    "20261103-221503_newcard-suite/20261103-230445_newcard-suite-attention_sweep.json": "450678CBCFC2CB368E70A17C7889B9F201E917189667B818FD267B6591CBA50B",
+    "20261103-221503_newcard-suite/20261103-230445_newcard-suite-attention_sweep_voltage.csv": "6CB7323BA49422BDB4789EABCD7D754D63C9A0A7760699C0F5B6A0AAF22758CC",
+    "20261103-221503_newcard-suite/20261103-231048_newcard-suite-conv_sweep.csv": "222023BE356A77376DC036B33813139DCDA3304DED6B4C98AB02E72053ED93F4",
+    "20261103-221503_newcard-suite/20261103-231048_newcard-suite-conv_sweep.json": "589198C2BF2FE8C1FFCE6DE1C26B96342A66391C3ACD5D1B8440D4B40F030A38",
+    "20261103-221503_newcard-suite/20261103-231048_newcard-suite-conv_sweep_voltage.csv": "EF378475729826E7D218A3C4DF6BFFD297CA9F6C4CF1417010BD96EF0728EB46",
+    "20261103-221503_newcard-suite/20261103-231633_newcard-suite-gemm_sweep.csv": "49E39F0807F54C9777242E4782061901A3434CB628320A67592926C08B6C4888",
+    "20261103-221503_newcard-suite/20261103-231633_newcard-suite-gemm_sweep.json": "9FB63033FD051F5D68DED3849447346C85A11CFE654145DEF0AFB41EDD524DA9",
+    "20261103-221503_newcard-suite/20261103-231633_newcard-suite-gemm_sweep_voltage.csv": "211A40168AD658BCC4BD1E65EA4CF82C59ED4883F378DC017E4F6B01EB5566DE",
+    "20261103-221503_newcard-suite/machine-info.txt": "A0F7DB843DE5209ADDCA11A9DAADF613F793C8F5B4DD132E448F6B30679439C0"
+   }
+  }
+ ],
+ "rejected": []
+}

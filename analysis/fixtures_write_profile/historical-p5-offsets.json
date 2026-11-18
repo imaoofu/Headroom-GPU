@@ -1,0 +1,16 @@
+{
+  "edits": [
+    {"mode": "set_offset", "lo_mv": 456.25, "hi_mv": 731.25, "offset_mhz": -345},
+    {"mode": "set_offset", "lo_mv": 737.5, "hi_mv": 737.5, "offset_mhz": -705},
+    {"mode": "set_offset", "lo_mv": 743.75, "hi_mv": 743.75, "offset_mhz": -1040},
+    {"mode": "set_offset", "lo_mv": 750, "hi_mv": 750, "offset_mhz": -1550},
+    {"mode": "set_offset", "lo_mv": 756.25, "hi_mv": 756.25, "offset_mhz": -706},
+    {"mode": "set_offset", "lo_mv": 762.5, "hi_mv": 762.5, "offset_mhz": -308},
+    {"mode": "set_offset", "lo_mv": 768.75, "hi_mv": 768.75, "offset_mhz": -335},
+    {"mode": "set_offset", "lo_mv": 775, "hi_mv": 775, "offset_mhz": -237},
+    {"mode": "set_offset", "lo_mv": 781.25, "hi_mv": 781.25, "offset_mhz": -240},
+    {"mode": "set_offset", "lo_mv": 787.5, "hi_mv": 787.5, "offset_mhz": -108},
+    {"mode": "set_offset", "lo_mv": 793.75, "hi_mv": 793.75, "offset_mhz": -114},
+    {"mode": "set_offset", "lo_mv": 800, "hi_mv": 800, "offset_mhz": -90}
+  ]
+}

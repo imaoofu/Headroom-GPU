@@ -1,8 +1,11 @@
 """No-GPU checks for Headroom Bench under Windows PowerShell 5.1 or PS 7."""
+import contextlib
 import copy
 import csv
 import datetime
+import hashlib
 import importlib.util
+import io
 import json
 import os
 import shutil
@@ -22,6 +25,14 @@ SESSIONE = APP / 'catalog' / 'sessione-2060s.json'
 SESSIOND2 = APP / 'catalog' / 'sessiond2-3070ti.json'
 SESSIONE2 = APP / 'catalog' / 'sessione2-2060s.json'
 NEWCARD = APP / 'catalog' / 'newcard-rtx40-50.json'
+NEWCARD3070 = APP / 'catalog' / 'newcard-rtx3070.json'
+SECTION23 = APP / 'catalog' / 'section23-rtx3070.json'
+# The registered section 24 run list, pinned at registration (2026-11-09): SHA-256 of its canonical LF JSON.
+SECTION24_SHA256 = '0ee63665a3fa551f27c7b3d83d04435fe89b2a3e9c44ae1811114b8bc69d317b'
+# The registered section 25 run list, pinned at registration (2026-11-11): SHA-256 of its canonical LF JSON.
+SECTION25_SHA256 = '15fff75ee84a0356f029a43a31b4bf7f0dfb98663e9899f9b4e166cf6a4d7736'
+UUID3070 = 'GPU-RTX3070-UNIT1'
+OTHER_UUID = 'GPU-FIXTURE-UNIT1'
 PS = (shutil.which(os.environ['HEADROOM_TEST_PS']) if os.environ.get('HEADROOM_TEST_PS')
       else (shutil.which('powershell.exe') or shutil.which('pwsh')))
 
@@ -92,6 +103,50 @@ class BenchAppTests(unittest.TestCase):
     def validate(self, plan):
         path = self.write('invalid.json', plan)
         return self.ps('Test-Plan.ps1', '-PlanPath', path)
+
+    def card_matches_many(self, cases):
+        """Run every name/pattern pair in a fresh scope, sharing only shell startup."""
+        manifest = self.write('card-match-cases.json', dict(cases=[
+            dict(id=i, name=name, pattern=pattern) for i, (name, pattern) in enumerate(cases)]))
+        quoted = str(manifest).replace("'", "''")
+        helper = str(APP / 'Card-Checks.ps1').replace("'", "''")
+        command = (f"$inputCases=Get-Content -LiteralPath '{quoted}' -Raw -Encoding UTF8 | ConvertFrom-Json; "
+                   "$rows=@(foreach($case in @($inputCases.cases)){ & { param($case) "
+                   f". '{helper}'; "
+                   "$card=[pscustomobject]@{generic=$true; namePattern=$case.pattern}; "
+                   "$answer=if(Test-CardMatches $case.name $card){'yes'}else{'no'}; "
+                   "[pscustomobject]@{id=[int]$case.id; output=$answer} "
+                   "} $case }); @{cases=$rows} | ConvertTo-Json -Depth 8 -Compress")
+        proc = self.ps_command(command)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        rows = json.loads(proc.stdout)['cases']
+        self.assertEqual([row['id'] for row in rows], list(range(len(cases))))
+        return [subprocess.CompletedProcess(proc.args, 0, row['output'], '') for row in rows]
+
+    def validate_many(self, plans):
+        """Batch the real validator entrypoint; each script retains its own scope/exit code."""
+        cases = [dict(id=i, path=str(self.write('invalid-%d.json' % i, plan)))
+                 for i, plan in enumerate(plans)]
+        manifest = str(self.write('validation-cases.json', dict(cases=cases))).replace("'", "''")
+        validator = str(APP / 'Test-Plan.ps1').replace("'", "''")
+        command = (f"$inputCases=Get-Content -LiteralPath '{manifest}' -Raw -Encoding UTF8 | ConvertFrom-Json; "
+                   "$rows=@(foreach ($case in @($inputCases.cases)) { & { param($case) "
+                   "$global:LASTEXITCODE=0; "
+                   f"$lines=@(& '{validator}' -PlanPath $case.path 2>&1 3>&1 4>&1 5>&1 6>&1); "
+                   "$code=$global:LASTEXITCODE; "
+                   "[pscustomobject]@{id=[int]$case.id; code=[int]$code; output=($lines | Out-String)} "
+                   "} $case }); @{cases=$rows} | ConvertTo-Json -Depth 8 -Compress")
+        cmd = [PS, '-NoProfile']
+        if os.name == 'nt':
+            cmd += ['-ExecutionPolicy', 'Bypass']
+        # Keep the original 40 s cold-start ceiling for this single launch.
+        # Validator bodies do no waits or external work; batching must not multiply hang time.
+        proc = subprocess.run(cmd + ['-Command', command], cwd=ROOT,
+                              capture_output=True, text=True, timeout=40)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        rows = json.loads(proc.stdout)['cases']
+        self.assertEqual([row['id'] for row in rows], list(range(len(cases))))
+        return [subprocess.CompletedProcess(cmd, row['code'], row['output'], '') for row in rows]
 
     def test_full_passing_preselected_catalog(self):
         proc, record = self.engine()
@@ -230,16 +285,23 @@ class BenchAppTests(unittest.TestCase):
         active = {}
         for path in sorted((APP / 'catalog').glob('*.json')):
             plan = json.loads(path.read_text(encoding='utf-8'))
-            if not plan.get('retired'):
+            # A check-only list (2026-11-05) is never offered by the window, like a retired one.
+            if not plan.get('retired') and not plan.get('checkOnly'):
                 active.setdefault(plan['card']['name'], []).append(path.name)
+        # The RTX 3070's one card-specific list is section 25's since 2026-11-11 (section 24 retired, its
+        # attempt 1 scored as the result; section 23 retired 2026-11-09); check lists are not offered.
+        self.assertEqual(active['NVIDIA GeForce RTX 3070'], ['section25-rtx3070.json'])
+        window = (APP / 'Bench-Window.ps1').read_text(encoding='utf-8')
+        self.assertIn('$candidate.retired -or $candidate.checkOnly -or', window)
         # The 3070 Ti's sessions are all collected (D2 retired 2026-09-25), so it has none.
         self.assertNotIn('NVIDIA GeForce RTX 3070 Ti', active)
         # Session E is collected (retired 2026-09-27); its re-run E2 is the one active list.
         self.assertEqual(active['NVIDIA GeForce RTX 2060 SUPER'], ['sessione2-2060s.json'])
-        # Exactly one generic run list, offered only where no card-specific one exists.
-        generic = [path.name for path in (APP / 'catalog').glob('*.json')
-                   if json.loads(path.read_text(encoding='utf-8'))['card'].get('generic')]
-        self.assertEqual(generic, ['newcard-rtx40-50.json'])
+        # Two generic run lists since 2026-10-25 (RTX 40/50, and the RTX 3070), offered only where no
+        # card-specific one exists. Their name patterns do not overlap; the 3070 test checks that.
+        generic = sorted(path.name for path in (APP / 'catalog').glob('*.json')
+                         if json.loads(path.read_text(encoding='utf-8'))['card'].get('generic'))
+        self.assertEqual(generic, ['newcard-rtx3070.json', 'newcard-rtx40-50.json'])
         self.assertTrue(all(len(names) == 1 for names in active.values()), active)
 
     # ---- Session E, RTX 2060 Super (2026-09-24; P2 changed 2026-09-27) ----------------------
@@ -366,38 +428,36 @@ class BenchAppTests(unittest.TestCase):
         # 2060 Super Session E under an offset), so a known-card run list that applies a profile must
         # give every suite targetsMhz, or carry card.legacyDerivedGrids with a stated reason.
         plan, _ = self.sessione2()
-        proc = self.validate(plan)
-        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)   # every suite explicit
-
         derived = copy.deepcopy(plan)
         for step in [r for r in derived['runs'] if r['id'] == 'offset-5'][0]['steps']:
             step.pop('targetsMhz', None)
-        proc = self.validate(derived)
+        blank = copy.deepcopy(derived)
+        blank['card']['legacyDerivedGrids'] = '   '
+        unneeded = copy.deepcopy(plan)
+        unneeded['card']['legacyDerivedGrids'] = 'not needed'
+        stripped = copy.deepcopy(self.catalog)
+        stripped['card'].pop('legacyDerivedGrids')
+        generic = json.loads(NEWCARD.read_text(encoding='utf-8'))
+        generic_unneeded = copy.deepcopy(generic)
+        generic_unneeded['card']['legacyDerivedGrids'] = 'not needed'
+        results = self.validate_many([plan, derived, blank, unneeded, self.catalog,
+                                      stripped, generic, generic_unneeded])
+        proc = results[0]
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)   # every suite explicit
+        proc = results[1]
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn('every suite must state its targets', proc.stdout)
         self.assertIn('Suites without them:', proc.stdout)
-
-        blank = copy.deepcopy(derived)
-        blank['card']['legacyDerivedGrids'] = '   '
-        self.assertNotEqual(self.validate(blank).returncode, 0, 'a blank reason is not an exemption')
-
-        unneeded = copy.deepcopy(plan)
-        unneeded['card']['legacyDerivedGrids'] = 'not needed'
-        proc = self.validate(unneeded)
+        self.assertNotEqual(results[2].returncode, 0, 'a blank reason is not an exemption')
+        proc = results[3]
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn('has none that need it', proc.stdout)
-
         # Session D carries the exemption, and loses validity without it.
-        self.assertEqual(self.validate(self.catalog).returncode, 0)
-        stripped = copy.deepcopy(self.catalog)
-        stripped['card'].pop('legacyDerivedGrids')
-        self.assertNotEqual(self.validate(stripped).returncode, 0)
-
+        self.assertEqual(results[4].returncode, 0)
+        self.assertNotEqual(results[5].returncode, 0)
         # The generic stock-only list has no profile, so it needs no exemption and may not carry one.
-        generic = json.loads(NEWCARD.read_text(encoding='utf-8'))
-        self.assertEqual(self.validate(generic).returncode, 0)
-        generic['card']['legacyDerivedGrids'] = 'not needed'
-        self.assertNotEqual(self.validate(generic).returncode, 0)
+        self.assertEqual(results[6].returncode, 0)
+        self.assertNotEqual(results[7].returncode, 0)
 
     def test_generic_list_needs_its_stock_only_power_gate(self):
         # GPT Job 88, R2: ordinary gates with any three positive values used to validate.
@@ -439,7 +499,8 @@ class BenchAppTests(unittest.TestCase):
         builder = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(builder)
         plan, self.mock = self.newcard()
-        self.assertEqual(json.loads(json.dumps(builder.plan)), plan, 'rerun build_newcard.py')
+        self.assertEqual(json.loads(json.dumps(builder.CATALOGS['newcard-rtx40-50.json'])), plan,
+                         'rerun build_newcard.py')
         self.assertTrue(plan['card']['generic'])
         self.assertIsNone(plan['revert'])
         self.assertEqual([r['id'] for r in plan['runs']],
@@ -464,16 +525,733 @@ class BenchAppTests(unittest.TestCase):
 
     def test_newcard_card_pattern_takes_40_and_50_series_only(self):
         plan, _ = self.newcard()
-        pattern = plan['card']['namePattern'].replace("'", "''")
-        helper = str(APP / 'Card-Checks.ps1').replace("'", "''")
+        pattern = plan['card']['namePattern']
         names = {'NVIDIA GeForce RTX 5060 Ti': True, 'NVIDIA GeForce RTX 4060': True,
                  'NVIDIA GeForce RTX 4070 Ti SUPER': True, 'NVIDIA GeForce RTX 5060': True,
                  'NVIDIA GeForce RTX 3070 Ti': False, 'NVIDIA GeForce RTX 2060 SUPER': False,
                  'NVIDIA GeForce RTX 4060 Laptop GPU': False}
-        for name, expected in names.items():
-            proc = self.ps_command(f". '{helper}'; $card=[pscustomobject]@{{generic=$true; namePattern='{pattern}'}}; "
-                                   f"if (Test-CardMatches '{name}' $card) {{ 'yes' }} else {{ 'no' }}")
+        results = self.card_matches_many([(name, pattern) for name in names])
+        for (name, expected), proc in zip(names.items(), results):
             self.assertEqual(proc.stdout.strip(), 'yes' if expected else 'no', name)
+
+    def test_unattended_start_builds_the_catalogs_plan_exactly(self):
+        # Start-BenchUnattended.ps1 is the Start button with nobody there: preselected runs in catalog
+        # order, no customization. -PlanOnly against the repository's own bench-app stops before any
+        # engine starts.
+        for catalog in (NEWCARD, NEWCARD3070):
+            results = self.dir / ('results-' + catalog.stem)
+            proc = self.ps('Start-BenchUnattended.ps1', '-CatalogPath', catalog, '-KitRoot', ROOT,
+                           '-ResultsRoot', results, '-PlanOnly')
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn('nothing was started', proc.stdout)
+            plans = list(results.glob('bench-plan-*.json'))
+            self.assertEqual(len(plans), 1)
+            plan = json.loads(plans[0].read_text(encoding='utf-8-sig'))
+            source = json.loads(catalog.read_text(encoding='utf-8'))
+            self.assertEqual(plan['customizations'], [])
+            self.assertEqual([r['id'] for r in plan['runs']],
+                             [r['id'] for r in source['runs'] if r['preselected']])
+            self.assertEqual(plan['title'], source['title'])
+            self.assertFalse(list(results.glob('bench-session-*')), 'PlanOnly must not create a session')
+        proc = self.ps('Start-BenchUnattended.ps1', '-CatalogPath', 'relative.json', '-KitRoot', ROOT, '-PlanOnly')
+        self.assertEqual(proc.returncode, 3, 'a relative catalog path is refused')
+
+    def test_newcard3070_is_the_same_protocol_for_the_3070_only(self):
+        # The RTX 3070 amendment to section 11 (2026-10-25): the RTX 40/50 run list exactly, except the
+        # settings string each measurement records, and a pattern that takes the 3070 and nothing else.
+        spec = importlib.util.spec_from_file_location('build_newcard', APP / 'catalog' / 'build_newcard.py')
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        plan = json.loads(NEWCARD3070.read_text(encoding='utf-8'))
+        self.assertEqual(json.loads(json.dumps(builder.CATALOGS['newcard-rtx3070.json'])), plan,
+                         'rerun build_newcard.py')
+        self.assertEqual(self.validate(plan).returncode, 0)
+        base = json.loads(NEWCARD.read_text(encoding='utf-8'))
+        def without_settings(p):
+            p = copy.deepcopy(p)
+            for run in p['runs']:
+                for step in run['steps']:
+                    step.pop('settings', None)
+            return p['runs']
+        self.assertEqual(without_settings(plan), without_settings(base))
+        settings = [s['settings'] for run in plan['runs'] for s in run['steps'] if 'settings' in s]
+        self.assertEqual(len(settings), 3)
+        self.assertTrue(all('RTX 3070 amendment' in s and 'STOCK' in s for s in settings), settings)
+        names = {'NVIDIA GeForce RTX 3070': (True, False), 'NVIDIA GeForce RTX 3070 Ti': (False, False),
+                 'NVIDIA GeForce RTX 3070 Laptop GPU': (False, False), 'NVIDIA GeForce RTX 3060': (False, False),
+                 'NVIDIA GeForce RTX 4070 Ti': (False, True), 'NVIDIA GeForce RTX 5060 Ti': (False, True)}
+        patterns = [p['card']['namePattern'] for p in (plan, base)]
+        results = iter(self.card_matches_many([(name, pattern) for name in names for pattern in patterns]))
+        for name, expected in names.items():
+            got = []
+            for pattern in patterns:
+                proc = next(results)
+                got.append(proc.stdout.strip() == 'yes')
+            self.assertEqual(tuple(got), expected, name)
+
+    # ---- Section 23, RTX 3070 (2026-11-05, Amendments 1-3) -----------------------------------
+    # Stock and E1 (P5) are equal from 800 mV up, so both carry a locked 1155 MHz voltage witness;
+    # E2 (P3) is told apart by its peak core. The list is pinned to Raymond's card by UUID.
+
+    def section23(self):
+        plan = json.loads(SECTION23.read_text(encoding='utf-8'))
+        mock = {
+            'telemetry': [220, 220, 264, '621.01'], 'quietUtil': 0, 'voltage': 0.744,
+            'uuid': UUID3070, 'sensorsReady': True,
+            'profileHash': 'DC2C45C54707ED3173ECD66663966D0091C67840D568CBA8FCA51660C844F3F5',
+            # Volts as the committed data give them: stock 0.744 at 1155 and 0.838 at 1575
+            # (rtx3070-20261103), P5's 768.75 mV point at 1155, P3's decoded 1031.25 mV at 1575.
+            'witnesses': {
+                '1': {'core': 1665, 'memory': 6801},
+                '1@1155': {'core': 1155, 'memory': 6801, 'voltage': 0.744},
+                '1@1575': {'core': 1575, 'memory': 6801, 'voltage': 0.838},
+                '5@1155': {'core': 1155, 'memory': 6801, 'voltage': 0.769},
+                '5@1575': {'core': 1575, 'memory': 6801, 'voltage': 0.838},
+                '3@1155': {'core': 1155, 'memory': 6801, 'voltage': 0.744},
+                '3@1575': {'core': 1575, 'memory': 6801, 'voltage': 1.031},
+            },
+        }
+        return plan, mock
+
+    def test_section23_p3check_is_current_and_check_only(self):
+        """The 2026-11-07 P3 build check: current with its builder, never offered, never scored."""
+        spec = importlib.util.spec_from_file_location('build_section23_p3check',
+                                                      APP / 'catalog' / 'build_section23_p3check.py')
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        plan = json.loads((APP / 'catalog' / 'section23-rtx3070-p3check.json').read_text(encoding='utf-8'))
+        self.assertEqual(json.loads(json.dumps(builder.plan)), plan, 'rerun build_section23_p3check.py')
+        self.assertTrue(plan['checkOnly'])
+        self.assertEqual(plan['card']['uuid'], UUID3070)
+        self.assertNotIn('rtx3070-s23-', json.dumps(plan), 'a check label the scorer would read')
+        runs = {r['id']: r for r in plan['runs']}
+        self.assertEqual(list(runs), ['preflight', 'stock-ref', 'e2-load', 'cleanup'])
+        self.assertEqual([s['slot'] for s in runs['e2-load']['steps'] if s['type'] == 'apply-profile'], [3])
+        self.assertEqual([s['lockMhz'] for s in runs['e2-load']['steps'] if s['type'] == 'witness'], [1155])
+        for which in ('stock-ref', 'e2-load'):
+            sweeps = [s for s in runs[which]['steps'] if s['type'] == 'sweep']
+            self.assertEqual([s['workload'] for s in sweeps], builder.b.WORKLOADS)
+            self.assertEqual([s['iterations'] for s in sweeps], builder.b.ITERATIONS)
+            self.assertTrue(all(s['targetsMhz'] == [1365, 1470, 1575] for s in sweeps))
+
+    def section24_witcheck(self):
+        spec = importlib.util.spec_from_file_location('build_section24_witcheck',
+                                                      APP / 'catalog' / 'build_section24_witcheck.py')
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        plan = json.loads((APP / 'catalog' / 'section24-rtx3070-witcheck.json').read_text(encoding='utf-8'))
+        mock = {
+            'telemetry': [220, 220, 264, '621.01'], 'quietUtil': 0, 'voltage': 0.744,
+            'uuid': UUID3070, 'sensorsReady': True,
+            'profileHash': '6FBC43F355D716AC36FBEFF7BE12D6605AC00598C587AEA0887759561BCFB076',
+            # Warm codes from the decoded curves at zero drift, as the build checks read them nearby.
+            'witnesses': {
+                '1': {'core': 1665, 'memory': 6801},
+                '1@1290': {'core': 1290, 'memory': 6801, 'voltage': 0.744},
+                '1@1470': {'core': 1470, 'memory': 6801, 'voltage': 0.800},
+                '2@1200': {'core': 1200, 'memory': 6801, 'voltage': 0.750},
+                '2@1290': {'core': 1290, 'memory': 6801, 'voltage': 0.762},
+                '3@1200': {'core': 1200, 'memory': 6801, 'voltage': 0.762},
+                '3@1305': {'core': 1305, 'memory': 6801, 'voltage': 0.775},
+                '4@1440': {'core': 1440, 'memory': 6801, 'voltage': 0.744},
+                '4@1575': {'core': 1575, 'memory': 6801, 'voltage': 0.838},
+                '5@1440': {'core': 1440, 'memory': 6801, 'voltage': 0.744},
+                '5@1575': {'core': 1575, 'memory': 6801, 'voltage': 0.744},
+            },
+        }
+        return builder, plan, mock
+
+    def test_section24_witness_check_is_current_check_only_and_runs_through(self):
+        """The DRAFT section 24 check stays current, with Amendment 3's wider diagnostic bands."""
+        builder, plan, mock = self.section24_witcheck()
+        self.assertEqual(json.loads(json.dumps(builder.plan)), plan, 'rerun build_section24_witcheck.py')
+        self.assertTrue(plan['checkOnly'])
+        self.assertEqual(plan['card']['uuid'], UUID3070)
+        self.assertNotIn('rtx3070-s24-', json.dumps(plan), 'a check label the scorer would read')
+        # Its own NUMBERS equal the registered ones (2026-11-09): the check ran what was then registered.
+        self.assertEqual(builder.NUMBERS, builder.b.NUMBERS)
+        runs = {r['id']: r for r in plan['runs']}
+        self.assertEqual(list(runs), ['preflight', 'l1-witness', 'l2-witness', 'u1-witness', 'u2-witness', 'cleanup'])
+        expected = {'preflight': (1, [(1290, .728, .753), (1470, .775, .830)]),
+                    'l1-witness': (2, [(1200, .728, .759), (1290, .747, .772)]),
+                    'l2-witness': (3, [(1200, .747, .772), (1305, .759, .785)]),
+                    'u1-witness': (4, [(1440, .728, .756), (1575, .816, .875)]),
+                    'u2-witness': (5, [(1440, .728, .756), (1575, .728, .756)]),
+                    'cleanup': (1, [(1290, .728, .753), (1470, .775, .830)])}
+        for rid, (slot, witnesses) in expected.items():
+            self.assertEqual([s['slot'] for s in runs[rid]['steps'] if s['type'] == 'apply-profile'], [slot], rid)
+            self.assertEqual([(s['lockMhz'], s['voltageMin'], s['voltageMax'])
+                              for s in runs[rid]['steps'] if s['type'] == 'witness'], witnesses, rid)
+        self.assertFalse([s for r in plan['runs'] for s in r['steps'] if s['type'] in ('sweep', 'suite')])
+        self.mock = mock
+        self.assertEqual(self.validate(plan).returncode, 0)
+        proc, record = self.engine(plan)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(record['status'], 'PASS')
+        self.assertEqual(record['revertLiveCurve']['exitCode'], 0)
+        # Voltage remains a diagnostic gate even though live-curve now provides slot identity.
+        self.mock = copy.deepcopy(mock)
+        self.mock['witnesses']['3@1305']['voltage'] = 0.746
+        proc, record = self.engine(plan, session=self.dir / 'session-fail.json')
+        self.assertNotEqual(record['status'], 'PASS', proc.stdout)
+        verdicts = {s['key']: s.get('verdict') for s in record['steps']}
+        self.assertEqual(verdicts['l2-witness/witness-1305'], 'FAIL')
+        self.assertEqual(verdicts['l2-witness/witness-1200'], 'PASS')
+
+    def assert_live_curves_follow_profiles(self, plan):
+        count = 0
+        path = 'C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg'
+        for run in plan['runs']:
+            for i, step in enumerate(run['steps']):
+                if step['type'] == 'apply-profile':
+                    count += 1
+                    following = run['steps'][i + 1]
+                    self.assertEqual((following['type'], following['slot'], following['gpu'], following['path']),
+                                     ('live-curve', step['slot'], 'DEV_2484', path), run['id'])
+                    self.assertEqual(following['estimatedMinutes'], .1)
+            self.assertEqual(sum(s['type'] == 'live-curve' for s in run['steps']),
+                             sum(s['type'] == 'apply-profile' for s in run['steps']))
+        self.assertGreater(count, 0)
+        self.assertEqual(plan['revert']['liveCurve'], dict(gpu='DEV_2484', path=path))
+
+    def section25_mock(self):
+        return {
+            'telemetry': [220, 220, 264, '621.01'], 'quietUtil': 0, 'voltage': 0.744,
+            'uuid': UUID3070, 'sensorsReady': True,
+            'profileHash': 'DE13A9ADF108DF6C1F305241530BFB396E0BF35BBE0C962FDB88230832C828CB',
+            'witnesses': {
+                '1': {'core': 1665, 'memory': 6801},
+                '1@1290': {'core': 1290, 'memory': 6801, 'voltage': 0.744},
+                '1@1470': {'core': 1470, 'memory': 6801, 'voltage': 0.800},
+                '2@1440': {'core': 1440, 'memory': 6801, 'voltage': 0.744},
+                '2@1575': {'core': 1575, 'memory': 6801, 'voltage': 0.838},
+                '3@1440': {'core': 1440, 'memory': 6801, 'voltage': 0.744},
+                '3@1575': {'core': 1575, 'memory': 6801, 'voltage': 0.750},
+            },
+        }
+
+    def test_section25_registered_run_list_is_current_pinned_and_runs_through(self):
+        """The registered section 25 run list matches its builder, its numbers and its pinned hash, and dry-runs."""
+        spec = importlib.util.spec_from_file_location('build_section25', APP / 'catalog' / 'build_section25.py')
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        path = APP / 'catalog' / 'section25-rtx3070.json'
+        plan = json.loads(path.read_text(encoding='utf-8'))
+        with contextlib.redirect_stdout(io.StringIO()):
+            built = builder.build(drop=['R3'])
+        self.assertEqual(json.loads(json.dumps(built)), plan, 'rerun build_section25.py --drop R3')
+        # Pinned at registration, as the canonical LF serialization. A change after any section 25 session data
+        # needs a registered amendment, never just a new hash here.
+        canonical = (json.dumps(plan, indent=2) + '\n').encode('utf-8')
+        self.assertEqual(hashlib.sha256(canonical).hexdigest(), SECTION25_SHA256)
+        self.assertNotIn('checkOnly', plan)
+        self.assertNotIn('retired', plan)
+        self.assertEqual(plan['droppedArms'], ['R3', 'R4'])
+        self.assertEqual((plan['card']['name'], plan['card']['uuid']), ('NVIDIA GeForce RTX 3070', UUID3070))
+        runs = {r['id']: r for r in plan['runs']}
+        self.assertEqual(list(runs), ['preflight', 'stock-1', 'r1-dense', 'r1', 'r2-dense', 'r2', 'stock-last',
+                                      'cleanup'])
+        slots = {rid: [s['slot'] for s in r['steps'] if s['type'] == 'apply-profile'] for rid, r in runs.items()}
+        self.assertEqual(slots, {'preflight': [1], 'stock-1': [1], 'r1-dense': [2], 'r1': [2], 'r2-dense': [3],
+                                 'r2': [3], 'stock-last': [1], 'cleanup': [1]})
+        bands = {1: [(1290, .728, .753), (1470, .775, .830)], 2: [(1440, .728, .756), (1575, .816, .875)],
+                 3: [(1440, .728, .756), (1575, .741, .766)]}
+        for rid, r in runs.items():
+            got = [(s['lockMhz'], s['voltageMin'], s['voltageMax']) for s in r['steps'] if s['type'] == 'witness']
+            self.assertEqual(got, bands[slots[rid][0]], rid)
+            for s in r['steps']:
+                if s['type'] == 'witness':
+                    self.assertEqual((s['workload'], s['iterations'], s['coreMin'], s['coreMax'], s['memoryMin'],
+                                      s['memoryMax']), ('gemm', 400, s['lockMhz'] - 15, s['lockMhz'] + 15, 6700, 7100))
+        self.assert_live_curves_follow_profiles(plan)
+        dense = {'r1-dense': list(range(1320, 1621, 30)), 'r2-dense': list(range(1320, 1741, 30))}
+        for rid, targets in dense.items():
+            sweep = [s for s in runs[rid]['steps'] if s['type'] == 'sweep'][0]
+            self.assertEqual((sweep['label'], sweep['direction'], sweep['workload'], sweep['iterations'],
+                              sweep['targetsMhz']), ('rtx3070-s25-' + rid, 'descending', 'gemm', 120, targets))
+        for rid in ('stock-1', 'r1', 'r2', 'stock-last'):
+            collect = [s for s in runs[rid]['steps'] if s['type'] == 'suite'][0]
+            self.assertEqual(collect['label'], 'rtx3070-s25-' + rid)
+            self.assertEqual(collect['targetsMhz'], list(range(840, 2101, 105)))
+            self.assertEqual(collect['iterations'], [2988, 3099, 2495, 1933, 844, 1934, 2713, 2086, 558, 123, 377, 120])
+        hashgate = [s for s in runs['preflight']['steps'] if s['type'] == 'gate-hash'][0]
+        self.assertEqual((hashgate['prefix'], hashgate['sections']),
+                         ('DE13A9ADF108DF6C', ['Profile1', 'Profile2', 'Profile3', 'Profile4', 'Profile5']))
+        gate = [s for s in runs['stock-last']['steps'] if s['type'] == 'gate-drift'][0]
+        self.assertEqual((gate['firstRun'], gate['lastRun'], gate['maxMedianAbsPct']), ('stock-1', 'stock-last', 1.5))
+        self.mock = self.section25_mock()
+        self.assertEqual(self.validate(plan).returncode, 0)
+        proc, record = self.engine(plan)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(record['status'], 'PASS')
+
+    def test_section25_witness_check_is_current_check_only_and_runs_through(self):
+        """The DRAFT section 25 witness check stays current, runs R1 and R2 only, and reads only check labels"""
+        spec = importlib.util.spec_from_file_location('build_section25_witcheck',
+                                                      APP / 'catalog' / 'build_section25_witcheck.py')
+        builder = importlib.util.module_from_spec(spec)
+        with contextlib.redirect_stdout(io.StringIO()):
+            spec.loader.exec_module(builder)
+            built = builder.build_plan()
+        plan = json.loads((APP / 'catalog' / 'section25-rtx3070-witcheck.json').read_text(encoding='utf-8'))
+        self.assertEqual(json.loads(json.dumps(built)), plan, 'rerun build_section25_witcheck.py')
+        self.assertTrue(plan['checkOnly'])
+        self.assertEqual(plan['droppedArms'], ['R3', 'R4'])
+        self.assertEqual(plan['card']['uuid'], UUID3070)
+        self.assertNotIn('rtx3070-s25-', json.dumps(plan), 'a check label the scorer would read')
+        # Its numbers equal the registered ones (2026-11-11): the check ran what was then registered, less the
+        # placeholders for dropped R3/R4 that the old builder needed and the registered dropped_arms now forbids.
+        self.assertEqual(builder.NUMBERS, builder.b.NUMBERS)
+        runs = {r['id']: r for r in plan['runs']}
+        self.assertEqual(list(runs), ['preflight', 'r1-witness', 'r2-witness', 'cleanup'])
+        expected = {'preflight': (1, [(1290, .728, .753), (1470, .775, .830)]),
+                    'r1-witness': (2, [(1440, .728, .756), (1575, .816, .875)]),
+                    'r2-witness': (3, [(1440, .728, .756), (1575, .741, .766)]),
+                    'cleanup': (1, [(1290, .728, .753), (1470, .775, .830)])}
+        for rid, (slot, witnesses) in expected.items():
+            self.assertEqual([s['slot'] for s in runs[rid]['steps'] if s['type'] == 'apply-profile'], [slot], rid)
+            self.assertEqual([(s['lockMhz'], s['voltageMin'], s['voltageMax'])
+                              for s in runs[rid]['steps'] if s['type'] == 'witness'], witnesses, rid)
+        self.assertFalse([s for r in plan['runs'] for s in r['steps'] if s['type'] in ('sweep', 'suite')])
+        self.assert_live_curves_follow_profiles(plan)
+        self.mock = self.section25_mock()
+        self.assertEqual(self.validate(plan).returncode, 0)
+        proc, record = self.engine(plan)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(record['status'], 'PASS')
+        # R1's curve served in R2's slot reads R1's 1575 voltage and fails R2's witness.
+        self.mock['witnesses']['3@1575']['voltage'] = 0.838
+        proc, record = self.engine(plan, session=self.dir / 'session-fail.json')
+        self.assertNotEqual(record['status'], 'PASS', proc.stdout)
+        verdicts = {s['key']: s.get('verdict') for s in record['steps']}
+        self.assertEqual(verdicts['r2-witness/witness-1575'], 'FAIL')
+
+    def test_section24_witcheck_live_curves_follow_every_profile(self):
+        _, plan, _ = self.section24_witcheck()
+        self.assert_live_curves_follow_profiles(plan)
+        for run in plan['runs']:
+            if run['id'].endswith('-witness'):
+                self.assertEqual(run['requires'], ['preflight'])
+                self.assertEqual([s['type'] for s in run['steps']],
+                                 ['apply-profile', 'live-curve', 'hwinfo-start', 'witness', 'witness', 'hwinfo-stop'])
+
+    def test_section24_live_curve_mismatch_stops_only_the_selected_rung(self):
+        _, original, self.mock = self.section24_witcheck()
+        self.mock['liveCurve'] = {'3': 1}
+        # A failed step stops its session. Independently select each rung with its sole prerequisite.
+        for rung in ('l1', 'l2', 'u1', 'u2'):
+            with self.subTest(rung=rung):
+                plan = copy.deepcopy(original)
+                plan['runs'] = [r for r in plan['runs'] if r['id'] in ('preflight', rung + '-witness')]
+                proc, record = self.engine(plan, session=self.dir / (rung + '.json'))
+                steps = {s['key']: s for s in record['steps']}
+                result = steps[rung + '-witness/live-curve']
+                code = 1 if rung == 'l2' else 0
+                self.assertEqual(result['witness']['exitCode'], code)
+                self.assertEqual(result['witness']['slot'], {'l1': 2, 'l2': 3, 'u1': 4, 'u2': 5}[rung])
+                self.assertIsInstance(result['witness']['output'], list)
+                self.assertTrue(result['witness']['output'])
+                self.assertEqual(result['verdict'], 'FAIL' if code else 'PASS')
+                self.assertEqual(proc.returncode, code, proc.stdout + proc.stderr)
+                self.assertEqual(record['status'], 'FAIL' if code else 'PASS')
+                if code:
+                    self.assertFalse(any(k.startswith('l2-witness/witness-') for k in steps))
+                    self.assertNotIn('l2-witness/witness-log-start', steps)
+                else:
+                    self.assertTrue(all(s['verdict'] == 'PASS' for s in record['steps']))
+                    self.assertEqual(sum(s['type'] == 'witness' for s in record['steps']), 4)
+                self.assertEqual(record['revertLiveCurve']['exitCode'], 0)
+
+    def test_live_curve_all_nonzero_codes_fail_and_cleanup_is_recorded(self):
+        _, original, self.mock = self.section24_witcheck()
+        original['runs'] = original['runs'][:1]
+        for code in (2, 7):
+            with self.subTest(code=code):
+                self.mock['liveCurve'] = {'1': code}
+                proc, record = self.engine(original, session=self.dir / ('exit-%d.json' % code))
+                self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+                failed = record['steps'][-1]
+                self.assertEqual((failed['key'], failed['verdict'], failed['witness']['exitCode']),
+                                 ('preflight/live-curve', 'FAIL', code))
+                self.assertEqual(record['revertLiveCurve']['exitCode'], code)
+                self.assertIn('Cleanup: Live-curve Profile1 check exited %d' % code, record['error'])
+                self.assertEqual(record['revert']['coreMhz'], 1665, 'cleanup witness still runs')
+                self.assertTrue(record['finalState']['clocks']['verified'])
+
+    def test_live_curve_validator_requires_immediate_matching_profile_and_fields(self):
+        _, plan, _ = self.section24_witcheck()
+        run = plan['runs'][1]
+        plan['runs'] = [plan['runs'][0], run]
+        index = next(i for i, s in enumerate(run['steps']) if s['type'] == 'live-curve')
+        cases = []
+        wrong_slot = copy.deepcopy(plan)
+        wrong_slot['runs'][1]['steps'][index]['slot'] = 3
+        cases.append((wrong_slot, 'same slot'))
+        no_apply = copy.deepcopy(plan)
+        no_apply['runs'][1]['steps'].pop(index - 1)
+        cases.append((no_apply, 'directly follow'))
+        intervening = copy.deepcopy(plan)
+        intervening['runs'][1]['steps'].insert(index, dict(id='pause', type='human', instruction='Fixture'))
+        cases.append((intervening, 'directly follow'))
+        logging = copy.deepcopy(plan)
+        logging['runs'][1]['steps'].insert(0, logging['runs'][1]['steps'].pop(index + 1))
+        logging['runs'][1]['steps'].pop(1)  # remove apply so the live step tests its logging rule
+        cases.append((logging, 'while HWiNFO is logging'))
+        for field in ('gpu', 'path'):
+            missing = copy.deepcopy(plan)
+            del missing['runs'][1]['steps'][index][field]
+            cases.append((missing, 'live-curve needs'))
+        for slot in (0, 6, 1.5):
+            invalid = copy.deepcopy(plan)
+            invalid['runs'][1]['steps'][index]['slot'] = slot
+            cases.append((invalid, 'slot must be 1..5'))
+        generic, _ = self.newcard()
+        generic['runs'][0]['steps'].insert(0, copy.deepcopy(run['steps'][index]))
+        cases.append((generic, 'stock only'))
+        for field in ('gpu', 'path'):
+            missing = copy.deepcopy(plan)
+            del missing['revert']['liveCurve'][field]
+            cases.append((missing, 'revert.liveCurve needs'))
+        for proc, (_, expected) in zip(self.validate_many([p for p, _ in cases]), cases):
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+            self.assertIn(expected, proc.stdout)
+
+    def test_live_curve_revert_only_failure_marks_cleanup_failed(self):
+        plan = copy.deepcopy(self.catalog)
+        plan['revert']['liveCurve'] = dict(gpu='DEV_2484', path='kit:/profiles/VEN_10DE*.cfg')
+        self.mock['liveCurve'] = {'1': 2}  # this catalog reverts to P1, without planned live reads
+        proc, record = self.engine(plan)
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        self.assertTrue(all(s['verdict'] == 'PASS' for s in record['steps']))
+        self.assertEqual(record['status'], 'FAIL')
+        self.assertEqual((record['revertLiveCurve']['slot'], record['revertLiveCurve']['exitCode']), (1, 2))
+        self.assertTrue(record['revertLiveCurve']['output'])
+        self.assertIn('Cleanup: Live-curve Profile1 check exited 2', record['error'])
+        self.assertEqual(record['revert']['coreMhz'], 1763)
+
+    def test_section24_builder_live_curves_and_revert_use_supplied_slots(self):
+        from test_build_section24 import b, fake_numbers
+        numbers = fake_numbers()  # deliberately permuted slots, including stock in slot 2
+        plan = b.build(numbers)
+        self.assert_live_curves_follow_profiles(plan)
+        self.assertEqual(plan['revert']['slot'], numbers['slots']['stock'])
+        proc = self.validate(plan)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+    def test_section24_registered_run_list_is_current_pinned_and_runs_through(self):
+        """The registered section 24 run list matches its builder, its numbers and its pinned hash, and dry-runs."""
+        spec = importlib.util.spec_from_file_location('build_section24', APP / 'catalog' / 'build_section24.py')
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        path = APP / 'catalog' / 'section24-rtx3070.json'
+        plan = json.loads(path.read_text(encoding='utf-8'))
+        # Retired 2026-11-11 after attempt 1 was settled as section 24's result; the flag is not part of the
+        # registered list, so it is removed before the builder comparison and the pinned hash.
+        self.assertIs(plan.pop('retired'), True)
+        self.assertEqual(json.loads(json.dumps(builder.build())), plan, 'rerun build_section24.py')
+        # Pinned at registration, as the canonical LF serialization (a checkout's line endings vary). A change
+        # after any section 24 session data needs a registered amendment, never just a new hash here.
+        canonical = (json.dumps(plan, indent=2) + '\n').encode('utf-8')
+        self.assertEqual(hashlib.sha256(canonical).hexdigest(), SECTION24_SHA256)
+        self.assertNotIn('checkOnly', plan)
+        self.assertEqual((plan['card']['name'], plan['card']['uuid']), ('NVIDIA GeForce RTX 3070', UUID3070))
+        runs = {r['id']: r for r in plan['runs']}
+        self.assertEqual(list(runs), ['preflight', 'stock-1', 'l1-dense', 'l1', 'l2-dense', 'l2', 'u1-dense', 'u1',
+                                      'u2-dense', 'u2', 'stock-last', 'cleanup'])
+        slots = {rid: [s['slot'] for s in r['steps'] if s['type'] == 'apply-profile'] for rid, r in runs.items()}
+        self.assertEqual(slots, {'preflight': [1], 'stock-1': [1], 'l1-dense': [2], 'l1': [2], 'l2-dense': [3],
+                                 'l2': [3], 'u1-dense': [4], 'u1': [4], 'u2-dense': [5], 'u2': [5],
+                                 'stock-last': [1], 'cleanup': [1]})
+        bands = {1: [(1290, .728, .753), (1470, .775, .830)], 2: [(1200, .728, .759), (1290, .747, .772)],
+                 3: [(1200, .747, .772), (1305, .759, .785)], 4: [(1440, .728, .756), (1575, .816, .875)],
+                 5: [(1440, .728, .756), (1575, .728, .756)]}
+        for rid, r in runs.items():
+            got = [(s['lockMhz'], s['voltageMin'], s['voltageMax']) for s in r['steps'] if s['type'] == 'witness']
+            self.assertEqual(got, bands[slots[rid][0]], rid)
+            for s in r['steps']:
+                if s['type'] == 'witness':
+                    self.assertEqual((s['workload'], s['iterations'], s['coreMin'], s['coreMax'], s['memoryMin'],
+                                      s['memoryMax']), ('gemm', 400, s['lockMhz'] - 15, s['lockMhz'] + 15, 6700, 7100))
+        self.assert_live_curves_follow_profiles(plan)
+        scorer = importlib.util.spec_from_file_location('score_section24', ROOT / 'analysis' / 'score_section24.py')
+        scoring = importlib.util.module_from_spec(scorer)
+        scorer.loader.exec_module(scoring)
+        for rung in scoring.RUNGS:
+            sweep = [s for s in runs[rung.lower() + '-dense']['steps'] if s['type'] == 'sweep'][0]
+            self.assertEqual((sweep['label'], sweep['direction'], sweep['workload'], sweep['iterations']),
+                             ('rtx3070-s24-' + rung.lower() + '-dense', 'descending', 'gemm', 120))
+            self.assertEqual(sorted(sweep['targetsMhz']), sorted(scoring.dense_targets(rung)))
+        for identifier in scoring.SUITES:
+            collect = [s for s in runs[identifier]['steps'] if s['type'] == 'suite'][0]
+            self.assertEqual(collect['label'], 'rtx3070-s24-' + identifier)
+            self.assertEqual(collect['targetsMhz'], list(range(840, 2101, 105)))
+            self.assertEqual(collect['iterations'], [2988, 3099, 2495, 1933, 844, 1934, 2713, 2086, 558, 123, 377, 120])
+        hashgate = [s for s in runs['preflight']['steps'] if s['type'] == 'gate-hash'][0]
+        self.assertEqual((hashgate['prefix'], hashgate['sections']),
+                         ('6FBC43F355D716AC', ['Profile1', 'Profile2', 'Profile3', 'Profile4', 'Profile5']))
+        gate = [s for s in runs['stock-last']['steps'] if s['type'] == 'gate-drift'][0]
+        self.assertEqual((gate['firstRun'], gate['lastRun'], gate['maxMedianAbsPct']), ('stock-1', 'stock-last', 1.5))
+        _, _, self.mock = self.section24_witcheck()
+        self.assertEqual(self.validate(plan).returncode, 0)
+        proc, record = self.engine(plan)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(record['status'], 'PASS')
+
+    def test_section23_is_current_and_runs_through(self):
+        spec = importlib.util.spec_from_file_location('build_section23', APP / 'catalog' / 'build_section23.py')
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        plan, self.mock = self.section23()
+        self.assertEqual(json.loads(json.dumps(builder.plan)), plan, 'rerun build_section23.py')
+        self.assertEqual((plan['card']['name'], plan['card']['uuid']), ('NVIDIA GeForce RTX 3070', UUID3070))
+        self.assertEqual([r['id'] for r in plan['runs']],
+                         ['preflight', 'stock-1', 'e1-dense', 'e1-2', 'e2-3', 'stock-4', 'cleanup'])
+        runs = {r['id']: r for r in plan['runs']}
+        # The registered order and slots: P1 stock, P5 E1, P3 E2.
+        slots = [[s['slot'] for s in runs[i]['steps'] if s['type'] == 'apply-profile']
+                 for i in ('stock-1', 'e1-dense', 'e1-2', 'e2-3', 'stock-4')]
+        self.assertEqual(slots, [[1], [5], [5], [3], [1]])
+        self.assertEqual(plan['revert']['slot'], 1)
+        # The dense sweep is exactly the list score_section23.py requires, swept downward.
+        sweep = [s for s in runs['e1-dense']['steps'] if s['type'] == 'sweep'][0]
+        self.assertEqual(sweep['targetsMhz'], list(range(750, 1441, 30)))
+        self.assertEqual((sweep['direction'], sweep['points'], sweep['workload'], sweep['iterations']),
+                         ('descending', 24, 'gemm', 120))
+        self.assertNotIn('minMhz', sweep)
+        scorer = importlib.util.spec_from_file_location('score_section23', ROOT / 'analysis' / 'score_section23.py')
+        scoring = importlib.util.module_from_spec(scorer)
+        scorer.loader.exec_module(scoring)
+        self.assertEqual(sorted(sweep['targetsMhz']), sorted(scoring.REGISTRATION.dense_targets))
+        for identifier in ('stock-1', 'e1-2', 'e2-3', 'stock-4'):
+            collect = [s for s in runs[identifier]['steps'] if s['type'] == 'suite'][0]
+            self.assertEqual(collect['label'], 'rtx3070-s23-' + identifier)
+            self.assertEqual(collect['targetsMhz'], list(range(840, 2101, 105)))
+            self.assertEqual(collect['iterations'], [2988, 3099, 2495, 1933, 844, 1934, 2713, 2086, 558, 123, 377, 120])
+            self.assertEqual(collect['expectedMemoryClockMhz'], 6801)
+        gate = [s for s in runs['stock-4']['steps'] if s['type'] == 'gate-drift'][0]
+        self.assertEqual((gate['firstRun'], gate['lastRun'], gate['maxMedianAbsPct']), ('stock-1', 'stock-4', 1.5))
+        hashgate = [s for s in runs['preflight']['steps'] if s['type'] == 'gate-hash'][0]
+        self.assertEqual(hashgate['sections'], ['Profile1', 'Profile2', 'Profile3', 'Profile4', 'Profile5'])
+        self.assertEqual(self.validate(plan).returncode, 0)
+        proc, record = self.engine(plan)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(record['status'], 'PASS')
+        dense = [s for s in record['steps'] if s['key'] == 'e1-dense/sweep'][0]
+        self.assertEqual((dense['verdict'], dense['witness']['minMhz'], dense['witness']['maxMhz']), ('PASS', 750, 1440))
+        # A passing witness's record carries the field for its loaded-sample count (null in dry run).
+        witness = [s for s in record['steps'] if s['key'] == 'preflight/witness-1155'][0]
+        self.assertIn('voltageSamples', witness['witness'])
+        # Every log and sweep path names the session (2026-11-05), in both lists, so a re-run never
+        # meets the last run's fixed-name files: the first live check's re-run stopped at one.
+        check = json.loads((APP / 'catalog' / 'section23-rtx3070-check.json').read_text(encoding='utf-8'))
+        for listed in (plan, check):
+            paths = [s.get('path') or s.get('output') for r in listed['runs'] for s in r['steps']
+                     if s['type'] in ('hwinfo-start', 'sweep')]
+            self.assertTrue(paths and all('{session}' in p for p in paths), paths)
+
+    def test_section23_witnesses_tell_the_three_slots_apart(self):
+        # Each slot read as another would be stops before that slot measures anything.
+        cases = [('5@1155', 0.744, 'e1-dense/witness-1155'),     # P5 behaving as stock in the floor band
+                 ('3@1575', 0.838, 'e2-3/witness-1575'),         # P3 not raising the voltage at 1575
+                 ('1@1575', 1.031, 'preflight/witness-1575')]    # the stock slot holding E2: caught first
+        for key, volts, failing in cases:
+            with self.subTest(slot=key):
+                plan, self.mock = self.section23()
+                self.mock['witnesses'][key]['voltage'] = volts
+                proc, record = self.engine(plan, session=self.dir / ('slot-%s.json' % key.replace('@', '-')))
+                self.assertNotEqual(proc.returncode, 0, proc.stdout)
+                failed = [s['key'] for s in record['steps'] if s['verdict'] == 'FAIL']
+                self.assertEqual(failed, [failing])
+                run = failing.split('/')[0]
+                self.assertFalse([s for s in record['steps'] if s['key'] in (run + '/collect', run + '/sweep')])
+                if run == 'preflight':
+                    self.assertFalse([s for s in record['steps'] if s['type'] in ('suite', 'sweep')])
+
+    def test_section23_check_list_is_the_session_list_cut_and_relabelled(self):
+        # The live check before the session: preflight, the E1 dense sweep and cleanup, with labels the
+        # scorer never reads, never offered by the window, and otherwise the session's own steps.
+        spec = importlib.util.spec_from_file_location('build_section23', APP / 'catalog' / 'build_section23.py')
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        check = json.loads((APP / 'catalog' / 'section23-rtx3070-check.json').read_text(encoding='utf-8'))
+        self.assertEqual(json.loads(json.dumps(builder.check)), check, 'rerun build_section23.py')
+        self.assertTrue(check['checkOnly'])
+        self.assertEqual([r['id'] for r in check['runs']], ['preflight', 'e1-dense', 'cleanup'])
+        text = json.dumps(check)
+        self.assertNotIn('rtx3070-s23-', text)
+        plan, self.mock = self.section23()
+        session = {r['id']: r for r in plan['runs']}
+        for run in check['runs']:
+            self.assertEqual([s['type'] for s in run['steps']], [s['type'] for s in session[run['id']]['steps']])
+        sweep = [s for s in check['runs'][1]['steps'] if s['type'] == 'sweep'][0]
+        self.assertEqual((sweep['label'], sweep['targetsMhz']), ('rtx3070-s23check-e1-dense', list(range(750, 1441, 30))))
+        self.assertTrue(sweep['settings'].startswith('BUILD CHECK, not section 23 session data'))
+        self.assertEqual(check['card']['uuid'], UUID3070)
+        self.assertEqual(self.validate(check).returncode, 0)
+        proc, record = self.engine(check)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(record['status'], 'PASS')
+
+    def test_section23_amendment4_changes_only_p3s_1575_witness(self):
+        # Amendment 4 (registered 2026-11-07, after attempt 2): P3's locked-1575 witness runs copy, 9960
+        # iterations, band unchanged. Every other witness is gemm 400, and undoing that one step must give back
+        # the attempt-2 run list byte for byte (its canonical sha256, from 834a7c1).
+        plan, _ = self.section23()
+        loads = {(r['id'], s['id']): (s['workload'], s['iterations'])
+                 for r in plan['runs'] for s in r['steps'] if s['type'] == 'witness'}
+        self.assertEqual({k: v for k, v in loads.items() if v != ('gemm', 400)},
+                         {('e2-3', 'witness-1575'): ('copy', 9960)})
+        [changed] = [s for r in plan['runs'] if r['id'] == 'e2-3' for s in r['steps'] if s['id'] == 'witness-1575']
+        self.assertEqual((changed['lockMhz'], changed['coreMin'], changed['coreMax'], changed['voltageMin'],
+                          changed['voltageMax'], changed['memoryMin'], changed['memoryMax']),
+                         (1575, 1560, 1590, 0.975, 1.065, 6700, 7100))
+        changed.update(workload='gemm', iterations=400,
+                       name=changed['name'].removesuffix(', copy (Amendment 4)'))
+        # Retired 2026-11-09 after attempt 3 was scored; the flag is not part of the attempt-2 list.
+        self.assertIs(plan.pop('retired'), True)
+        canonical = (json.dumps(plan, indent=2) + '\n').encode('utf-8')
+        self.assertEqual(hashlib.sha256(canonical).hexdigest(),
+                         'fb729137074fd25164c7c976493010f4d022de0c254fab262d3333aeaf508e2e')
+
+    def test_section23_amendment4_check_runs_the_session_p3_witnesses(self):
+        # The live check of the new witness before attempt 3: preflight, P3's two witnesses exactly as e2-3 runs
+        # them, cleanup. Labels the scorer never reads; never offered by the window.
+        spec = importlib.util.spec_from_file_location('build_section23', APP / 'catalog' / 'build_section23.py')
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        check = json.loads((APP / 'catalog' / 'section23-rtx3070-a4check.json').read_text(encoding='utf-8'))
+        self.assertEqual(json.loads(json.dumps(builder.a4check)), check, 'rerun build_section23.py')
+        self.assertTrue(check['checkOnly'])
+        self.assertEqual(check['card']['uuid'], UUID3070)
+        self.assertNotIn('rtx3070-s23-', json.dumps(check))
+        self.assertEqual([r['id'] for r in check['runs']], ['preflight', 'e2-witness', 'cleanup'])
+        plan, self.mock = self.section23()
+        session = {r['id']: r for r in plan['runs']}
+        relabel = lambda steps: json.loads(json.dumps(steps).replace('rtx3070-s23-e2-3', 'rtx3070-s23a4check-e2-witness'))
+        e2 = [s for s in session['e2-3']['steps'] if s['type'] in ('apply-profile', 'hwinfo-start', 'witness', 'hwinfo-stop')]
+        self.assertEqual(check['runs'][1]['steps'], relabel(e2[:5]))
+        self.assertEqual(self.validate(check).returncode, 0)
+        proc, record = self.engine(check)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertEqual(record['status'], 'PASS')
+
+    def test_witness_voltage_counts_only_samples_under_load(self):
+        # The RTX 3070's first live section 23 check (2026-11-05): gemm took 17.3 minutes to load the
+        # card at a 1155 MHz lock, so the median over every steady sample was the idle code, 0.706 V,
+        # and the witness failed although the loaded samples read 0.744 V. Shape of that log, scaled down.
+        helper = str(APP / 'Card-Checks.ps1').replace("'", "''")
+        step = dict(coreMin=1140, coreMax=1170, memoryMin=6700, memoryMax=7100)
+        idle = [dict(core=1155, memory=405, voltage=0.706)] * 40
+        loaded = [dict(core=1155, memory=6801, voltage=0.744)] * 6 + [dict(core=1155, memory=6801, voltage=0.750)]
+        def pick(samples):
+            path = str(self.write('witness-samples.json', dict(samples=samples, step=step))).replace("'", "''")
+            proc = self.ps_command(f". '{helper}'; $d=Get-Content '{path}' -Raw | ConvertFrom-Json; "
+                                   "$r=Get-WitnessVoltage @($d.samples) $d.step; '' + $r.count + ',' + $r.voltage")
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            return proc.stdout.strip()
+        self.assertEqual(pick(idle + loaded), '7,0.744')
+        self.assertEqual(pick(idle), '0,')                                     # idle never counts
+        self.assertEqual(pick(loaded + [dict(core=210, memory=6801, voltage=0.65)] * 20), '7,0.744')  # core off the lock
+        self.assertEqual(pick(loaded + [dict(core=1155, memory=6801, voltage=None)] * 20), '7,0.744')  # no reading
+        run_plan = (APP / 'Run-Plan.ps1').read_text(encoding='utf-8')
+        self.assertIn('$picked=Get-WitnessVoltage $steady $step', run_plan)
+        self.assertNotIn("$loaded=@($steady | Where-Object { $null -ne $_.voltage", run_plan)
+
+    def test_section23_committed_store_gives_the_pinned_hash(self):
+        plan, _ = self.section23()
+        gate = [s for s in plan['runs'][0]['steps'] if s['type'] == 'gate-hash'][0]
+        store = next((ROOT / 'data' / 'afterburner-profiles' / 'rtx3070-20261104-p5-e1').glob('VEN_10DE*.cfg'))
+        proc = self.section_hash(store, gate['sections'])
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertTrue(proc.stdout.strip().startswith(gate['prefix']), proc.stdout)
+
+    def test_section23_refuses_another_rtx3070(self):
+        # A friend's RTX 3070 has the same name. The engine refuses it, and a card with no UUID,
+        # before any profile is applied.
+        plan, self.mock = self.section23()
+        for index, uuid in enumerate((OTHER_UUID, '')):
+            self.mock['uuid'] = uuid
+            proc, record = self.engine(plan, session=self.dir / ('other-%d.json' % index))
+            self.assertNotEqual(proc.returncode, 0, proc.stdout)
+            self.assertIn('This run list is written for the card ' + UUID3070, proc.stdout + proc.stderr)
+            applied = [s for s in (record or {}).get('steps', []) if s['type'] in ('apply-profile', 'suite')]
+            self.assertEqual(applied, [])
+        # The window offers the pinned list only on that UUID, so another card falls through to the
+        # generic stock protocol, whose pattern takes it.
+        helper = str(APP / 'Card-Checks.ps1').replace("'", "''")
+        pinned = str(SECTION23).replace("'", "''")
+        generic = str(NEWCARD3070).replace("'", "''")
+        got = {}
+        for uuid in (UUID3070, OTHER_UUID, ''):
+            proc = self.ps_command(
+                f". '{helper}'; $p=Get-Content '{pinned}' -Raw | ConvertFrom-Json; "
+                f"$g=Get-Content '{generic}' -Raw | ConvertFrom-Json; "
+                f"'' + (Test-CardMatches 'NVIDIA GeForce RTX 3070' $p.card '{uuid}') + ',' + "
+                f"(Test-CardMatches 'NVIDIA GeForce RTX 3070' $g.card '{uuid}')")
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            got[uuid] = proc.stdout.strip()
+        self.assertEqual(got, {UUID3070: 'True,True', OTHER_UUID: 'False,True', '': 'False,True'})
+
+    def test_section23_validator_guards_uuid_and_sweep_targets(self):
+        plan, _ = self.section23()
+        def dense(p):
+            return [s for s in p['runs'][2]['steps'] if s['type'] == 'sweep'][0]
+        mutations = []
+        def altered(change):
+            p = copy.deepcopy(plan)
+            change(p)
+            mutations.append(p)
+        altered(lambda p: p['card'].update(uuid=UUID3070.upper().replace('GPU-', 'GPU-', 1)))  # not as nvidia-smi writes it
+        altered(lambda p: p['card'].update(uuid=UUID3070[4:]))
+        altered(lambda p: dense(p).update(targetsMhz=list(range(1440, 749, -30))))           # written descending
+        altered(lambda p: dense(p).update(targetsMhz=[750, 780, 780] + list(range(840, 1441, 30))))
+        altered(lambda p: dense(p).update(points=23))
+        altered(lambda p: dense(p).update(minMhz=750, maxMhz=1440))
+        altered(lambda p: dense(p).update(targetsMhz=[750, 780], points=2))
+        altered(lambda p: dense(p).update(targetsMhz=[300] + list(range(780, 1441, 30))))
+        altered(lambda p: dense(p).update(targetsMhz=[750.5] + list(range(780, 1441, 30))))
+        results = self.validate_many(mutations)
+        for i, proc in enumerate(results):
+            with self.subTest(mutation=i):
+                self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        # A generic run list cannot be pinned.
+        generic = json.loads(NEWCARD3070.read_text(encoding='utf-8'))
+        generic['card']['uuid'] = UUID3070
+        self.assertNotEqual(self.validate(generic).returncode, 0)
+
+    def test_sweep_target_order_check_and_child_arguments(self):
+        helper = str(APP / 'Card-Checks.ps1').replace("'", "''")
+        csv_path = self.dir / 'dense_sweep.csv'
+        def check(rows, direction):
+            csv_path.write_text('target_frequency_mhz,x\n' + ''.join('%s,0\n' % r for r in rows), encoding='ascii')
+            proc = self.ps_command(f". '{helper}'; $r=Get-SweepTargetProblem '{csv_path}' @(750,780,810) '{direction}'; "
+                                   "if ($r) { $r } else { 'OK' }")
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            return proc.stdout.strip()
+        self.assertEqual(check(['810.0', '780.0', '750.0'], 'descending'), 'OK')
+        self.assertEqual(check([750, 780, 810], 'ascending'), 'OK')
+        self.assertIn('not the plan', check([750, 780, 810], 'descending'))
+        self.assertIn('not the plan', check([810, 750], 'descending'))
+        self.assertIn('not the plan', check([810, 795, 750], 'descending'))
+        # Run-Child hands an explicit list to the sweep tool in place of the band, with -Descending.
+        stub = self.dir / 'stub-sweep.ps1'
+        bound = str(self.dir / 'bound.txt').replace("'", "''")
+        stub.write_text(
+            'param([string]$SessionLabel,[string]$WorkloadCommand,[int]$MinFrequencyMhz,[int]$MaxFrequencyMhz,'
+            '[int]$FrequencyCount,[string]$OutputDirectory,[string]$AppliedSettings,[string[]]$TargetFrequenciesMhz,'
+            '[switch]$Descending)\n'
+            f"Set-Content -LiteralPath '{bound}' -Value ((@($PSBoundParameters.Keys) | Sort-Object) -join ',')\n"
+            f"Add-Content -LiteralPath '{bound}' -Value (@($TargetFrequenciesMhz) -join ',')\n"
+            'exit 0\n', encoding='ascii')
+        job = self.write('child-job.json', dict(type='sweep', script=str(stub), label='x', command='c', minMhz=750,
+                                               maxMhz=810, points=3, direction='descending', output=str(self.dir),
+                                               settings='s', targetsMhz=[750, 780, 810]))
+        proc = self.ps('Run-Child.ps1', '-JobPath', job)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        keys, targets = (self.dir / 'bound.txt').read_text(encoding='utf-8-sig').splitlines()
+        self.assertEqual(keys.split(','), sorted(['AppliedSettings', 'Descending', 'FrequencyCount', 'OutputDirectory',
+                                                  'SessionLabel', 'TargetFrequenciesMhz', 'WorkloadCommand']))
+        self.assertEqual(targets, '750,780,810')
 
     def test_newcard_validator_keeps_it_stock_only(self):
         plan, _ = self.newcard()
@@ -496,9 +1274,9 @@ class BenchAppTests(unittest.TestCase):
         altered(lambda p: p['runs'][1]['steps'][0]['workloads'].append('gemm'))  # gemm keeps 120
         altered(lambda p: p['runs'].pop(1))                                      # calibrated suite, no calibrate
         altered(lambda p: p['runs'][0]['steps'][2].update(limit=165))            # stockOnly with a limit
-        for i, mutated in enumerate(mutations):
+        results = self.validate_many(mutations)
+        for i, proc in enumerate(results):
             with self.subTest(mutation=i):
-                proc = self.validate(mutated)
                 self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
     def test_newcard_refuses_a_power_limit_off_default(self):
@@ -820,22 +1598,36 @@ class BenchAppTests(unittest.TestCase):
         altered(lambda p: p['runs'].insert(2, p['runs'].pop(5)))
         altered(lambda p: p['runs'].insert(1, p['runs'].pop(-1)))
         altered(lambda p: p['runs'].pop(0))
-        for i, plan in enumerate(mutations):
+        results = self.validate_many(mutations)
+        for i, proc in enumerate(results):
             with self.subTest(mutation=i):
-                proc = self.validate(plan)
                 self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
     def test_all_scripts_parse_and_are_ascii(self):
         scripts = sorted(APP.glob('*.ps1'))
+        # Keep ASCII assertions independent: a bad file must not hide parse checks of later files.
         for script in scripts:
             with self.subTest(script=script.name):
                 self.assertTrue(script.read_bytes().isascii())
-                quoted = str(script).replace("'", "''")
-                command = f"$e=$null; [void][System.Management.Automation.Language.Parser]::ParseFile('{quoted}',[ref]$null,[ref]$e); if($e.Count){{exit 1}}"
-                # 60 s, not 10: a cold pwsh start on the Ubuntu runner took over 10 s twice on 2026-10-06
-                # (runs 37492019240, 37511221835) while the parse itself is instant.
-                proc = subprocess.run([PS, '-NoProfile', '-Command', command], capture_output=True, text=True, timeout=60)
-                self.assertEqual(proc.returncode, 0, proc.stderr)
+        manifest = self.write('parse-cases.json', dict(cases=[
+            dict(id=i, path=str(script)) for i, script in enumerate(scripts)]))
+        quoted = str(manifest).replace("'", "''")
+        command = (f"$inputCases=Get-Content -LiteralPath '{quoted}' -Raw -Encoding UTF8 | ConvertFrom-Json; "
+                   "$rows=@(foreach($case in @($inputCases.cases)){ $e=$null; "
+                   "[void][System.Management.Automation.Language.Parser]::ParseFile($case.path,[ref]$null,[ref]$e); "
+                   "[pscustomobject]@{id=[int]$case.id; code=[int]($e.Count -gt 0); "
+                   "errors=(@($e | ForEach-Object { $_.Message }) -join '; ')} }); "
+                   "@{cases=$rows} | ConvertTo-Json -Depth 8 -Compress")
+        # 60 s, not 10: a cold pwsh start on the Ubuntu runner took over 10 s twice on 2026-10-06
+        # (runs 37492019240, 37511221835) while the parse itself is instant.
+        proc = subprocess.run([PS, '-NoProfile', '-Command', command],
+                              capture_output=True, text=True, timeout=60)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        rows = json.loads(proc.stdout)['cases']
+        self.assertEqual([row['id'] for row in rows], list(range(len(scripts))))
+        for script, row in zip(scripts, rows):
+            with self.subTest(script=script.name):
+                self.assertEqual(row['code'], 0, row['errors'])
 
     def test_hwinfo_voltage_reader_handles_duplicate_headers_and_footer(self):
         source = ROOT / 'data' / 'frequency-sweeps' / 'rtx3070ti-20260825' / 'hwinfo-oc' / 'hwinfo-oc-membw-matched2130.csv'
@@ -870,6 +1662,37 @@ class BenchAppTests(unittest.TestCase):
             args += ['-ExecutionPolicy', 'Bypass']
         return subprocess.run(args + ['-Command', f". '{helper}'; Get-HwinfoCoreVoltage '{data}'"],
                               capture_output=True, text=True, timeout=20)
+
+    def test_hwinfo_voltage_reader_accepts_appended_sensor_columns(self):
+        # Synthetic version of RTX 3070 attempt 1: append after the original
+        # trailing separator, and exceed the reader's 15-row fallback window.
+        header = ['Date', 'Time', 'GPU Core Voltage [V]', 'GPU Clock [MHz]', '']
+        opening = ['7.11.2026', '13:51:40.434', '0.744', '1155.0', '']
+        wider = [['7.11.2026', '13:52:1.475', '0.838', '1575.0', '69', '2', '']
+                 for _ in range(16)]
+        closing = header[:-1] + ['GPU Right Fan [RPM]', 'GPU Right Fan PWM [%]', '']
+        groups = ['', '', 'GPU', 'GPU', 'GPU', 'GPU', '']
+        for footer in ([], [closing, groups]):
+            with self.subTest(footer=bool(footer)):
+                proc = self.read_voltage(header, [opening] + wider + footer)
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                self.assertAlmostEqual(float(proc.stdout.strip()), 0.838)
+        proc = self.read_voltage(header, [opening])
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertAlmostEqual(float(proc.stdout.strip()), 0.744)
+
+    def test_hwinfo_voltage_reader_skips_unterminated_wider_row(self):
+        # This partial append already has the opening header's width and a
+        # plausible numeric voltage. It must not override the complete row.
+        path = self.dir / 'partial.csv'
+        path.write_text('Date,Time,GPU Core Voltage [V],GPU Clock [MHz],\n'
+                        '7.11.2026,13:52:1.475,0.838,1575.0,69,2,\n'
+                        '7.11.2026,13:52:1.984,0.999,1575.0,', encoding='ascii')
+        helper = str(APP / 'Hwinfo-Csv.ps1').replace("'", "''")
+        quoted = str(path).replace("'", "''")
+        proc = self.ps_command(f". '{helper}'; Get-HwinfoCoreVoltage '{quoted}'")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertAlmostEqual(float(proc.stdout.strip()), 0.838)
 
     def test_hwinfo_voltage_reader_ignores_integrated_gpu_column(self):
         # The first live run, 2026-09-23, on a Ryzen 9700X: its Radeon iGPU adds
@@ -1015,9 +1838,13 @@ class BenchAppTests(unittest.TestCase):
                      'Run-Child.ps1', 'Test-Plan.ps1', 'New-Plan.ps1',
                      'Hwinfo-Csv.ps1', 'Stock-Drift.ps1', 'Pmon-Gate.ps1', 'sessiond-3070ti.json', 'sessione-2060s.json', 'sessiond2-3070ti.json', 'sessione2-2060s.json', 'build_sessione2.py',
                      'Invoke-HwinfoLogging.ps1', 'Write-Atomic.ps1', 'Profile-Hash.ps1', 'Card-Checks.ps1',
-                     'newcard-rtx40-50.json', 'build_newcard.py', 'Desktop-Load.ps1',
-                     'check_desktop_load.py']:
+                     'newcard-rtx40-50.json', 'newcard-rtx3070.json', 'build_newcard.py', 'Desktop-Load.ps1',
+                     'check_desktop_load.py', 'read_live_curve.py', 'decode_profiles.py']:
             self.assertIn(file, proc.stdout)
+        # Every run list and builder in the catalog folder (2026-11-05: section 23's two lists were
+        # built and tested but missing from the kit, which copies an explicit list).
+        for path in sorted((APP / 'catalog').glob('*.json')) + sorted((APP / 'catalog').glob('build_*.py')):
+            self.assertIn(path.name, proc.stdout)
 
     def desktop_fixture(self, fps=31, bus=0, header=None, sample_values=None):
         directory = self.dir / 'desktop fixtures with spaces'
@@ -1199,12 +2026,16 @@ class BenchAppTests(unittest.TestCase):
         made = self.ps('New-Plan.ps1', '-CatalogPath', catalog_path, '-QueuePath', queue, '-OutputPath', output)
         self.assertEqual(made.returncode, 0, made.stdout + made.stderr)
         self.assertEqual(json.loads(output.read_text(encoding='utf-8'))['minimizeKnownRenderers'], ['claude'])
+        invalid_plans = []
         for invalid in ('claude', ['*'], ['claude.exe'], ['HWiNFO64'], [42]):
             bad = copy.deepcopy(plan)
             bad['minimizeKnownRenderers'] = invalid
-            self.assertNotEqual(self.validate(bad).returncode, 0)
+            invalid_plans.append(bad)
         plan['runs'][0]['steps'].insert(0, dict(id='minimize', name='Minimize known renderers', type='minimize-known-renderers'))
-        self.assertEqual(self.validate(plan).returncode, 0)
+        results = self.validate_many(invalid_plans + [plan])
+        for proc in results[:-1]:
+            self.assertNotEqual(proc.returncode, 0)
+        self.assertEqual(results[-1].returncode, 0)
         self.mock['rendererWindows'][0]['fail'] = True
         proc, record = self.engine(plan, session=self.dir / 'minimize-failure.json')
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
@@ -1337,7 +2168,8 @@ class BenchAppTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn('files match the repository', proc.stdout)
         for relative in ('tools/bench-app/Desktop-Load.ps1', 'tools/bench-app/check_desktop_load.py',
-                         'tools/hwinfo-logging/check_desktop_load.py'):
+                         'tools/hwinfo-logging/check_desktop_load.py',
+                         'tools/afterburner/read_live_curve.py', 'tools/afterburner/decode_profiles.py'):
             self.assertEqual((kit / relative).read_bytes(), (ROOT / relative).read_bytes())
         fixture = self.desktop_fixture(fps=0, bus=0)
         command = [sys.executable, str(kit / 'tools/bench-app/check_desktop_load.py'), '--hwinfo-log', fixture['log'],

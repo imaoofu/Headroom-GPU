@@ -11,6 +11,11 @@ try {
     }
     if ($job.type -eq 'sweep') {
         $args=@{ SessionLabel=$job.label; WorkloadCommand=$job.command; MinFrequencyMhz=$job.minMhz; MaxFrequencyMhz=$job.maxMhz; FrequencyCount=$job.points; OutputDirectory=$job.output; AppliedSettings=$job.settings }
+        # An explicit target list (2026-11-05): the sweep tool refuses it beside a band, so the band goes.
+        if (@($job.targetsMhz | Where-Object { $null -ne $_ }).Count -gt 0) {
+            $args.Remove('MinFrequencyMhz'); $args.Remove('MaxFrequencyMhz')
+            $args.TargetFrequenciesMhz=@($job.targetsMhz | ForEach-Object { [string]$_ })
+        }
         if ($job.direction -eq 'descending') { $args.Descending=$true }
         & $job.script @args | Out-Host
         if ($LASTEXITCODE -ne 0) { exit 1 }

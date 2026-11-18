@@ -14,6 +14,14 @@ For a dry run, supply `-DryRun -MockPath C:\absolute\mock.json -SessionPath C:\a
 
 The app records `bench-plan-<stamp>.json`, `bench-session-<stamp>.json`, a state file, control file, and output text under the USB's `results` folder. A failed or interrupted session may be resumed when reopening the window or with `-Resume -SessionPath <existing session> -PlanPath <original plan>`. Completed steps in completed runs are skipped; an incomplete run starts again, with fresh log and sweep paths. Existing measurement files are never overwritten.
 
+The section 24 `live-curve` step (registered 2026-11-09 as §24 Amendment 3) reads Afterburner's shared memory after applying a profile and compares its curve offsets, power limit and memory offset with the selected stored slot. MATCH shows what Afterburner holds; it does not show what the driver applies, and it does not compare base clocks or core boost. A nonzero reader exit fails the step and stops the session. Optional `revert.liveCurve` (`gpu`, `path`) repeats the check after cleanup applies the revert slot; failures are cleanup errors and the revert witness still runs. The result is saved as `revertLiveCurve`. Dry runs never launch the reader: `mock.liveCurve` maps slot strings to exit codes, with a missing map or slot defaulting to 0.
+
+The reader needs Afterburner RUNNING, because its shared memory exists only while it runs. A probe on the RTX 3070 on 2026-11-09 (N = 1) found:
+- `-profileN -q` applies through a running Afterburner and leaves it running;
+- with none running, it applies and exits, and the read then fails with exit 2;
+- a fresh launch after such an apply showed the applied slot.
+So the step starts Afterburner minimized if it is absent (`startedAfterburner` in the result) and leaves it running. It reads up to three times, 5 s apart, and passes on the first MATCH; a stale read can only show the previous slot, so a retry cannot pass a wrong one.
+
 ## Desktop load (Job 42, 2026-10-03)
 
 Before measurement, the engine minimizes windows belonging to the catalog's
@@ -68,6 +76,14 @@ sit silent that long.
 ## Which run list opens
 
 The window opens the catalog whose `card.name` equals `nvidia-smi`'s GPU name, and asks when more than one matches. So Session D opens on the 3070 Ti and **Session E** (`catalog/sessione-2060s.json`, from `build_sessione.py`) on the RTX 2060 Super. **Only when no catalog is written for the card** does it fall back to a generic one whose `namePattern` matches.
+
+**A run list can be pinned to one physical card** with `card.uuid` (2026-11-05). It is then offered, and run, only where `nvidia-smi` reports that UUID. Section 23's list is pinned to Raymond's RTX 3070, because a friend's RTX 3070 has the same name and must be offered only the stock protocol.
+
+## Section 23, RTX 3070 (built 2026-11-05, not yet run)
+
+`catalog/section24-rtx3070.json`, from `build_section24.py` with the numbers registered 2026-11-09, is the RTX 3070's one offered list: preflight, stock-1, then each rung's dense `gemm` floor sweep and suite (L1 P2, L2 P3, U1 P4, U2 P5), stock-last with its stock-return gate, and cleanup. Every apply is followed by the live-curve check, and every slot by two locked voltage witnesses (`docs/REGISTERED-PREDICTIONS.md` §24 numbers block). It is pinned by SHA-256 in `analysis/test_bench_app.py`; the scorer is `analysis/score_section24.py` with `docs/section24/scorer-context.json`. Open HWiNFO in Sensors-only mode before launching: started by the engine, it stops on its startup dialog. Before launching, add the attempt's line to `docs/section24/ATTEMPTS.md` and push it. The session has not run.
+
+`catalog/section23-rtx3070.json`, from `build_section23.py`: (retired 2026-11-09, after attempt 3 was scored) preflight, then stock P1, the E1 dense sweep (P5, `gemm`, 1440 down to 750 MHz in 30 MHz steps), the E1 suite (P5), the E2 suite (P3), and the closing stock suite with its stock-return gate. Every suite runs the 13 targets 840 to 2100 MHz with the counts calibrated on 2026-11-03, and the profile store is pinned by its Profile1-5 section hash. Every applied slot is identified by its voltage at two locked clocks, in its own short log: at 1155 MHz stock and P3 read 0.735-0.756 V and P5 0.759-0.790 V; at 1575 MHz stock and P5 read 0.825-0.870 V and P3 0.975-1.065 V. A peak-core witness cannot separate them here, because unlocked `gemm` at stock is power-capped near 1650 MHz, about where P3 tops out. The revert witness after a failure is unlocked and checks only that the card runs. The registration is `docs/REGISTERED-PREDICTIONS.md` section 23 with Amendments 1-3, the scorer `analysis/score_section23.py`. Its build check ran live on the RTX 3070 on 2026-11-05 and passed 24 of 24 steps (`section23-rtx3070-check.json`, imported 45ddc0a), after the witness fix in 4670d7c; the session itself has not run. Before launching, add the attempt's line to `docs/section23/ATTEMPTS.md` and push it.
 
 ## A new card: the generic stock protocol (REGISTERED-PREDICTIONS 11), built 2026-09-25
 

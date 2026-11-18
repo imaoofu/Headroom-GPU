@@ -23,10 +23,18 @@ function Get-HwinfoCoreVoltage([string]$path) {
         [void]$stream.Seek([math]::Max(0,$stream.Length-65536),[IO.SeekOrigin]::Begin)
         $reader.DiscardBufferedData()
         $tail=$reader.ReadToEnd()
+        # A wider row can reach the opening width before the writer finishes it.
+        # Only newline-terminated rows are complete.
+        if (-not $tail.EndsWith("`n")) {
+            $lastNewline=$tail.LastIndexOf("`n")
+            $tail=if ($lastNewline -ge 0) { $tail.Substring(0,$lastNewline+1) } else { '' }
+        }
         $lines=@($tail -split "`n" | Where-Object { $_.Trim() })
         for($j=$lines.Count-1;$j -ge [math]::Max(0,$lines.Count-15);$j--) {
             $fields=@([regex]::Split($lines[$j].TrimEnd("`r"), ',(?=(?:[^"]*"[^"]*")*[^"]*$)'))
-            if ($fields.Count -ne $head.Count) { continue }
+            # HWiNFO can append sensors while logging; opening column positions stay fixed.
+            if ($fields.Count -lt $head.Count) { continue }
+            if ($fields[0].Trim('"') -eq 'Date' -or -not $fields[0].Trim('"')) { continue }
             $pick=$indices[0]
             if ($indices.Count -gt 1) {
                 # Several candidates: the card under test is the one whose own clock reads highest.

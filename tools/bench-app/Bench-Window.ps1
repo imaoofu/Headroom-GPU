@@ -19,13 +19,15 @@ if (-not $CatalogPath) {
     # Pick the catalog written for THIS card: its card.name must equal nvidia-smi's GPU name.
     # Added at review 2026-09-23: the window used to load the 3070 Ti catalog on every machine.
     $gpuName=([string]((& nvidia-smi --query-gpu=name --format=csv,noheader) | Select-Object -First 1)).Trim()
+    $gpuUuid=([string]((& nvidia-smi --query-gpu=uuid --format=csv,noheader) | Select-Object -First 1)).Trim()
     $candidates=@()
     $genericCandidates=@()
     foreach ($file in @(Get-ChildItem (Join-Path $PSScriptRoot 'catalog') -Filter '*.json' | Sort-Object Name)) {
         try {
             $candidate=Get-Content $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
-            # A retired catalog (a session already collected) is never offered again (2026-09-25).
-            if ($candidate.retired -or -not (Test-CardMatches $gpuName $candidate.card)) { continue }
+            # A retired catalog (a session already collected) is never offered again (2026-09-25), and a
+            # check-only one (2026-11-05) is started by Start-BenchUnattended.ps1 -CatalogPath, never offered.
+            if ($candidate.retired -or $candidate.checkOnly -or -not (Test-CardMatches $gpuName $candidate.card $gpuUuid)) { continue }
             $entry=[pscustomobject]@{ Path=$file.FullName; Title=[string]$candidate.title }
             if ($candidate.card.generic) { $genericCandidates+=$entry } else { $candidates+=$entry }
         } catch { }

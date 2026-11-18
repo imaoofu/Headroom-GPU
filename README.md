@@ -1,17 +1,17 @@
 # Headroom: consumer GPU frequency-efficiency sweeps with voltage telemetry
 
-**Version 1.2.0.** Zi Chen Raymond Chuang. Data CC BY 4.0, code MIT.
-DOI: [10.5281/zenodo.23547564](https://doi.org/10.5281/zenodo.23547564); all versions [10.5281/zenodo.23251532](https://doi.org/10.5281/zenodo.23251532). Released 2026-10-21.
+**Version 1.3.0.** Zi Chen Raymond Chuang. Data CC BY 4.0, code MIT.
+DOI: [10.5281/zenodo.24333433](https://doi.org/10.5281/zenodo.24333433); all versions [10.5281/zenodo.23251532](https://doi.org/10.5281/zenodo.23251532). Released 2026-11-17.
 
-This dataset holds **1088 locked-clock frequency sweeps** measured on **four consumer NVIDIA
-GPUs across three architectures**, collected between 2026-08-16 and 2026-10-09. Each sweep locks
+This dataset holds **1394 locked-clock frequency sweeps** measured on **six consumer NVIDIA
+GPU units, five models across three architectures**, collected between 2026-08-16 and 2026-11-16. Each sweep locks
 the core clock at a series of target frequencies and runs a fixed amount of GPU work at each one,
 recording throughput, board power, achieved clock and temperature, and in all but ten early sweeps
-memory clock; whether each lock held is recorded per target. **729 of the
+memory clock; whether each lock held is recorded per target. **1035 of the
 sweeps also carry a joined extract of core voltage and crossbar clock** read from HWiNFO.
 
 Most sweeps reach far below each card's stock clock, typically down to about 40% of its maximum
-lock target. That does not guarantee every sweep brackets its optimum: in 44 sweeps the best sampled
+lock target. That does not guarantee every sweep brackets its optimum: in 76 sweeps the best sampled
 point sits at a grid edge, so check before treating a grid maximum as an optimum. The two modern
 consumer DVFS tables this project compared against (HKBU's GTX 1080 Ti and RTX 2070 Super sets) span
 about 89–111% of their cards' declared default clocks and record no voltage; they are not part of
@@ -23,9 +23,12 @@ this release.
 | RTX 3070 Ti | Ampere (GA104) | Gigabyte Gaming OC rev 2.0 | 137 |
 | RTX 2060 Super | Turing (TU106) | MSI Ventus 2X | 91 |
 | RTX 3060 12 GB | Ampere (GA106) | ASUS Phoenix | 14 |
+| RTX 3070, unit 1 | Ampere (GA104) | EVGA; exact board model not read | 292 |
+| RTX 3070, unit 2 | Ampere (GA104) | OEM Lenovo (operator report); exact model not read | 14 |
 
-**There is one physical card per model.** Repeated sweeps and many workloads are repeated
-outcomes on that one chip, not independent chips. Read `DATASHEET.md` before using the data; it
+**There are two RTX 3070 units and one physical card for each other model.** Two units are not
+a distribution; no result establishes chip-to-chip variation. Every per-card figure describes
+one unit, and repeated sweeps and workloads are repeated outcomes on that unit. Read `DATASHEET.md` before using the data; it
 states how the data were collected, what is known to be wrong with parts of it, and what it
 should not be used for.
 
@@ -63,7 +66,7 @@ counts are constant across a sweep, so throughput at different clocks is directl
 - `manifest/SOURCE-CENSUS.*` and `manifest/SELECTION.md`: the full source inventory, including
   excluded and verification runs that are not distributed, and the selection rule.
 - `data/afterburner-profiles/`: decoded voltage/frequency curves for the hand-edited
-  configurations, as numeric JSON with READMEs. The proprietary profile files are not included.
+  configurations, as numeric JSON with READMEs. Profile stores are included only for the two studies added in v1.2.0, as described below.
 
 To read the data, install `requirements.txt` in your own Python environment and run, from this
 folder:
@@ -80,17 +83,81 @@ also need files not distributed here (raw HWiNFO logs, the project's documents, 
 datasets), so not every script runs from this release alone. `RELEASE-REPORT.json` lists the
 omissions within the source scope it inventories.
 
+## Changes in v1.3.0
+
+Adds **306 dataset-grade sweeps and 4,106 target-frequency rows**, all with voltage extracts,
+collected 2026-11-03 to 2026-11-16: 292 sweeps on the author's RTX 3070 and 14 on a second RTX 3070,
+a friend's card measured in the friend's PC. This makes six physical cards, five models and three
+architectures. Every per-card figure describes one unit; two RTX 3070 units are not a distribution.
+
+- **Stock protocol:** the author's primary/repeat pairs in `data/frequency-sweeps/rtx3070-20261103/`,
+  `rtx3070-20261103-repeat/`, `rtx3070-20261116/` and `rtx3070-20261116-repeat/` (56 sweeps), and
+  `rtx3070-unit2-20261114/` (14 sweeps). Read each directory's `README.md`.
+  The 2026-11-16 pair is descriptive only and **NOT SCOREABLE under 11a/11b**, as
+  `data/frequency-sweeps/rtx3070-20261116/README.md` states. No driver effect is established.
+  For the friend's card, the author states that the owner gave full consent, including release of
+  this data in the public dataset; the message itself is kept by Raymond and is not in the
+  repository (`data/frequency-sweeps/rtx3070-unit2-20261114/README.md`). No owner or PC name is given.
+- **Registered section 23:** 49 sweeps in `data/frequency-sweeps/rtx3070-s23-20261108/`.
+  Its `README.md` records `M1: FAIL_ABOVE`, `M2: FAILS` and `C: HOLDS`. N=1 RTX 3070 unit.
+- **Registered section 24:** 76 sweeps in `data/frequency-sweeps/rtx3070-s24-20261110/`.
+  Its `README.md` records `P1 is NOT SCOREABLE`; L1 has `P2 L1 is FAIL`, `P3 L1 is HOLD`,
+  `P4 L1 is FAIL`; L2 has `P2 L2 is FAIL`, `P3 L2 is FAIL`, `P4 L2 is FAIL`;
+  U1's P2-P4 are `NOT SCOREABLE`; U2 has `P2 U2 is HOLD`, `P3 U2 is HOLD`, `P4 U2 is HOLD`.
+  N=1 RTX 3070 unit. The README also records the clarification made after collection that this
+  partly scored attempt is the result, with no re-run.
+- **Registered section 25:** 50 sweeps per attempt in `data/frequency-sweeps/rtx3070-s25-20261112/`
+  and `rtx3070-s25-20261114/`. The former's `README.md` records **NOT SCOREABLE** for the whole
+  attempt; none of its numerical outcomes is a section 25 result. The latter's `README.md` records
+  `Q1 is FAIL`, `Q2 is HOLD` and Q3 `NOT SCOREABLE`. N=1 RTX 3070 unit.
+- **Build and check runs:** 11 sweeps on the author's RTX 3070, selected by the census. These are
+  checks, not registered session results; their directory READMEs state their role. Excluded
+  failed invocations remain outside the release even when a directory name mentions a build check.
+
+The release contains **6,237 files**; `SHA256SUMS` covers the other 6,236. Compared with the v1.2.0
+archive, 1016 files are added and none removed. Every v1.2.0 measurement file, including
+the separately counted studies, is byte-identical. Code, provenance READMEs, registration text, manifests, selection
+notes and these public documents were updated. Some distributed files were edited for fixed GPU/PC
+labels or dependent hashes, as described under Integrity; documentation also has emoji markers removed.
+The v1.2.0 repeatability, counter-polling and probe cohorts remain separately counted.
+
+**Re-scoring from the release.** The two v1.2.0 study commands below and all added RTX 3070 stock
+and section 23-25 session scorers run from this release alone. The release includes 33 supporting
+files: the nine imported workload-suite sessions' `IMPORT.json` and the session/plan files each
+names, plus the section 23-25 attempt ledgers and curve/context records. Selection follows accepted
+workload-suite ownership, not a dated path list; sweep-only build-check import records stay out.
+GPU/PC labels and dependent hashes are rewritten together. Run from this folder:
+
+```powershell
+python analysis/score_new_card.py data/frequency-sweeps/rtx3070-20261103
+python analysis/score_new_card.py data/frequency-sweeps/rtx3070-20261103-repeat
+python analysis/score_new_card.py data/frequency-sweeps/rtx3070-20261116
+python analysis/score_new_card.py data/frequency-sweeps/rtx3070-20261116-repeat
+python analysis/score_new_card.py data/frequency-sweeps/rtx3070-unit2-20261114
+python analysis/score_section23.py data/frequency-sweeps/rtx3070-s23-20261108 --curves docs/section23/curves.json
+python analysis/score_section24.py data/frequency-sweeps/rtx3070-s24-20261110 --context docs/section24/scorer-context.json
+python analysis/score_section25.py data/frequency-sweeps/rtx3070-s25-20261112 --context docs/section25/scorer-context.json
+python analysis/score_section25.py data/frequency-sweeps/rtx3070-s25-20261114 --context docs/section25/scorer-context.json
+```
+
+Successful execution does not make a registered prediction hold or make an attempt scoreable.
+The section 25 attempt of 2026-11-12 remains NOT SCOREABLE, and the 2026-11-16 stock pair's printed
+scores remain descriptive only. N=1 RTX 3070 unit in each of those sessions. Raw-log joins and
+closed-log desktop-load re-checks cannot be repeated without the omitted raw HWiNFO logs.
+
 ## Changes in v1.2.0
 
+This section records what v1.2.0 changed relative to v1.1.0.
+
 Adds two registered studies on the RTX 5060 Ti and the kernel diagnostics behind the bandwidth
-discussion. They are **counted separately** from the 1088 sweeps above, with their own manifests under
+discussion. They are **counted separately** from v1.2.0's 1088 sweeps, with their own manifests under
 `manifest/repeatability/`, `manifest/section20b/` and `manifest/probes/`:
 
 - **Day-to-day repeatability (registered §22), `data/repeatability/`.** 40 sweeps: four workloads
   (`gemm`, `copy`, `reduce` and the ResNet-50 forward pass) on a 20-target grid at stock, two passes in
   opposite directions on each of five days, 2026-10-15 to 2026-10-19, with voltage extracts and the
-  runner's records. Registered outcome: `gemm` and ResNet-50 lose under 3% of efficiency at 1575 MHz
-  (upper bounds 2.965% and 2.547%), and `copy` and `reduce` are inconclusive. Five days are five
+  runner's records. Registered outcome: `gemm` and `resnet50` are `WITHIN 3%`, and `copy` and `reduce` are
+  `INCONCLUSIVE` (`data/repeatability/README.md`); upper bounds at 1575 MHz are 2.965% and 2.547%. Five days are five
   observations of one card.
 - **Counter polling (registered §20b), `data/section20b/`.** Four pilot sessions of 144 timed windows
   each, 2026-10-12 to 2026-10-20, asking whether polling NVML's energy counter changes the power it
@@ -116,6 +183,8 @@ byte-identical here. Updated: code that changed since v1.1.0, the manifests and 
 
 ## Changes in v1.1.0
 
+This section records what v1.1.0 changed relative to v1.0.0.
+
 Adds the 24 sweeps of registered session 21 (2026-10-09,
 `data/frequency-sweeps/5060ti-session21-20261009/`): the four application workloads above on the RTX
 5060 Ti, stock and a tuned curve, each with a voltage extract (73 new files). No v1.0.0 file was
@@ -127,8 +196,9 @@ the manifests and the desktop-load census (24 more quiet verdicts), and three an
 
 - Raw HWiNFO logs. The voltage extracts were joined from them, but the logs record whole-PC sensor
   data and are withheld pending a privacy review; without them the joins cannot be redone.
-- Per-session runner records (wrapper results, profile-store witnesses) for sessions before the two
-  studies added in v1.2.0, which some session READMEs mention.
+- Per-session runner records outside the two studies added in v1.2.0 and the imported RTX 3070
+  workload-suite sessions above. Sweep-only build-check import/session/plan records and full
+  witness logs are not included; the selected session records retain their witness verdicts.
 - Excluded and verification sweeps, the project's paper drafts and private notes, and any
   third-party dataset.
 
@@ -136,11 +206,18 @@ the manifests and the desktop-load census (24 more quiet verdicts), and three an
 
 `SHA256SUMS` lists a SHA-256 for every file except itself, computed over the exact bytes
 distributed (`CHECKSUMS.md` gives the convention). Measurement files are byte-for-byte copies of
-the source repository's committed files; none was edited for this release.
+the source repository's committed files as checked out on Windows, the bytes the measurement tools
+wrote. Git stores some of them with LF line endings, so a checkout without line-ending conversion
+can differ from this release in line endings only. There is one exception: every GPU UUID and Windows PC name is
+replaced by a fixed label (for example `GPU-RTX3070-UNIT2`), and any hash or byte count recorded for
+a file this changed is recomputed over the released bytes. No measured value was edited;
+`RELEASE-REPORT.json` marks each edited file.
 
 ## Citation
 
-See `CITATION.cff`. A paper describing the measurements is in preparation.
+See `CITATION.cff`. The preprint describing the measurements available with v1.2.0 is
+[10.5281/zenodo.23554702](https://doi.org/10.5281/zenodo.23554702); it does not describe the
+RTX 3070 additions in this version.
 
 ## Use of AI tools
 

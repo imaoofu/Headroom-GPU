@@ -20,12 +20,12 @@ import predict_from_curve as model
 
 # (configuration, label, colour, marker, x nudge in MHz so overlapping points stay visible)
 SERIES = [
-    ("stock", "stock", INK_2, "o", -14),
-    ("split", "rung A (factory floor region)", BLUE, "o", 0),
-    ("repair", "control: edit above the floor", ORANGE, "D", 14),
-    ("rungB", "rungs B and C, registered first", BLUE, "s", 0),
+    ("stock", "stock curve", INK_2, "o", -14),
+    ("split", "A: factory floor kept", BLUE, "o", 0),
+    ("repair", "control: edited above the floor only", ORANGE, "D", 14),
+    ("rungB", "B, C: floor raised partway", BLUE, "s", 0),
     ("rungC", None, BLUE, "s", 0),
-    ("fulltune", "rung D (floor region +465 MHz)", BLUE, "^", 0),
+    ("fulltune", "D: floor raised +465 MHz", BLUE, "^", 0),
 ]
 
 
@@ -38,7 +38,7 @@ def main():
         if 1300 <= t <= 2200:
             ax.axhline(t, color="#eeeeea", linewidth=0.6, zorder=0)
     ax.plot([1400, 2100], [1400, 2100], color=INK_3, linestyle=":", linewidth=0.9,
-            label="optimum = floor end")
+            label="optimum exactly at the floor's end")
     for configuration, label, colour, marker, nudge in SERIES:
         optima = [max(curve, key=curve.get) for c, _, curve in curves if c == configuration]
         x = model.floorExtentMhz(configuration) + nudge
@@ -52,9 +52,15 @@ def main():
               f"IQR {q1:g}-{q3:g}, n={len(optima)}")
     ax.set_xlim(1420, 2080)
     ax.set_ylim(1420, 2080)
-    ax.set_xlabel("clock the curve reaches at 0.720 V (MHz)")
-    ax.set_ylabel("median efficiency-optimal target (MHz)")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, fontsize=5.8, handletextpad=0.4, columnspacing=0.8)
+    ax.set_xlabel("where the curve's low-voltage floor ends (MHz)")
+    ax.set_ylabel("median best-efficiency clock (MHz)")
+    handles, labels = ax.get_legend_handles_labels()
+    # What the bars and n mean, said in the legend rather than left to the caption.
+    from matplotlib.lines import Line2D
+    handles.append(Line2D([], [], color=INK_2, marker="|", markersize=8, linestyle="none"))
+    labels.append("bars: middle half of the sweeps; n = sweeps")
+    ax.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, fontsize=5.8,
+              handletextpad=0.4, columnspacing=0.8)
     ax.set_aspect("equal")
     save(fig, "fig_ladder")
 

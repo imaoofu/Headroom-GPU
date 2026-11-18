@@ -6,6 +6,7 @@ manifest verified. That session is not committed, so it cannot be a fixture here
 """
 
 import copy
+import importlib.util
 import csv
 import hashlib
 import json
@@ -13,7 +14,8 @@ import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from import_bench_session import do_import, plan_import, verify_import
+from import_bench_session import DESKTOP_CHECKER, do_import, plan_import, verify_import
+from recheck_archived_import import main as recheck_archived
 
 
 def check(condition, message):
@@ -106,6 +108,57 @@ def add_second_step(results, session, log_folder="desc", log_name="hwinfo-asc.cs
                              "witness": {"output": recorded + "run-newcard-dense-des"}, "desktopLoad": load})
 
 
+def write_growing_log(path, closing=True, late_fps=6.0, straddle=False):
+    """A log like the RTX 3070's dense-asc one (2026-11-03): HWiNFO's trailing empty column, then a
+    fan sensor appearing mid-log as one more column at the END of every later row, and, once logging
+    stops, a closing header naming it. Only the second window's rows are longer."""
+    names = ["Date", "Time", "GPU Clock [MHz]", "GPU Core Voltage [V]", "GPU Crossbar Clock [MHz]",
+             "GPU Power [W]", "Framerate Presented (avg) [FPS]"]
+    with path.open("w", newline="", encoding="latin-1") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(names + [""])
+        # straddle: the fan column appears at 3 s, INSIDE the first window, as it did at the RTX 3070's
+        # 915 MHz point, so the run reads that window's opening-width rows only.
+        early = ((1, 1500, 0.72, 6.0, None), (2, 1500, 0.72, 6.0, None)) + (
+            ((3, 1500, 0.72, 6.0, 1190),) if straddle else ())
+        for seconds, mhz, volts, fps, fan in early + ((11, 1600, 0.73, late_fps, 1200),
+                                                      (12, 1600, 0.73, late_fps, 1210)):
+            local = datetime.fromtimestamp(START + seconds, ZONE)
+            row = [local.strftime("%d.%m.%Y"), local.strftime("%H:%M:%S.%f")[:-3], mhz, volts, 1300, 100, fps]
+            writer.writerow(row + ([""] if fan is None else [fan, ""]))
+        if closing:
+            writer.writerow(names + ["GPU Right Fan [RPM]", ""])
+
+
+def unchecked_by_growth(session, results, closing=True, late_fps=6.0, straddle=False, **recorded):
+    """Record the step the way the bench app did: run its own checker on the log BEFORE the closing
+    header exists, which leaves the late window unchecked with refused longer rows and nothing
+    flagged, and keep that verdict, per-window record included (GPT Job 121's fixture method). Then
+    write the log as it stands afterwards, closed unless closing=False."""
+    log = results / "hwinfo-asc.csv"
+    write_growing_log(log, False, late_fps, straddle)
+    load = last(session)["desktopLoad"]
+    spec = importlib.util.spec_from_file_location("fixture_desktop_load", DESKTOP_CHECKER)
+    checker = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checker)
+    csvs = sorted((results / "run-newcard-dense-asc").glob("*_sweep.csv"))
+    at_run = checker.check_step([str(c) for c in csvs], str(log), load["utcOffset"])
+    load.update({k: v for k, v in at_run.items() if k != "log"})
+    write_growing_log(log, closing, late_fps, straddle)
+    load.update(recorded)
+
+
+def recheck_refused(edit, expect):
+    with tempfile.TemporaryDirectory() as temporary:
+        results, session, plan = kit(Path(temporary))
+        edit(session, results)
+        try:
+            plan_import(save(results, session), plan, recheck_closed_log=True)
+        except ValueError as exc:
+            return expect in str(exc)
+        return False
+
+
 def save(results, session):
     path = results / "bench-session-x.json"
     path.write_text(json.dumps(session), encoding="utf-8")
@@ -156,8 +209,32 @@ def main():
               "IMPORT.json records the UUID and the rejected attempt; session and plan are kept beside it")
         csv_path = dest / "run-newcard-dense-asc" / "20261013-090000_newcard-dense-asc_sweep.csv"
         summary = verify_import(dest, [csv_path], {"NVIDIA GeForce RTX 4060"})
-        check(summary == {"uuid": "GPU-abc", "session": "bench-session-x.json", "accepted": 1, "rejected": 1},
-              "the imported folder verifies against its own manifest")
+        check({k: v for k, v in summary.items() if k != "lineEndings"}
+              == {"uuid": "GPU-abc", "session": "bench-session-x.json", "accepted": 1, "rejected": 1}
+              and set(summary["lineEndings"]) == {"as-copied"},
+              "the imported folder verifies against its own manifest, every file as copied")
+        # GPT Job 121, P2: a git checkout rewrites line endings. Convert every text file the manifest
+        # covers to the OTHER convention and it must still verify, reporting which form matched.
+        flipped = 0
+        for item in dest.rglob("*"):
+            if item.is_file() and item.name != "IMPORT.json" and item.suffix in (".json", ".csv"):
+                raw = item.read_bytes()
+                lf = raw.replace(b"\r\n", b"\n")
+                item.write_bytes(lf.replace(b"\n", b"\r\n") if raw == lf else lf)
+                flipped += item.read_bytes() != raw
+        relined = verify_import(dest, [csv_path], {"NVIDIA GeForce RTX 4060"})
+        check(flipped >= 2 and sum(n for f, n in relined["lineEndings"].items() if f != "as-copied") == flipped
+              and sum(relined["lineEndings"].values()) == sum(summary["lineEndings"].values()),
+              "Job 121 P2: with every multi-line file's line endings rewritten, the import still verifies and says which")
+        bench = dest / "bench-session-x.json"
+        bench.write_bytes(bench.read_bytes().replace(b"GPU-abc", b"GPU-abd"))
+        try:
+            verify_import(dest, [csv_path], {"NVIDIA GeForce RTX 4060"})
+            content_caught = False
+        except ValueError as exc:
+            content_caught = "changed" in str(exc)
+        check(content_caught, "Job 121 P2: a one-byte content change is still refused after the relaxation")
+        bench.write_bytes(bench.read_bytes().replace(b"GPU-abd", b"GPU-abc"))
         try:
             do_import(session_path, plan, dest, write=True, out=lines.append, raw_root=root / "raw2")
             again = False
@@ -257,6 +334,110 @@ def main():
           "a sweep CSV the desktop-load check never read is refused")
     check(refused(lambda s, r: s["steps"].append(copy.deepcopy(s["steps"][1])), "verdict"),
           "a later failed retry replaces an earlier pass as the accepted attempt, and is refused")
+
+    # ------------------------------------------------ the closed-log re-check (RTX 3070, 2026-11-03)
+    check(refused(unchecked_by_growth, "--recheck-closed-log"),
+          "without the flag, a step left unchecked by a sensor appearing mid-log is still refused, "
+          "and the refusal names the flag")
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        results, session, plan = kit(root)
+        unchecked_by_growth(session, results)
+        session_path = save(results, session)
+        _, accepted, _ = plan_import(session_path, plan, recheck_closed_log=True)
+        record = accepted[0]["desktopLoad"]
+        rechecked = record.get("recheckedOnClosedLog") or {}
+        check(record["status"] == "quiet" and rechecked.get("recordedAtRun", {}).get("status") == "unchecked"
+              and rechecked["recordedAtRun"]["refusedLongerRows"] == 2
+              and rechecked["recheck"]["checked"] == 2
+              and rechecked["recheck"]["appendedColumns"] == ["GPU Right Fan [RPM]"]
+              and len(rechecked["checkerSha256"]) == 64,
+              "with the flag, the closed log re-checks quiet and the run-time 'unchecked' is kept beside it")
+        lines = []
+        manifest = do_import(session_path, plan, root / "dest", write=True, out=lines.append,
+                             raw_root=root / "raw", recheck_closed_log=True)
+        dest = root / "dest"
+        csv_path = dest / "run-newcard-dense-asc" / "20261013-090000_newcard-dense-asc_sweep.csv"
+        with csv_path.with_name(csv_path.stem + "_voltage.csv").open(encoding="utf-8") as handle:
+            volts = [float(r["voltage"]) for r in csv.DictReader(handle)]
+        check(volts == [0.72, 0.73] and verify_import(dest, [csv_path])["accepted"] == 1
+              and manifest["accepted"][0]["desktopLoad"]["recheckedOnClosedLog"]["recordedAtRun"]["status"]
+              == "unchecked" and any("UNCHECKED at run time" in line for line in lines),
+              "a re-checked step imports, joins voltage across the longer rows, verifies, and says so in IMPORT.json "
+              "and in its output")
+    with tempfile.TemporaryDirectory() as temporary:
+        results, session, plan = kit(Path(temporary))
+        _, accepted, _ = plan_import(save(results, session), plan, recheck_closed_log=True)
+        check("recheckedOnClosedLog" not in accepted[0]["desktopLoad"],
+              "the flag changes nothing for a step the run already checked quiet")
+    check(recheck_refused(lambda s, r: unchecked_by_growth(s, r, closing=False), "re-checked on the closed log"),
+          "a log with no closing header still cannot prove its longer rows, so the re-check refuses")
+    check(recheck_refused(lambda s, r: unchecked_by_growth(s, r, late_fps=60.0), "DESKTOP LOAD"),
+          "a window the re-check finds loaded is refused")
+    check(recheck_refused(lambda s, r: unchecked_by_growth(s, r, flagged=1), "does not cover"),
+          "a step the run itself flagged is never re-checked")
+    check(recheck_refused(lambda s, r: unchecked_by_growth(s, r, refusedLongerRows=0), "does not cover"),
+          "a step left unchecked for any other reason is never re-checked")
+
+    # ------------------------------------------------ GPT Job 121's importer findings (2026-11-04)
+    def mixed_reason(session, results):
+        unchecked_by_growth(session, results)
+        window = last(session)["desktopLoad"]["windows"][0]
+        window.update(status="unchecked", reason="No valid benchmark window.")
+    check(recheck_refused(mixed_reason, "does not cover"),
+          "Job 121 P3: one window unchecked for another cause makes the step ineligible, refused longer rows or not")
+
+    def source_moved(session, results):
+        unchecked_by_growth(session, results)
+        last(session)["desktopLoad"]["windows"][0]["fpsSamples"] += 1
+    check(recheck_refused(source_moved, "sources changed"),
+          "Job 121 P3: a window the run read that reads differently on the closed log is refused")
+
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        results, session, plan = kit(root)
+        unchecked_by_growth(session, results, straddle=True)
+        at_run = last(session)["desktopLoad"]["windows"][0]
+        _, accepted, _ = plan_import(save(results, session), plan, recheck_closed_log=True)
+        closed = accepted[0]["desktopLoad"]["recheckedOnClosedLog"]["recheckWindows"][0]
+        check(at_run["status"] == "quiet" and at_run["fpsSamples"] == 2 and closed["fpsSamples"] == 3,
+              "a window straddling the column append is read in part at run time and in full when closed, "
+              "and is accepted: the comparison reads the closed log as the run did (3070 PC session, 11-04)")
+    check(recheck_refused(lambda s, r: (unchecked_by_growth(s, r, straddle=True),
+                                        last(s)["desktopLoad"]["windows"][0].update(fpsMedian=7.0)),
+                          "sources changed"),
+          "a straddling window whose opening-width rows read differently is still refused")
+
+    def overlapping(session, results):
+        add_second_step(results, session)
+        des = results / "run-newcard-dense-des" / "20261013-090100_newcard-dense-des_sweep.csv"
+        des.write_text(des.read_text(encoding="utf-8").replace(str(START + 60), str(START + 12)), encoding="utf-8")
+    check(refused(overlapping, "overlap"),
+          "Job 121 P2: two accepted steps whose benchmark windows share time are refused")
+    check(refused(lambda s, r: (r / "run-newcard-dense-asc" / "20261013-090000_newcard-dense-asc_sweep.csv")
+                  .write_text("target_frequency_mhz,window_start_unix,window_end_unix\n1500,,\n", encoding="utf-8"),
+                  "no benchmark window"),
+          "Job 121 P2: a point with no benchmark window is refused before anything is joined")
+
+    with tempfile.TemporaryDirectory() as temporary:
+        root = Path(temporary)
+        results, session, plan = kit(root)
+        unchecked_by_growth(session, results)
+        _, accepted, _ = plan_import(save(results, session), plan, recheck_closed_log=True)
+        rechecked = accepted[0]["desktopLoad"]["recheckedOnClosedLog"]
+        helper = DESKTOP_CHECKER.parents[1] / "hwinfo-logging" / "check_desktop_load.py"
+        check(rechecked["helper"] == "tools/hwinfo-logging/check_desktop_load.py"
+              and rechecked["helperSha256"] == hashlib.sha256(helper.read_bytes()).hexdigest().upper()
+              and rechecked["thresholds"]["FPS_LIMIT"] == 30.0 and rechecked["thresholds"]["BUS_LIMIT"] == 10.0
+              and [w["fpsSamples"] for w in rechecked["recheckWindows"]] == [2, 2],
+              "Job 121 P3: the re-check records the helper's hash, its thresholds and every window it read")
+        do_import(save(results, session), plan, root / "dest", write=True, out=lambda _: None,
+                  raw_root=root / "raw", recheck_closed_log=True)
+        archived = lambda: recheck_archived([str(root / "dest"), "--raw-root", str(root / "raw")])
+        check(archived() == 0, "recheck_archived_import accepts the archived import from its raw logs")
+        raw_log = root / "raw" / "dest" / "hwinfo-asc.csv"
+        raw_log.write_bytes(raw_log.read_bytes().replace(b"6.0", b"7.0"))
+        check(archived() == 2, "recheck_archived_import refuses a raw log that is not the one IMPORT.json recorded")
 
 
 if __name__ == "__main__":

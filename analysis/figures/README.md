@@ -36,7 +36,9 @@ python analysis/figures/fig_headroom.py
 - `fig_session16`: the control's count is against the OPENING factory-floor suite (4 of 12), the
   like-for-like comparison with the two factory-floor suites' own difference (5 of 12). The
   registered statistic, P2 against BOTH factory-floor suites, is 2 of 12; never set 2 beside 5.
-  Coinciding lines are drawn once, with width and a label for their count. One chip, one session.
+  Coinciding lines are drawn once, with width and a label for their count. *Re-encoded 2026-10-21 after
+  Raymond found it confusing: one scheme in both panels (blue up, orange down, grey unmoved), counts at the
+  line ends, the predicted medians labelled, and a legend for all of it.* One chip, one session.
   The "+465 MHz" in the P4 label is the curves' difference below the floor; **they also differ by
   about −98 MHz near 875 mV**, so the floor contrast is not region-isolated, and a caption must say
   so (GPT Job 56, F02). Label placement was moved off the flat line in response to F09.

@@ -1,0 +1,528 @@
+{
+  "schemaVersion": 1,
+  "title": "RTX 3070 section 24: CHECK ONLY, the draft slot witnesses, not session data",
+  "volumeLabel": "ESD-USB",
+  "minimizeKnownRenderers": [
+    "claude"
+  ],
+  "card": {
+    "name": "NVIDIA GeForce RTX 3070",
+    "uuid": "GPU-RTX3070-UNIT1",
+    "minClockMhz": 405,
+    "maxClockMhz": 2100
+  },
+  "revert": {
+    "slot": 1,
+    "liveCurve": {
+      "gpu": "DEV_2484",
+      "path": "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+    },
+    "witness": {
+      "workload": "gemm",
+      "iterations": 400,
+      "coreMin": 1500,
+      "coreMax": 2100,
+      "memoryMin": 6700,
+      "memoryMax": 7100
+    }
+  },
+  "runs": [
+    {
+      "id": "preflight",
+      "name": "Verify the registered store and stock",
+      "why": "Check the card before collecting.",
+      "minutes": 3,
+      "priority": 0,
+      "preselected": true,
+      "locked": true,
+      "requires": [],
+      "group": null,
+      "finalRun": false,
+      "steps": [
+        {
+          "id": "profile-hash",
+          "type": "gate-hash",
+          "name": "Verify the registered profile store",
+          "estimatedMinutes": 0.1,
+          "path": "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg",
+          "prefix": "6FBC43F355D716AC",
+          "sections": [
+            "Profile1",
+            "Profile2",
+            "Profile3",
+            "Profile4",
+            "Profile5"
+          ]
+        },
+        {
+          "id": "profile",
+          "type": "apply-profile",
+          "name": "Apply registered stock profile",
+          "estimatedMinutes": 0.2,
+          "slot": 1
+        },
+        {
+          "id": "live-curve",
+          "type": "live-curve",
+          "name": "Check Afterburner's live curve against P1",
+          "estimatedMinutes": 0.1,
+          "slot": 1,
+          "gpu": "DEV_2484",
+          "path": "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+        },
+        {
+          "id": "power",
+          "type": "gate-power",
+          "name": "Verify the default 220 W power limit",
+          "estimatedMinutes": 0.1,
+          "limit": 220,
+          "default": 220,
+          "max": 264
+        },
+        {
+          "id": "quiet",
+          "type": "gate-quiet",
+          "name": "Verify a quiet card",
+          "estimatedMinutes": 0.3,
+          "maxUtil": 5
+        },
+        {
+          "id": "sensors",
+          "type": "human",
+          "name": "Confirm HWiNFO Sensors",
+          "estimatedMinutes": 0.5,
+          "launchHwinfo": true,
+          "instruction": "Open Sensors only and close any update popup."
+        },
+        {
+          "id": "witness-log-start",
+          "type": "hwinfo-start",
+          "name": "Start slot witness voltage log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s24witcheck-preflight-witness.csv"
+        },
+        {
+          "id": "witness-1290",
+          "type": "witness",
+          "name": "Identify stock at locked 1290 MHz",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1275,
+          "coreMax": 1305,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1290,
+          "voltageMin": 0.728,
+          "voltageMax": 0.753
+        },
+        {
+          "id": "witness-1470",
+          "type": "witness",
+          "name": "Identify stock at locked 1470 MHz",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1455,
+          "coreMax": 1485,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1470,
+          "voltageMin": 0.775,
+          "voltageMax": 0.83
+        },
+        {
+          "id": "witness-log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop slot witness voltage log",
+          "estimatedMinutes": 0.2
+        }
+      ]
+    },
+    {
+      "id": "l1-witness",
+      "name": "L1 slot witnesses only, as its dense run applies them",
+      "why": "Confirm the draft witness bands live before the numbers block is registered.",
+      "minutes": 5,
+      "priority": 0,
+      "preselected": true,
+      "locked": true,
+      "requires": [
+        "preflight"
+      ],
+      "group": null,
+      "finalRun": false,
+      "steps": [
+        {
+          "id": "profile",
+          "type": "apply-profile",
+          "name": "Apply registered L1 profile P2",
+          "estimatedMinutes": 0.2,
+          "slot": 2
+        },
+        {
+          "id": "live-curve",
+          "type": "live-curve",
+          "name": "Check Afterburner's live curve against P2",
+          "estimatedMinutes": 0.1,
+          "slot": 2,
+          "gpu": "DEV_2484",
+          "path": "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+        },
+        {
+          "id": "witness-log-start",
+          "type": "hwinfo-start",
+          "name": "Start slot witness voltage log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s24witcheck-l1-dense-witness.csv"
+        },
+        {
+          "id": "witness-1200",
+          "type": "witness",
+          "name": "Identify L1 at locked 1200 MHz",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1185,
+          "coreMax": 1215,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1200,
+          "voltageMin": 0.728,
+          "voltageMax": 0.759
+        },
+        {
+          "id": "witness-1290",
+          "type": "witness",
+          "name": "Identify L1 at locked 1290 MHz",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1275,
+          "coreMax": 1305,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1290,
+          "voltageMin": 0.747,
+          "voltageMax": 0.772
+        },
+        {
+          "id": "witness-log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop slot witness voltage log",
+          "estimatedMinutes": 0.2
+        }
+      ]
+    },
+    {
+      "id": "l2-witness",
+      "name": "L2 slot witnesses only, as its dense run applies them",
+      "why": "Confirm the draft witness bands live before the numbers block is registered.",
+      "minutes": 5,
+      "priority": 0,
+      "preselected": true,
+      "locked": true,
+      "requires": [
+        "preflight"
+      ],
+      "group": null,
+      "finalRun": false,
+      "steps": [
+        {
+          "id": "profile",
+          "type": "apply-profile",
+          "name": "Apply registered L2 profile P3",
+          "estimatedMinutes": 0.2,
+          "slot": 3
+        },
+        {
+          "id": "live-curve",
+          "type": "live-curve",
+          "name": "Check Afterburner's live curve against P3",
+          "estimatedMinutes": 0.1,
+          "slot": 3,
+          "gpu": "DEV_2484",
+          "path": "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+        },
+        {
+          "id": "witness-log-start",
+          "type": "hwinfo-start",
+          "name": "Start slot witness voltage log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s24witcheck-l2-dense-witness.csv"
+        },
+        {
+          "id": "witness-1200",
+          "type": "witness",
+          "name": "Identify L2 at locked 1200 MHz",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1185,
+          "coreMax": 1215,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1200,
+          "voltageMin": 0.747,
+          "voltageMax": 0.772
+        },
+        {
+          "id": "witness-1305",
+          "type": "witness",
+          "name": "Identify L2 at locked 1305 MHz",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1290,
+          "coreMax": 1320,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1305,
+          "voltageMin": 0.759,
+          "voltageMax": 0.785
+        },
+        {
+          "id": "witness-log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop slot witness voltage log",
+          "estimatedMinutes": 0.2
+        }
+      ]
+    },
+    {
+      "id": "u1-witness",
+      "name": "U1 slot witnesses only, as its dense run applies them",
+      "why": "Confirm the draft witness bands live before the numbers block is registered.",
+      "minutes": 5,
+      "priority": 0,
+      "preselected": true,
+      "locked": true,
+      "requires": [
+        "preflight"
+      ],
+      "group": null,
+      "finalRun": false,
+      "steps": [
+        {
+          "id": "profile",
+          "type": "apply-profile",
+          "name": "Apply registered U1 profile P4",
+          "estimatedMinutes": 0.2,
+          "slot": 4
+        },
+        {
+          "id": "live-curve",
+          "type": "live-curve",
+          "name": "Check Afterburner's live curve against P4",
+          "estimatedMinutes": 0.1,
+          "slot": 4,
+          "gpu": "DEV_2484",
+          "path": "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+        },
+        {
+          "id": "witness-log-start",
+          "type": "hwinfo-start",
+          "name": "Start slot witness voltage log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s24witcheck-u1-dense-witness.csv"
+        },
+        {
+          "id": "witness-1440",
+          "type": "witness",
+          "name": "Identify U1 at locked 1440 MHz",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1425,
+          "coreMax": 1455,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1440,
+          "voltageMin": 0.728,
+          "voltageMax": 0.756
+        },
+        {
+          "id": "witness-1575",
+          "type": "witness",
+          "name": "Identify U1 at locked 1575 MHz",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1560,
+          "coreMax": 1590,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1575,
+          "voltageMin": 0.816,
+          "voltageMax": 0.875
+        },
+        {
+          "id": "witness-log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop slot witness voltage log",
+          "estimatedMinutes": 0.2
+        }
+      ]
+    },
+    {
+      "id": "u2-witness",
+      "name": "U2 slot witnesses only, as its dense run applies them",
+      "why": "Confirm the draft witness bands live before the numbers block is registered.",
+      "minutes": 5,
+      "priority": 0,
+      "preselected": true,
+      "locked": true,
+      "requires": [
+        "preflight"
+      ],
+      "group": null,
+      "finalRun": false,
+      "steps": [
+        {
+          "id": "profile",
+          "type": "apply-profile",
+          "name": "Apply registered U2 profile P5",
+          "estimatedMinutes": 0.2,
+          "slot": 5
+        },
+        {
+          "id": "live-curve",
+          "type": "live-curve",
+          "name": "Check Afterburner's live curve against P5",
+          "estimatedMinutes": 0.1,
+          "slot": 5,
+          "gpu": "DEV_2484",
+          "path": "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+        },
+        {
+          "id": "witness-log-start",
+          "type": "hwinfo-start",
+          "name": "Start slot witness voltage log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s24witcheck-u2-dense-witness.csv"
+        },
+        {
+          "id": "witness-1440",
+          "type": "witness",
+          "name": "Identify U2 at locked 1440 MHz",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1425,
+          "coreMax": 1455,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1440,
+          "voltageMin": 0.728,
+          "voltageMax": 0.756
+        },
+        {
+          "id": "witness-1575",
+          "type": "witness",
+          "name": "Identify U2 at locked 1575 MHz",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1560,
+          "coreMax": 1590,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1575,
+          "voltageMin": 0.728,
+          "voltageMax": 0.756
+        },
+        {
+          "id": "witness-log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop slot witness voltage log",
+          "estimatedMinutes": 0.2
+        }
+      ]
+    },
+    {
+      "id": "cleanup",
+      "name": "Verify return to stock",
+      "why": "Read back stock before finishing.",
+      "minutes": 2,
+      "priority": 0,
+      "preselected": true,
+      "locked": true,
+      "requires": [
+        "preflight"
+      ],
+      "group": null,
+      "finalRun": true,
+      "steps": [
+        {
+          "id": "profile",
+          "type": "apply-profile",
+          "name": "Apply registered stock profile P1",
+          "estimatedMinutes": 0.2,
+          "slot": 1
+        },
+        {
+          "id": "live-curve",
+          "type": "live-curve",
+          "name": "Check Afterburner's live curve against P1",
+          "estimatedMinutes": 0.1,
+          "slot": 1,
+          "gpu": "DEV_2484",
+          "path": "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+        },
+        {
+          "id": "witness-log-start",
+          "type": "hwinfo-start",
+          "name": "Start slot witness voltage log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s24witcheck-cleanup-witness.csv"
+        },
+        {
+          "id": "witness-1290",
+          "type": "witness",
+          "name": "Identify stock at locked 1290 MHz",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1275,
+          "coreMax": 1305,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1290,
+          "voltageMin": 0.728,
+          "voltageMax": 0.753
+        },
+        {
+          "id": "witness-1470",
+          "type": "witness",
+          "name": "Identify stock at locked 1470 MHz",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1455,
+          "coreMax": 1485,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1470,
+          "voltageMin": 0.775,
+          "voltageMax": 0.83
+        },
+        {
+          "id": "witness-log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop slot witness voltage log",
+          "estimatedMinutes": 0.2
+        },
+        {
+          "id": "power",
+          "type": "gate-power",
+          "name": "Verify the default power limit",
+          "estimatedMinutes": 0.1,
+          "limit": 220,
+          "default": 220,
+          "max": 264
+        }
+      ]
+    }
+  ],
+  "checkOnly": true
+}

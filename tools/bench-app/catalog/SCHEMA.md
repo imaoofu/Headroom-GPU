@@ -2,7 +2,7 @@
 
 The catalog is UTF-8 JSON. `schemaVersion` is `1`. `Test-Plan.ps1 -PlanPath <absolute file>` validates it before any run. Run `catalog/build_sessiond.py` in the repository to regenerate the shipped Session D example.
 
-Top level: `title`, `volumeLabel`, `card`, `revert`, `runs`, and optional `afterRevertHuman`. `card` has the exact `nvidia-smi` GPU name and the supported graphics clock bounds in MHz. The engine also checks the live card's supported-clock table. `revert` has a profile `slot` and a `witness` object; it runs in cleanup even after failure. `afterRevertHuman` describes a final hands-on action after the revert witness.
+Top level: `title`, `volumeLabel`, `card`, `revert`, `runs`, and optional `afterRevertHuman`. `card` has the exact `nvidia-smi` GPU name and the supported graphics clock bounds in MHz. Optional `card.uuid` (2026-11-05) pins a run list to one physical card: the window offers it, and the engine runs it, only where `nvidia-smi` reports that UUID, so a second card of the same model is offered its generic stock protocol instead. A generic run list cannot carry one. The engine also checks the live card's supported-clock table. `revert` has a profile `slot` and a `witness` object; it runs in cleanup even after failure. `afterRevertHuman` describes a final hands-on action after the revert witness.
 
 Optional `minimizeKnownRenderers` is an array of exact process names without `.exe` or
 wildcards, for example `["claude"]`. Omission or `[]` means no windows are minimized.
@@ -10,6 +10,12 @@ Shop catalogs omit it; `localtest-5060ti.json` names `claude`. HWiNFO names are 
 The generated plan preserves this list. The engine applies it at session start (including
 resume) and before each suite or sweep, and records affected windows and verification
 errors in `desktopPreflights`. Operators edit the catalog list before generating a plan.
+
+Optional `revert.liveCurve` has `gpu` and `path` and checks the revert slot immediately after
+cleanup applies it. The result is saved as `revertLiveCurve`; a failure is a cleanup error,
+and the revert witness still runs. MATCH shows what Afterburner holds, not what the driver
+applies. Dry runs use optional `mock.liveCurve`, a slot-string-to-exit-code map; missing
+maps or slots pass with code 0 and never launch Python.
 
 Each run has `id`, `name`, `why`, estimated `minutes`, numeric `priority` (lower first), `preselected`, `locked`, and a `steps` array. Optional `requires` lists run IDs that must be present earlier. Optional `group` keeps runs contiguous; `finalRun` requires that run to be last. The window opens with all `preselected` runs checked and ordered as written. A run stays atomic when dragged. Session D's stock/edit sequence stays contiguous and ordered. The operator may untick a run; the resulting selection and every edit are recorded in `customizations` in the generated plan and session JSON. Edit a run by double-clicking its row. A custom sweep is inserted before the final cleanup run.
 
@@ -23,6 +29,7 @@ Step `id` values are unique within a run. Every step has `type` and `name`. Opti
 | `gate-drift` | `firstRun`, `lastRun`, `workloads`, `maxMedianAbsPct` | For each workload, median absolute matched-target throughput change across two 13-point suites; fail if any workload exceeds the limit. |
 | `minimize-known-renderers` | none | Minimizes visible windows of processes named by the top-level list; records each window, verification and errors. Does not touch HWiNFO or GPU settings. |
 | `apply-profile` | `slot` 1..5 | Applies Afterburner, waits eight seconds; following witness decides success. |
+| `live-curve` | `slot` 1..5, `gpu`, `path` | Must directly follow `apply-profile` of the same slot, outside HWiNFO logging. Resolves exactly one store file as `gate-hash` does; bundled Python compares the read-only live curve against that slot. Starts Afterburner minimized if it is not running, then reads up to three times, 5 s apart. Exit 0 passes; every other exit fails. Records `exitCode`, `slot`, and output lines in the step's `witness`, including on failure. |
 | `witness` | `workload`, `iterations`, `coreMin`, `coreMax`, `memoryMin`, `memoryMax` | Runs bundled Python, ignores the first four 1 s samples, checks loaded peaks. Optional `lockMhz`, `voltageMin`, `voltageMax` require a short active HWiNFO log. |
 | `hwinfo-start` | `path` | Starts a new CSV with the existing HWiNFO script. Exit 4/6/7 asks the operator to start it and verifies file growth. |
 | `hwinfo-stop` | none | Stops and checks the log. |
@@ -48,6 +55,8 @@ screen's limits are not a validated gate, and a quiet result does not prove a cl
 
 **Explicit targets whenever a profile is applied (2026-09-30).** A run list for a known card that contains an `apply-profile` step must give every `suite` a `targetsMhz` list: ascending whole MHz, at least 10, inside the card range. A grid derived from the supported-clock table moved under two registered tests: overnight on the 3070 Ti (Session D2) and under an offset profile on the 2060 Super (Session E). Both became NOT SCOREABLE. Run lists written before the rule carry `card.legacyDerivedGrids`, a non-blank reason; the validator refuses the field on a run list that does not need it. `analysis/test_catalog_targets.py` pins which committed run lists may carry it.
 
+**Explicit sweep targets (2026-11-05).** A `sweep` may give `targetsMhz` (3 to 40 whole MHz, ascending, unique, inside the card range) in place of `minMhz`/`maxMhz`; `points` must equal the count, and the step is swept in its `direction`. After the sweep the engine checks the CSV's targets against the list in that order and fails the step on any difference. Like a suite with explicit targets it does not move with the clock table. Written for §23's E1 dense sweep, whose scorer refuses any other target list.
+
 For a new card, copy the catalog, replace the exact model and supported-clock range from that card, define stock and revert witnesses from measured same-card values, and check every profile and workload setting against its worklist. A filename alone is not a settings witness.
 
 ## Generic run lists (added 2026-09-25, REGISTERED-PREDICTIONS 11)
@@ -55,7 +64,7 @@ For a new card, copy the catalog, replace the exact model and supported-clock ra
 A run list written **before the card is known**. `card` has `generic: true`, a display `name`, and a
 `namePattern` regex anchored with `^`, matched against `nvidia-smi`'s GPU name. The window offers a
 generic run list **only when no run list is written for that exact card**. The validator makes it
-stock only: no `apply-profile`, `witness` or `gate-hash` step, no `revert`, and no
+stock only: no `apply-profile`, `live-curve`, `witness` or `gate-hash` step, no `revert`, and no
 `suiteTopClockMhz`.
 
 | Addition | Fields | Effect |

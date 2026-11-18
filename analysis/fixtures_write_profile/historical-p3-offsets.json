@@ -1,0 +1,5 @@
+{
+  "edits": [
+    {"mode": "set_offset", "lo_mv": 812.5, "hi_mv": 1237.5, "offset_mhz": -315}
+  ]
+}

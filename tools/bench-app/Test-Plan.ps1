@@ -31,7 +31,11 @@ function Validate-Plan($plan) {
         try { [void][regex]::new($pattern) } catch { throw 'A generic card namePattern is not a valid regex.' }
         Require ($null -eq $plan.revert) 'A generic run list cannot revert to a profile slot.'
         Require ($null -eq $plan.card.suiteTopClockMhz) 'A generic run list cannot state a table top.'
+        Require ($null -eq $plan.card.uuid) 'A generic run list cannot be pinned to one card.'
     } else {
+        # card.uuid (2026-11-05) pins a run list to ONE physical card. A name cannot: a friend's RTX
+        # 3070 has the same name as Raymond's, and must be offered only the stock protocol.
+        if ($null -ne $plan.card.uuid) { Require ([string]$plan.card.uuid -cmatch '^GPU-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$') 'card.uuid must be the lowercase GPU-... UUID nvidia-smi reports.' }
         Require ($plan.card.minClockMhz -gt 0 -and $plan.card.maxClockMhz -gt $plan.card.minClockMhz) 'Invalid card clock range.'
     }
     $calibrated=$false
@@ -67,11 +71,12 @@ function Validate-Plan($plan) {
         $logging = $false
         $usedLog = $false
         $needsWitness = $false
+        $previousStep = $null
         foreach ($step in $run.steps) {
             Require ($step.id -match '^[a-z0-9][a-z0-9-]{1,63}$') 'Invalid step id.'
             $type = [string]$step.type
-            Require (@('gate-power','gate-quiet','gate-hash','gate-drift','apply-profile','witness','hwinfo-start','hwinfo-stop','suite','sweep','human','calibrate','minimize-known-renderers') -contains $type) "Unknown step type: $type"
-            if ($generic) { Require (@('apply-profile','witness','gate-hash') -notcontains $type) "A generic run list is stock only and cannot contain a $type step." }
+            Require (@('gate-power','gate-quiet','gate-hash','gate-drift','apply-profile','live-curve','witness','hwinfo-start','hwinfo-stop','suite','sweep','human','calibrate','minimize-known-renderers') -contains $type) "Unknown step type: $type"
+            if ($generic) { Require (@('apply-profile','live-curve','witness','gate-hash') -notcontains $type) "A generic run list is stock only and cannot contain a $type step." }
             switch ($type) {
                 'gate-power' {
                     if ($generic) { Require ([bool]$step.stockOnly) 'A generic run list may use only stockOnly power gates.' }
@@ -96,6 +101,13 @@ function Validate-Plan($plan) {
                     Require ($seenRuns.ContainsKey([string]$step.firstRun) -and $seenRuns.ContainsKey([string]$step.lastRun) -and $step.firstRun -ne $step.lastRun) 'gate-drift references missing or identical runs.'
                 }
                 'apply-profile' { Require (-not $logging) 'A profile cannot change while HWiNFO is logging.'; Require ($step.slot -ge 1 -and $step.slot -le 5) 'apply-profile slot must be 1..5.'; $needsWitness=$true; $hasProfile=$true }
+                'live-curve' {
+                    Require (-not $logging) 'live-curve cannot run while HWiNFO is logging.'
+                    Require ([string]$step.slot -match '^[1-5]$') 'live-curve slot must be 1..5.'
+                    Require (-not [string]::IsNullOrWhiteSpace([string]$step.gpu)) 'live-curve needs gpu.'
+                    Require ($step.path -and (Is-Absolute $step.path)) 'live-curve needs an absolute path.'
+                    Require ($null -ne $previousStep -and $previousStep.type -eq 'apply-profile' -and $previousStep.slot -eq $step.slot) 'live-curve must directly follow apply-profile of the same slot.'
+                }
                 'witness' {
                     Require ($step.iterations -gt 0 -and $allowedWorkloads -contains $step.workload) 'witness needs a supported workload and iterations.'
                     Require ($step.coreMin -gt 0 -and $step.coreMax -ge $step.coreMin -and $step.memoryMin -gt 0 -and $step.memoryMax -ge $step.memoryMin) 'witness needs core and memory bounds.'
@@ -152,7 +164,22 @@ function Validate-Plan($plan) {
                     Require ($step.label -match '^[a-z0-9][a-z0-9-]{2,63}$' -and $step.settings) 'sweep needs label and settings.'
                     $iterationsValue=0
                     Require ($allowedWorkloads -contains $step.workload -and -not ($step.iterations -is [array]) -and [int]::TryParse([string]$step.iterations,[ref]$iterationsValue) -and $iterationsValue -gt 0) 'sweep needs a supported workload and one fixed iteration count.'
-                    if ($generic) {
+                    # Optional explicit target list (2026-11-05): whole MHz, unique, inside the card's range,
+                    # 3-40 of them, written ascending (the step's direction sets the order swept), with
+                    # points equal to the count and no band beside it.
+                    $sweepList=@($step.targetsMhz | Where-Object { $null -ne $_ })
+                    if ($sweepList.Count -gt 0) {
+                        Require (-not $generic) 'A generic run list cannot state explicit sweep targets.'
+                        Require ($null -eq $step.minMhz -and $null -eq $step.maxMhz -and $null -eq $step.minPctOfTop -and $null -eq $step.maxPctOfTop) 'A sweep with explicit targets cannot also state a band.'
+                        Require ($sweepList.Count -ge 3 -and $sweepList.Count -le 40 -and [int]$step.points -eq $sweepList.Count) 'An explicit sweep target list needs 3-40 targets and points equal to their count.'
+                        $prev=0
+                        foreach ($t in $sweepList) {
+                            Require ($t -is [int] -or $t -is [long] -or ([string]$t -match '^\d+$')) 'Sweep targets must be whole MHz.'
+                            Require ([int]$t -gt $prev) 'Sweep targets must be written ascending and unique.'
+                            Require ([int]$t -ge $plan.card.minClockMhz -and [int]$t -le $plan.card.maxClockMhz) "Sweep target $t MHz is outside the card's clock range."
+                            $prev=[int]$t
+                        }
+                    } elseif ($generic) {
                         Require ($null -eq $step.minMhz -and $step.minPctOfTop -ge 0.2 -and $step.maxPctOfTop -le 1.0 -and $step.maxPctOfTop -gt $step.minPctOfTop) 'A generic sweep needs minPctOfTop and maxPctOfTop, 0.2 to 1.0, and no fixed MHz.'
                     } else {
                         Require ($step.minMhz -ge $plan.card.minClockMhz -and $step.maxMhz -le $plan.card.maxClockMhz -and $step.maxMhz -gt $step.minMhz) 'Sweep outside card supported clocks.'
@@ -162,6 +189,7 @@ function Validate-Plan($plan) {
                 }
                 'human' { Require (-not [string]::IsNullOrWhiteSpace($step.instruction)) 'human needs instruction.' }
             }
+            $previousStep = $step
         }
         Require (-not $logging) "Run $($run.id) leaves its HWiNFO log open."
         Require (-not $needsWitness) "Run $($run.id) applies a profile without a witness."
@@ -182,6 +210,10 @@ function Validate-Plan($plan) {
     if ($plan.revert) {
         Require ($plan.revert.slot -ge 1 -and $plan.revert.slot -le 5) 'Invalid revert slot.'
         Require ($null -ne $plan.revert.witness) 'Revert needs a witness.'
+        if ($null -ne $plan.revert.liveCurve) {
+            Require (-not [string]::IsNullOrWhiteSpace([string]$plan.revert.liveCurve.gpu)) 'revert.liveCurve needs gpu.'
+            Require ($plan.revert.liveCurve.path -and (Is-Absolute $plan.revert.liveCurve.path)) 'revert.liveCurve needs an absolute path.'
+        }
         $w=$plan.revert.witness
         Require ($allowedWorkloads -contains $w.workload -and $w.iterations -gt 0) 'Revert witness needs a supported workload and iterations.'
         Require ($w.coreMin -ge $plan.card.minClockMhz -and $w.coreMax -le $plan.card.maxClockMhz -and $w.coreMax -ge $w.coreMin) 'Invalid revert core bounds.'

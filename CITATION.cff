@@ -2,12 +2,13 @@ cff-version: 1.2.0
 message: "If you use these measurements, please cite this dataset."
 title: "Headroom: consumer GPU frequency-efficiency sweeps with voltage telemetry"
 type: dataset
-version: 1.2.0
-doi: 10.5281/zenodo.23547564
-date-released: 2026-10-21
+version: 1.3.0
+doi: 10.5281/zenodo.24333433
+date-released: 2026-11-17
 authors:
   - family-names: "Chuang"
     given-names: "Zi Chen Raymond"
+    orcid: "https://orcid.org/0009-0000-3025-9150"
 license: CC-BY-4.0
 keywords:
   - GPU
@@ -18,9 +19,16 @@ keywords:
   - NVIDIA GeForce
   - measurement dataset
 abstract: >-
-  1088 locked-clock frequency sweeps on four consumer NVIDIA GPUs (RTX 5060 Ti, RTX 3070 Ti,
-  RTX 2060 Super, RTX 3060) across three architectures, with throughput, board power and clocks
-  per target frequency, and HWiNFO core-voltage and crossbar-clock extracts for 729 sweeps.
-  Version 1.2.0 adds, counted separately, a registered five-day repeatability study (40 sweeps) and
-  four pilot sessions of a registered energy-counter polling study (sizing data, no verdict), both on
-  the RTX 5060 Ti. One physical card per model.
+  1394 locked-clock frequency sweeps on six consumer NVIDIA GPU units representing five models
+  (RTX 5060 Ti, RTX 3070 Ti, RTX 2060 Super, RTX 3060 and two RTX 3070 units) across three
+  architectures, with 18,041 target-frequency rows of throughput, board power and clocks, and
+  HWiNFO core-voltage and crossbar-clock extracts for 1035 sweeps. Collected 2026-08-16 to
+  2026-11-16. Version 1.3.0 adds 306 RTX 3070 sweeps: 292 on the author's card, including stock
+  protocol, registered sections 23-25 and build checks, and 14 stock-protocol sweeps on a
+  second unit. The registered five-day repeatability study (40 sweeps), four energy-counter
+  polling pilot sessions (sizing data, no verdict), and kernel diagnostics added in v1.2.0 remain
+  separately counted, on the RTX 5060 Ti. Every per-card figure describes one unit; two RTX 3070
+  units are not a distribution and do not establish chip-to-chip variation. Both v1.2.0
+  studies and the added RTX 3070 stock/section 23-25 sessions can be re-scored from this release
+  alone using the included import, session, plan and scorer-support records and the commands
+  in README.md. Raw HWiNFO logs are not included.

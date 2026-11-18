@@ -1,0 +1,794 @@
+{
+  "schemaVersion": 1,
+  "title": "RTX 3070 section 23: CHECK ONLY, E2 (P3) under load at 1365-1575 MHz, not session data",
+  "retired": true,
+  "volumeLabel": "ESD-USB",
+  "minimizeKnownRenderers": [
+    "claude"
+  ],
+  "card": {
+    "name": "NVIDIA GeForce RTX 3070",
+    "uuid": "GPU-RTX3070-UNIT1",
+    "minClockMhz": 405,
+    "maxClockMhz": 2100
+  },
+  "revert": {
+    "slot": 1,
+    "witness": {
+      "workload": "gemm",
+      "iterations": 400,
+      "coreMin": 1500,
+      "coreMax": 2100,
+      "memoryMin": 6700,
+      "memoryMax": 7100
+    }
+  },
+  "runs": [
+    {
+      "id": "preflight",
+      "name": "Preflight: profile store, stock, power, quiet card",
+      "why": "Reject a changed profile store, a raised power limit or a busy card before measuring.",
+      "minutes": 3,
+      "priority": 0,
+      "preselected": true,
+      "locked": true,
+      "requires": [],
+      "group": null,
+      "finalRun": false,
+      "steps": [
+        {
+          "id": "profile-hash",
+          "type": "gate-hash",
+          "name": "Verify Afterburner P1-P5 are the snapshotted store",
+          "estimatedMinutes": 0.1,
+          "path": "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg",
+          "prefix": "DC2C45C54707ED31",
+          "sections": [
+            "Profile1",
+            "Profile2",
+            "Profile3",
+            "Profile4",
+            "Profile5"
+          ]
+        },
+        {
+          "id": "profile",
+          "type": "apply-profile",
+          "name": "Apply profile P1 (stock)",
+          "estimatedMinutes": 0.2,
+          "slot": 1
+        },
+        {
+          "id": "power",
+          "type": "gate-power",
+          "name": "Power limit 220 / 220 / 264 W (default)",
+          "estimatedMinutes": 0.1,
+          "limit": 220,
+          "default": 220,
+          "max": 264
+        },
+        {
+          "id": "quiet",
+          "type": "gate-quiet",
+          "name": "Quiet pmon baseline and video engines",
+          "estimatedMinutes": 0.3,
+          "maxUtil": 5
+        },
+        {
+          "id": "sensors",
+          "type": "human",
+          "name": "Confirm HWiNFO Sensors window",
+          "estimatedMinutes": 0.5,
+          "instruction": "HWiNFO has launched from the kit (if it was not already running). Open Sensors only and close any update popup. The run continues by itself once the Sensors window is detected; Continue also works.",
+          "launchHwinfo": true
+        },
+        {
+          "id": "witness-log-start",
+          "type": "hwinfo-start",
+          "name": "Start short witness voltage log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s23p3check-preflight-witness.csv"
+        },
+        {
+          "id": "witness-1155",
+          "type": "witness",
+          "name": "Locked 1155 MHz voltage witness for stock (P1), 0.735-0.756 V",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1140,
+          "coreMax": 1170,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1155,
+          "voltageMin": 0.735,
+          "voltageMax": 0.756
+        },
+        {
+          "id": "witness-1575",
+          "type": "witness",
+          "name": "Locked 1575 MHz voltage witness for stock (P1), 0.825-0.870 V",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1560,
+          "coreMax": 1590,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1575,
+          "voltageMin": 0.825,
+          "voltageMax": 0.87
+        },
+        {
+          "id": "witness-log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop witness voltage log",
+          "estimatedMinutes": 0.2
+        }
+      ]
+    },
+    {
+      "id": "stock-ref",
+      "name": "Stock at 1365, 1470, 1575 MHz, twelve workloads",
+      "why": "Same-session stock reference for the P3 check.",
+      "minutes": 20,
+      "priority": 0,
+      "preselected": true,
+      "locked": true,
+      "requires": [
+        "preflight"
+      ],
+      "group": "section23",
+      "finalRun": false,
+      "steps": [
+        {
+          "id": "profile",
+          "type": "apply-profile",
+          "name": "Apply profile P1 (stock)",
+          "estimatedMinutes": 0.2,
+          "slot": 1
+        },
+        {
+          "id": "witness-log-start",
+          "type": "hwinfo-start",
+          "name": "Start short witness voltage log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s23p3check-stock-ref-witness.csv"
+        },
+        {
+          "id": "witness-1155",
+          "type": "witness",
+          "name": "Locked 1155 MHz voltage witness for stock (P1), 0.735-0.756 V",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1140,
+          "coreMax": 1170,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1155,
+          "voltageMin": 0.735,
+          "voltageMax": 0.756
+        },
+        {
+          "id": "witness-1575",
+          "type": "witness",
+          "name": "Locked 1575 MHz voltage witness for stock (P1), 0.825-0.870 V",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1560,
+          "coreMax": 1590,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1575,
+          "voltageMin": 0.825,
+          "voltageMax": 0.87
+        },
+        {
+          "id": "witness-log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop witness voltage log",
+          "estimatedMinutes": 0.2
+        },
+        {
+          "id": "minimize",
+          "type": "minimize-known-renderers",
+          "name": "Minimize Claude before measuring",
+          "estimatedMinutes": 0.1
+        },
+        {
+          "id": "log-start",
+          "type": "hwinfo-start",
+          "name": "Start HWiNFO log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s23p3check-stock-ref.csv"
+        },
+        {
+          "id": "sweep-copy",
+          "type": "sweep",
+          "name": "copy at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-stock-ref-copy",
+          "workload": "copy",
+          "iterations": 2988,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-stock-ref-copy",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); STOCK P1, same-session reference; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-reduce",
+          "type": "sweep",
+          "name": "reduce at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-stock-ref-reduce",
+          "workload": "reduce",
+          "iterations": 3099,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-stock-ref-reduce",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); STOCK P1, same-session reference; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-softmax",
+          "type": "sweep",
+          "name": "softmax at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-stock-ref-softmax",
+          "workload": "softmax",
+          "iterations": 2495,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-stock-ref-softmax",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); STOCK P1, same-session reference; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-layernorm",
+          "type": "sweep",
+          "name": "layernorm at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-stock-ref-layernorm",
+          "workload": "layernorm",
+          "iterations": 1933,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-stock-ref-layernorm",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); STOCK P1, same-session reference; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-bgemm32",
+          "type": "sweep",
+          "name": "bgemm32 at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-stock-ref-bgemm32",
+          "workload": "bgemm32",
+          "iterations": 844,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-stock-ref-bgemm32",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); STOCK P1, same-session reference; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-bgemm64",
+          "type": "sweep",
+          "name": "bgemm64 at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-stock-ref-bgemm64",
+          "workload": "bgemm64",
+          "iterations": 1934,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-stock-ref-bgemm64",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); STOCK P1, same-session reference; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-bgemm128",
+          "type": "sweep",
+          "name": "bgemm128 at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-stock-ref-bgemm128",
+          "workload": "bgemm128",
+          "iterations": 2713,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-stock-ref-bgemm128",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); STOCK P1, same-session reference; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-bgemm256",
+          "type": "sweep",
+          "name": "bgemm256 at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-stock-ref-bgemm256",
+          "workload": "bgemm256",
+          "iterations": 2086,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-stock-ref-bgemm256",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); STOCK P1, same-session reference; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-bgemm1024",
+          "type": "sweep",
+          "name": "bgemm1024 at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-stock-ref-bgemm1024",
+          "workload": "bgemm1024",
+          "iterations": 558,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-stock-ref-bgemm1024",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); STOCK P1, same-session reference; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-attention",
+          "type": "sweep",
+          "name": "attention at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-stock-ref-attention",
+          "workload": "attention",
+          "iterations": 123,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-stock-ref-attention",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); STOCK P1, same-session reference; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-conv",
+          "type": "sweep",
+          "name": "conv at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-stock-ref-conv",
+          "workload": "conv",
+          "iterations": 377,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-stock-ref-conv",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); STOCK P1, same-session reference; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-gemm",
+          "type": "sweep",
+          "name": "gemm at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-stock-ref-gemm",
+          "workload": "gemm",
+          "iterations": 120,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-stock-ref-gemm",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); STOCK P1, same-session reference; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop HWiNFO log",
+          "estimatedMinutes": 0.2
+        }
+      ]
+    },
+    {
+      "id": "e2-load",
+      "name": "E2 (P3) at 1365, 1470, 1575 MHz, twelve workloads",
+      "why": "Does E2 hold 1575 MHz, and at what voltage, at 220 W?",
+      "minutes": 20,
+      "priority": 0,
+      "preselected": true,
+      "locked": true,
+      "requires": [
+        "stock-ref"
+      ],
+      "group": "section23",
+      "finalRun": false,
+      "steps": [
+        {
+          "id": "profile",
+          "type": "apply-profile",
+          "name": "Apply profile P3 (e2)",
+          "estimatedMinutes": 0.2,
+          "slot": 3
+        },
+        {
+          "id": "witness-log-start",
+          "type": "hwinfo-start",
+          "name": "Start short witness voltage log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s23p3check-e2-load-witness.csv"
+        },
+        {
+          "id": "witness-1155",
+          "type": "witness",
+          "name": "Locked 1155 MHz voltage witness for E2 (P3), 0.735-0.756 V",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1140,
+          "coreMax": 1170,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1155,
+          "voltageMin": 0.735,
+          "voltageMax": 0.756
+        },
+        {
+          "id": "witness-log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop witness voltage log",
+          "estimatedMinutes": 0.2
+        },
+        {
+          "id": "minimize",
+          "type": "minimize-known-renderers",
+          "name": "Minimize Claude before measuring",
+          "estimatedMinutes": 0.1
+        },
+        {
+          "id": "log-start",
+          "type": "hwinfo-start",
+          "name": "Start HWiNFO log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s23p3check-e2-load.csv"
+        },
+        {
+          "id": "sweep-copy",
+          "type": "sweep",
+          "name": "copy at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-e2-load-copy",
+          "workload": "copy",
+          "iterations": 2988,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-e2-load-copy",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); E2 P3 as built: lowered 0 to 330 MHz from 806.25 mV up, flat 1455 MHz 806.25-943.75 mV, top 1650 MHz; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-reduce",
+          "type": "sweep",
+          "name": "reduce at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-e2-load-reduce",
+          "workload": "reduce",
+          "iterations": 3099,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-e2-load-reduce",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); E2 P3 as built: lowered 0 to 330 MHz from 806.25 mV up, flat 1455 MHz 806.25-943.75 mV, top 1650 MHz; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-softmax",
+          "type": "sweep",
+          "name": "softmax at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-e2-load-softmax",
+          "workload": "softmax",
+          "iterations": 2495,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-e2-load-softmax",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); E2 P3 as built: lowered 0 to 330 MHz from 806.25 mV up, flat 1455 MHz 806.25-943.75 mV, top 1650 MHz; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-layernorm",
+          "type": "sweep",
+          "name": "layernorm at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-e2-load-layernorm",
+          "workload": "layernorm",
+          "iterations": 1933,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-e2-load-layernorm",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); E2 P3 as built: lowered 0 to 330 MHz from 806.25 mV up, flat 1455 MHz 806.25-943.75 mV, top 1650 MHz; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-bgemm32",
+          "type": "sweep",
+          "name": "bgemm32 at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-e2-load-bgemm32",
+          "workload": "bgemm32",
+          "iterations": 844,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-e2-load-bgemm32",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); E2 P3 as built: lowered 0 to 330 MHz from 806.25 mV up, flat 1455 MHz 806.25-943.75 mV, top 1650 MHz; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-bgemm64",
+          "type": "sweep",
+          "name": "bgemm64 at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-e2-load-bgemm64",
+          "workload": "bgemm64",
+          "iterations": 1934,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-e2-load-bgemm64",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); E2 P3 as built: lowered 0 to 330 MHz from 806.25 mV up, flat 1455 MHz 806.25-943.75 mV, top 1650 MHz; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-bgemm128",
+          "type": "sweep",
+          "name": "bgemm128 at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-e2-load-bgemm128",
+          "workload": "bgemm128",
+          "iterations": 2713,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-e2-load-bgemm128",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); E2 P3 as built: lowered 0 to 330 MHz from 806.25 mV up, flat 1455 MHz 806.25-943.75 mV, top 1650 MHz; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-bgemm256",
+          "type": "sweep",
+          "name": "bgemm256 at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-e2-load-bgemm256",
+          "workload": "bgemm256",
+          "iterations": 2086,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-e2-load-bgemm256",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); E2 P3 as built: lowered 0 to 330 MHz from 806.25 mV up, flat 1455 MHz 806.25-943.75 mV, top 1650 MHz; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-bgemm1024",
+          "type": "sweep",
+          "name": "bgemm1024 at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-e2-load-bgemm1024",
+          "workload": "bgemm1024",
+          "iterations": 558,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-e2-load-bgemm1024",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); E2 P3 as built: lowered 0 to 330 MHz from 806.25 mV up, flat 1455 MHz 806.25-943.75 mV, top 1650 MHz; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-attention",
+          "type": "sweep",
+          "name": "attention at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-e2-load-attention",
+          "workload": "attention",
+          "iterations": 123,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-e2-load-attention",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); E2 P3 as built: lowered 0 to 330 MHz from 806.25 mV up, flat 1455 MHz 806.25-943.75 mV, top 1650 MHz; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-conv",
+          "type": "sweep",
+          "name": "conv at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-e2-load-conv",
+          "workload": "conv",
+          "iterations": 377,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-e2-load-conv",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); E2 P3 as built: lowered 0 to 330 MHz from 806.25 mV up, flat 1455 MHz 806.25-943.75 mV, top 1650 MHz; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "sweep-gemm",
+          "type": "sweep",
+          "name": "gemm at 1365, 1470, 1575 MHz",
+          "estimatedMinutes": 1.3,
+          "label": "rtx3070-s23p3check-e2-load-gemm",
+          "workload": "gemm",
+          "iterations": 120,
+          "points": 3,
+          "direction": "ascending",
+          "targetsMhz": [
+            1365,
+            1470,
+            1575
+          ],
+          "output": "kit:/results/{session}-rtx3070-s23p3check-e2-load-gemm",
+          "settings": "BUILD CHECK of E2 (P3) under load at 1365/1470/1575 MHz, not section 23 session data and not an attempt (DRAFT-3070-section23-attempt3.md option 0); E2 P3 as built: lowered 0 to 330 MHz from 806.25 mV up, flat 1455 MHz 806.25-943.75 mV, top 1650 MHz; profile store P1-P5 section hash dc2c45c54707ed31 (snapshot rtx3070-20261104-p5-e1, e53642e); driver 621.01; PL default 220 W; memory +0; IR off; Claude minimized; baseline under 5 pct"
+        },
+        {
+          "id": "log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop HWiNFO log",
+          "estimatedMinutes": 0.2
+        }
+      ]
+    },
+    {
+      "id": "cleanup",
+      "name": "Verify stock and the power limit",
+      "why": "End on stock, read back.",
+      "minutes": 2,
+      "priority": 0,
+      "preselected": true,
+      "locked": true,
+      "requires": [
+        "preflight"
+      ],
+      "group": null,
+      "finalRun": true,
+      "steps": [
+        {
+          "id": "profile",
+          "type": "apply-profile",
+          "name": "Apply profile P1 (stock)",
+          "estimatedMinutes": 0.2,
+          "slot": 1
+        },
+        {
+          "id": "power",
+          "type": "gate-power",
+          "name": "Power limit is still 220 W",
+          "estimatedMinutes": 0.1,
+          "limit": 220,
+          "default": 220,
+          "max": 264
+        },
+        {
+          "id": "witness-log-start",
+          "type": "hwinfo-start",
+          "name": "Start short witness voltage log",
+          "estimatedMinutes": 0.3,
+          "path": "kit:/results/hwinfo-{session}-rtx3070-s23p3check-cleanup-witness.csv"
+        },
+        {
+          "id": "witness-1155",
+          "type": "witness",
+          "name": "Locked 1155 MHz voltage witness for stock (P1), 0.735-0.756 V",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1140,
+          "coreMax": 1170,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1155,
+          "voltageMin": 0.735,
+          "voltageMax": 0.756
+        },
+        {
+          "id": "witness-1575",
+          "type": "witness",
+          "name": "Locked 1575 MHz voltage witness for stock (P1), 0.825-0.870 V",
+          "estimatedMinutes": 1.5,
+          "workload": "gemm",
+          "iterations": 400,
+          "coreMin": 1560,
+          "coreMax": 1590,
+          "memoryMin": 6700,
+          "memoryMax": 7100,
+          "lockMhz": 1575,
+          "voltageMin": 0.825,
+          "voltageMax": 0.87
+        },
+        {
+          "id": "witness-log-stop",
+          "type": "hwinfo-stop",
+          "name": "Stop witness voltage log",
+          "estimatedMinutes": 0.2
+        }
+      ]
+    }
+  ],
+  "checkOnly": true
+}

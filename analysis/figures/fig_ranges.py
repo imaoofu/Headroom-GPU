@@ -27,8 +27,8 @@ from fig_floor_optimum import CARDS, WORKLOADS, card_data
 
 def public_rows():
     rows = []
-    for name, filename in (("GTX 1080 Ti (consumer)", "gtx1080ti.csv"),
-                           ("RTX 2070 Super (consumer)", "gtx2070s.csv")):
+    for name, filename in (("GTX 1080 Ti (consumer)", "gtx1080ti-dvfs-real-Performance-Power.csv"),
+                           ("RTX 2070 Super (consumer)", "gtx2070s-dvfs-real-Performance-Power.csv")):
         cores = sorted(pd.read_csv(REPO / "data" / "external" / filename)["coreF"].unique())
         rows.append({"name": f"{name.split(' (')[0]}, public set", "grid": [float(c) for c in cores],
                      "default": STATED_BASE_CLOCK_MHZ[name], "optimum": None, "extension": None,

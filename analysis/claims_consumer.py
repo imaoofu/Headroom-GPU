@@ -3713,6 +3713,487 @@ def sessionDControlSplit():
 
 
 # --------------------------------------------------------------------------------------------------
+# 5.5.11 - the floor manipulation and its control on the RTX 3070 (REGISTERED-PREDICTIONS 23, attempt 3).
+# Added 2026-11-10. Every number comes from analysis/score_section23.py, the scorer committed before any
+# session data, run through its import-verifying path on the committed directory.
+
+def _stock3070(folder):
+    """One stock-protocol session of the RTX 3070, scored by the registered new-card scorer."""
+    import score_new_card
+    from audit_claims import REPO_ROOT
+
+    return score_new_card.score(REPO_ROOT / "data" / "frequency-sweeps" / folder)
+
+
+@claim("5.5.11-stock-again-floor", PAPER, "5.5.11")
+def section23StockAgainFloor():
+    new = [_stock3070("rtx3070-20261116"), _stock3070("rtx3070-20261116-repeat")]
+    old = _stock3070("rtx3070-20261103")
+    drivers = {r["driver"] for r in new}
+    floors = {(r["asc"][2], r["desc"][2], r["asc"][1], r["desc"][1], r["median"]) for r in new}
+    if drivers != {"621.24"} or len(floors) != 1:
+        return f"the two 2026-11-16 sessions no longer agree: drivers {drivers}, floors and medians {floors}"
+    volt_asc, volt_desc, end_asc, end_desc, m = next(iter(floors))
+    if volt_asc != volt_desc or end_asc != end_desc or (old["floor_end"], old["median"]) != (end_asc, m):
+        return "the 2026-11-16 floor or median no longer matches the 2026-11-03 primary"
+    return (f"In both sessions the floor is {volt_asc:.3f} V and ends at {end_asc:.0f} MHz in both directions, and "
+            f"the twelve-workload median optimum is {m:g} MHz")
+
+
+@claim("5.5.11-stock-again-counts", PAPER, "5.5.11")
+def section23StockAgainCounts():
+    def differ(a, b):
+        return sum(a["optima"][w] != b["optima"][w] for w in a["optima"])
+
+    new = [_stock3070("rtx3070-20261116"), _stock3070("rtx3070-20261116-repeat")]
+    old = [_stock3070("rtx3070-20261103"), _stock3070("rtx3070-20261103-repeat")]
+    across = sorted(differ(a, b) for a in old for b in new)
+    return (f"differ from each other at {differ(*new)} of 12 per-workload optima, the two 2026-11-03 sessions at "
+            f"{differ(*old)} of 12, and a session of one date differs from a session of the other at "
+            f"{across[0]}, {across[1]}, {across[2]} and {across[3]} of 12")
+
+
+SECTION23_DIR = "rtx3070-s23-20261108"
+_section23 = {}
+
+
+def section23():
+    if not _section23:
+        import json
+        import score_section23
+        from audit_claims import REPO_ROOT
+        curves = json.loads((REPO_ROOT / "docs" / "section23" / "curves.json").read_text(encoding="utf-8-sig"))
+        _section23["r"] = score_section23.score(REPO_ROOT / "data" / "frequency-sweeps" / SECTION23_DIR, curves)
+    return _section23["r"]
+
+
+@claim("5.5.11-results-table", PAPER, "5.5.11")
+def section23Table():
+    r = section23()
+    if (r["M1"], r["M2"], r["C"], r["gate"]) != ("FAIL_ABOVE", "FAILS", "HOLDS", True):
+        return f"verdicts changed: M1 {r['M1']}, M2 {r['M2']}, C {r['C']}, gate {r['gate']}"
+    m = r["medians"]
+    return (f"| `stock-1` | stock | {_mhz(m['stock-1'])} | — | baseline |\n"
+            f"| `e1-2` | E1 | {_mhz(m['e1-2'])} | within 0.5 grid positions of F′ = "
+            f"{r['e1Floor']['measuredMhz']} MHz | ⛔ M1 FAIL, {r['M1GapPositions']:.2f} positions above |\n"
+            f"| `e2-3` | E2 | {_mhz(m['e2-3'])} | equal to stock-1 | ✅ C HOLDS |\n"
+            f"| `stock-4` | stock | {_mhz(m['stock-4'])} | — | returned; worst workload "
+            f"{max(r['stockReturnPct'].values()):.3f}% |")
+
+
+@claim("5.5.11-checks", PAPER, "5.5.11")
+def section23Checks():
+    r = section23()
+    floor, e2 = r["e1Floor"], r["e2VoltageCheck"]
+    low = sorted(t for t, v in e2["byTarget"].items() if "medianCodeDifference" in v)
+    codes = {v["medianCodeDifference"] for t, v in e2["byTarget"].items() if t in low}
+    if floor["status"] != "PASS" or not e2["pass"] or codes != {0.0}:
+        return f"checks changed: floor {floor['status']}, E2 {e2['pass']}, codes {sorted(codes)}"
+    return (f"with F′ measured at {floor['measuredMhz']} MHz against {floor['decodedMhz']} decoded. "
+            f"E2's voltage check passed: +0 codes at every target up to {low[-1]} MHz, "
+            f"+{e2['byTarget'][1575]['medianVoltDifference']:.4f} V at 1575 MHz.")
+
+
+@claim("5.5.11-directions", PAPER, "5.5.11")
+def section23Directions():
+    o = section23()["optima"]
+    s = _directions(o["stock-1"], o["stock-4"])
+    e = _directions(o["stock-1"], o["e1-2"])
+    return (f"| `stock-4` against `stock-1`, identical curves | {s[0]} | {s[1]} | {s[2]} |\n"
+            f"| `e1-2` against `stock-1` | {e[0]} | {e[1]} | {e[2]} |")
+
+
+@claim("5.5.11-m2-and-control", PAPER, "5.5.11")
+def section23Control():
+    r = section23()
+    down = len(r["e1VsStock"]["below"])
+    c = r["changedCounts"]
+    return (f"M2 needed 9 down and got {down}: **M2 FAILS.** The control changed {c['e2VsStock1']} of 12 "
+            f"workloads against `stock-1`, beside {c['stock4VsStock1']} of 12 between the two identical stock "
+            f"suites in the same session and {c['registeredStockRepeat']} of 12 in the card's registered stock repeat.")
+
+
+@claim("5.5.11-regret", PAPER, "5.5.11")
+def section23Regret():
+    g = section23()["regretAtNearestGridPoint"]
+    return (f"Running E1 at the grid point nearest F′ ({g['gridPointMhz']} MHz) would have cost a mean of "
+            f"{g['meanPct']:.3f}% efficiency against each workload's E1 optimum, worst {g['worstPct']:.3f}% "
+            f"(`{g['worstWorkload']}`).")
+
+
+@claim("5.5.11-risers", PAPER, "5.5.11")
+def section23Risers():
+    o = section23()["optima"]
+    rose = [n for n in o["stock-1"] if o["e1-2"][n] > o["stock-1"][n]]
+    by = {}
+    for n in rose:
+        by.setdefault(o["e1-2"][n], []).append(f"`{n}`")
+    if sorted(by) != [1365, 1470] or len(by[1365]) != 1:
+        return f"risers changed: {by}"
+    top = by[1470]
+    if any(o["stock-4"][n] > o["stock-1"][n] for n in rose):
+        return "a riser also rose between the stock suites"
+    words = {4: "Four", 5: "Five"}
+    return (f"**{words.get(len(rose), len(rose))} compute workloads rose**: {', '.join(top[:-1])} and {top[-1]} to "
+            f"1470 MHz, {by[1365][0]} to 1365. None of the {['zero','one','two','three','four','five'][len(rose)]} "
+            f"rose between the two stock suites.")
+
+
+@claim("intro-contribution-3070", PAPER, "1")
+def section23Contribution():
+    import score_section23
+    r = section23()
+    shortening = score_section23.REGISTRATION.stock_floor_end_mhz - r["e1Floor"]["measuredMhz"]
+    step = r["medians"]["stock-1"] - r["medians"]["e1-2"]
+    grid = score_section23.REGISTRATION.targets
+    if step * 2 != grid[1] - grid[0] or (r["M1"], r["M2"], r["C"]) != ("FAIL_ABOVE", "FAILS", "HOLDS"):
+        return f"changed: median step {step}, verdicts {r['M1']} {r['M2']} {r['C']}"
+    # The pinned phrase sits on one line of the blockquote; the verdicts above guard the rest of it.
+    return f"shortening the floor by about {round(shortening, -1):.0f} MHz moved the median by half a grid step,"
+
+
+@claim("5.5.11-e1-ramp", PAPER, "5.5.11")
+def section23Ramp():
+    volts = section23()["e1DenseVolts"]
+    f = section23()["e1Floor"]["measuredMhz"]
+    top = max(volts)
+    return f"from {volts[f]:.3f} V at {f} MHz to {volts[top]:.3f} V at {top} MHz"
+
+
+# --------------------------------------------------------------------------------------------------
+# 5.5.12 - the four-rung floor ladder on the same RTX 3070 (REGISTERED-PREDICTIONS 24, attempt 1, the
+# result under the 2026-11-10 clarification of the re-run rule). Added 2026-11-11. Every number comes
+# from analysis/score_section24.py, committed before any session data, through its import-verifying path.
+
+SECTION24_DIR = "rtx3070-s24-20261110"
+SECTION24_RUNS = ("stock-1", "l1", "l2", "u1", "u2", "stock-last")
+_section24 = {}
+
+
+def section24():
+    if not _section24:
+        import score_section24
+        from audit_claims import REPO_ROOT
+        context = score_section24.read_context(REPO_ROOT / "docs" / "section24" / "scorer-context.json")
+        _section24["r"] = score_section24.score(REPO_ROOT / "data" / "frequency-sweeps" / SECTION24_DIR, context)
+    return _section24["r"]
+
+
+def _s24_status():
+    return {p["name"]: p["status"] for p in section24()["predictions"]}
+
+
+S24_EXPECTED = {"P1": "NOT SCOREABLE",
+                "P2 L1": "FAIL", "P3 L1": "HOLD", "P4 L1": "FAIL",
+                "P2 L2": "FAIL", "P3 L2": "FAIL", "P4 L2": "FAIL",
+                "P2 U1": "NOT SCOREABLE", "P3 U1": "NOT SCOREABLE", "P4 U1": "NOT SCOREABLE",
+                "P2 U2": "HOLD", "P3 U2": "HOLD", "P4 U2": "HOLD"}
+
+
+@claim("5.5.12-results-table", PAPER, "5.5.12")
+def section24Table():
+    r, status = section24(), _s24_status()
+    if status != S24_EXPECTED:
+        return f"verdicts changed: {status}"
+    m, f = r["medians"], r["floors"]
+    words = {"HOLD": "✅ HOLD", "FAIL": "⛔ FAIL", "NOT SCOREABLE": "NOT SCOREABLE"}
+    reasons = {p["name"]: p["reason"] for p in r["predictions"]}
+    import re
+
+    def count(name):
+        return re.match(r"(\d+) of", reasons[name]).group(1)
+
+    def gap(rung):
+        return abs(m[rung.lower()] - f[rung]["measuredMhz"])
+
+    rows = []
+    for rung in ("L1", "L2", "U1", "U2"):
+        p2, p3, p4 = (status[f"P{k} {rung}"] for k in (2, 3, 4))
+        denominator = "12 below" if rung.startswith("L") else "8 above"
+        if p2 == "NOT SCOREABLE":
+            cells = "not scored | not scored | not scored"
+        else:
+            cells = (f"{words[p2]}, {count('P2 ' + rung)} of 8 | {words[p3]}, {gap(rung):g} MHz | "
+                     f"{words[p4]}, {count('P4 ' + rung)} of {denominator}")
+        rows.append(f"| `{rung.lower()}` | {f[rung]['decodedMhz']:g} / {f[rung]['measuredMhz']} MHz | "
+                    f"{_mhz(m[rung.lower()])} | {cells} |")
+    return (f"| `stock-1` | 1290 MHz (2026-11-03) | {_mhz(m['stock-1'])} | — | — | — |\n"
+            + "\n".join(rows) +
+            f"\n| `stock-last` | — | {_mhz(m['stock-last'])} | — | — | — |")
+
+
+@claim("5.5.12-gates", PAPER, "5.5.12")
+def section24Gates():
+    r = section24()
+    volts, f = r["descriptive"]["U1"]["denseVolts"], r["floors"]
+    low = [t for t, v in volts.items() if t <= f["U1"]["measuredMhz"] and abs(v - 0.744) > 0.003]
+    passed = [g for g in r["gates"] if g["name"].startswith("G2") and g["status"] == "SCOREABLE"]
+    if f["U1"]["status"] != "FLOOR_CHECK_FAILED" or len(low) != 1 or len(passed) != 3:
+        return f"floor checks changed: U1 {f['U1']['status']}, off-floor targets {low}, {len(passed)} passed"
+    return (f"The stock return passed: both stock medians are {_mhz(r['medians']['stock-1'])}, and no workload "
+            f"changed by more than {max(r['stockReturnPct'].values()):.3f}% against the 1.5% bar. L1's, L2's and "
+            f"U2's floor checks passed. **U1's failed on one target:** at {low[0]} MHz, inside its measured floor "
+            f"(floor end {f['U1']['measuredMhz']} MHz), it read {volts[low[0]]:.3f} V, one code below 0.744 V, "
+            f"where the registered tolerance is ±0.003 V.")
+
+
+@claim("5.5.12-directions", PAPER, "5.5.12")
+def section24Directions():
+    r = section24()
+    o = r["optima"]
+    s = _directions(o["stock-1"], o["stock-last"])
+    rows = [f"| `stock-last`, identical curve | {s[0]} | {s[1]} | {s[2]} | {12 - s[2]} of 12 |"]
+    for rung in ("L1", "L2", "U1", "U2"):
+        d = r["descriptive"][rung]["vsStock"]
+        rows.append(f"| `{rung.lower()}` | {len(d['below'])} | {len(d['above'])} | {len(d['equal'])} | "
+                    f"{r['descriptive'][rung]['changed']} of 12 |")
+    return "\n".join(rows)
+
+
+@claim("5.5.12-optima-table", PAPER, "5.5.12")
+def section24Optima():
+    o = section24()["optima"]
+    return "\n".join(f"| `{n}` | " + " | ".join(f"{o[run][n]:g}" for run in SECTION24_RUNS) + " |"
+                     for n in o["stock-1"])
+
+
+@claim("5.5.12-regret", PAPER, "5.5.12")
+def section24Regret():
+    d = section24()["descriptive"]
+    parts = [f"{rung} {d[rung]['regret']['meanPct']:.3f}% at {d[rung]['regret']['gridPointMhz']} MHz "
+             f"(worst {d[rung]['regret']['worstPct']:.3f}%, `{d[rung]['regret']['worstWorkload']}`)"
+             for rung in ("L1", "L2", "U2")]
+    u1 = d["U1"]["regret"]
+    return (f"{'; '.join(parts)}. U1, unscored, gives {u1['meanPct']:.3f}% at {u1['gridPointMhz']} MHz")
+
+
+@claim("intro-contribution-3070-ladder", PAPER, "1")
+def section24Contribution():
+    r, status = section24(), _s24_status()
+    m, f = r["medians"], r["floors"]
+    half_step = m["stock-1"] - m["l1"] == m["stock-1"] - m["l2"] == 52.5
+    if status != S24_EXPECTED or not half_step or m["u2"] != f["U2"]["measuredMhz"]:
+        return f"changed: verdicts {status}, medians {m}"
+    # The pinned phrase sits on one line of the blockquote; the guards above cover the rest of the clause.
+    return f"holding the floor voltage to {f['U2']['measuredMhz']} MHz, put the median on its floor end;"
+
+
+@claim("5.5.12-down-ramps", PAPER, "5.5.12")
+def section24Ramps():
+    r = section24()
+    parts = []
+    for rung in ("L1", "L2"):
+        volts, end = r["descriptive"][rung]["denseVolts"], r["floors"][rung]["measuredMhz"]
+        top = max(volts)
+        parts.append(f"{rung} from {volts[end]:.3f} V at {end} MHz to {volts[top]:.3f} V at {top} MHz")
+    return f"{parts[0]} and {parts[1]}"
+
+
+# --------------------------------------------------------------------------------------------------
+# 5.5.13 - the edge test on the same RTX 3070 (REGISTERED-PREDICTIONS 25, attempt 2, the first SCOREABLE
+# attempt and therefore the result). Added 2026-11-14. Every number comes from analysis/score_section25.py
+# through its import-verifying path. Attempt 1 is read only for its attempt-level status and its stock
+# medians; its arm results are NOT SCOREABLE and are never rendered.
+
+SECTION25_DIR = "rtx3070-s25-20261114"
+SECTION25_ATTEMPT1_DIR = "rtx3070-s25-20261112"
+SECTION25_RUNS = ("stock-1", "r1", "r2", "stock-last")
+S25_EXPECTED = {"Q1": "FAIL", "Q2": "HOLD", "Q3 R3": "NOT SCOREABLE", "Q3 R4": "NOT SCOREABLE",
+                "Q3 order": "NOT SCOREABLE"}
+_section25 = {}
+
+
+def section25(directory=SECTION25_DIR):
+    if directory not in _section25:
+        import score_section25
+        from audit_claims import REPO_ROOT
+        context = score_section25.read_context(REPO_ROOT / "docs" / "section25" / "scorer-context.json")
+        _section25[directory] = score_section25.score(REPO_ROOT / "data" / "frequency-sweeps" / directory, context)
+    return _section25[directory]
+
+
+def _s25_changed():
+    r = section25()
+    status = {p["name"]: p["status"] for p in r["predictions"]}
+    if r["attemptStatus"] != "SCOREABLE" or status != S25_EXPECTED:
+        return f"verdicts changed: attempt {r['attemptStatus']}, {status}"
+    return None
+
+
+@claim("5.5.13-results-table", PAPER, "5.5.13")
+def section25Table():
+    r = section25()
+    if _s25_changed():
+        return _s25_changed()
+    compute = [n for n in r["optima"]["r1"] if n not in ("copy", "reduce", "softmax", "layernorm")]
+    rows = []
+    for arm in ("R1", "R2"):
+        run, f = arm.lower(), r["floors"][arm]
+        high = sum(r["optima"][run][n] >= 1575 for n in compute)
+        rows.append(f"| `{run}` | {f['decodedMhz']:g} / {f['measuredMhz']} MHz | {_mhz(r['medians'][run])} | "
+                    f"{len(r['descriptive'][arm]['nearFloorCompute'])} of 8 | {high} of 8 |")
+    return (f"| `stock-1` | — | {_mhz(r['medians']['stock-1'])} | — | — |\n" + "\n".join(rows) +
+            f"\n| `stock-last` | — | {_mhz(r['medians']['stock-last'])} | — | — |")
+
+
+@claim("5.5.13-gates", PAPER, "5.5.13")
+def section25Gates():
+    r = section25()
+    blocked = [g["name"] for g in r["gates"] if g["status"] != "SCOREABLE"]
+    medians = r["allWorkloadMedians"]
+    if blocked or medians["stock-1"] != medians["stock-last"]:
+        return f"gates changed: {blocked}, stock medians {medians}"
+    return (f"both twelve-workload stock medians are {_mhz(medians['stock-1'])}, and no workload changed by more "
+            f"than {max(r['stockReturnPct'].values()):.3f}% against the 1.5% bar. Every slot witness")
+
+
+@claim("5.5.13-shelf", PAPER, "5.5.13")
+def section25Shelf():
+    r = section25()
+    one, two = (r["descriptive"][arm]["denseVolts"] for arm in ("R1", "R2"))
+    end1, end2 = (r["floors"][arm]["measuredMhz"] for arm in ("R1", "R2"))
+    flat = (all(v == 0.744 for t, v in one.items() if t <= end1) and all(v == 0.744 for t, v in two.items() if t <= end2)
+            and two[1530] == two[1560] and two[1590] == two[1620])
+    if not flat:
+        return f"dense voltages changed: R1 {one}, R2 {two}"
+    return (f"R1's dense sweep read 0.744 V up to {end1} MHz, {one[1500]:.3f} V at 1500 MHz and {one[1530]:.3f} V at "
+            f"1530 MHz. R2's read 0.744 V up to {end2} MHz, {two[1530]:.3f} V at 1530 and 1560 MHz, {two[1590]:.3f} V at "
+            f"1590 and 1620 MHz, and {two[1650]:.3f} V at 1650 MHz. So at 1620 MHz R2 ran two codes above the floor "
+            f"where R1 read {one[1620]:.3f} V.")
+
+
+@claim("5.5.13-optima-table", PAPER, "5.5.13")
+def section25Optima():
+    o = section25()["optima"]
+    return "\n".join(f"| `{n}` | " + " | ".join(f"{o[run][n]:g}" for run in SECTION25_RUNS) + " |"
+                     for n in o["stock-1"])
+
+
+@claim("5.5.13-directions", PAPER, "5.5.13")
+def section25Directions():
+    r = section25()
+    o, move = r["optima"], r["r1R2Movement"]
+    s = _directions(o["stock-1"], o["stock-last"])
+    rows = [f"| `stock-last` against `stock-1`, identical curve | {s[0]} | {s[1]} | {s[2]} | {12 - s[2]} of 12 |"]
+    for arm in ("R1", "R2"):
+        d = r["descriptive"][arm]["vsStock"]
+        rows.append(f"| `{arm.lower()}` against `stock-1` | {len(d['below'])} | {len(d['above'])} | "
+                    f"{len(d['equal'])} | {r['descriptive'][arm]['changed']} of 12 |")
+    for key, label, size in (("compute", "compute-bound eight", 8), ("memory", "memory-bound four", 4)):
+        d = move[key]
+        rows.append(f"| `r2` against `r1`, {label} | {len(d['below'])} | {len(d['above'])} | {len(d['equal'])} | "
+                    f"{size - len(d['equal'])} of {size} |")
+    return "\n".join(rows)
+
+
+@claim("5.5.13-regret", PAPER, "5.5.13")
+def section25Regret():
+    d = section25()["descriptive"]
+    if d["R1"]["regret"]["gridPointMhz"] != 1470 or d["R2"]["regret"]["gridPointMhz"] != 1470:
+        return "regret grid point changed"
+    return "; ".join(f"{arm} {d[arm]['regret']['meanPct']:.3f}% (worst {d[arm]['regret']['worstPct']:.3f}%, "
+                     f"`{d[arm]['regret']['worstWorkload']}`)" for arm in ("R1", "R2"))
+
+
+@claim("5.5.13-counter", PAPER, "5.5.13")
+def section25Counter():
+    r = section25()
+    c = r["counterReported"]
+    first = section25(SECTION25_ATTEMPT1_DIR)["counterReported"]
+    expected = (c["conditions"]["G1"] is False and c["registeredConditions"]["G1"] is True
+                and c["agreement"]["Q1"] and c["agreement"]["Q2"]
+                and first["conditions"]["G1"] is True and first["registeredConditions"]["G1"] is False)
+    if not expected:
+        return f"counter agreement changed: {c['conditions']}, attempt 1 {first['conditions']}"
+    return (f"the counter puts the closing stock suite's twelve-workload median at "
+            f"{_mhz(c['allWorkloadMedians']['stock-last'])} against {_mhz(r['allWorkloadMedians']['stock-last'])}")
+
+
+@claim("5.5.13-counter-q1", PAPER, "5.5.13")
+def section25CounterQ1():
+    return f"counter {len(section25()['counterReported']['q1AtOrAbove1575'])} of 8 R2 optima is at or above 1575 MHz"
+
+
+@claim("5.5.13-attempt-1", PAPER, "5.5.13")
+def section25AttemptOne():
+    first = section25(SECTION25_ATTEMPT1_DIR)
+    blocked = [g["name"] for g in first["gates"] if g["status"] != "SCOREABLE"]
+    if first["attemptStatus"] != "NOT SCOREABLE" or blocked != ["G1 stock return"]:
+        return f"attempt 1 changed: {first['attemptStatus']}, blocked {blocked}"
+    m = first["allWorkloadMedians"]
+    return f"its two twelve-workload stock medians differed, {m['stock-1']:g} against {_mhz(m['stock-last'])}"
+
+
+def _s25_suite_frames(pattern):
+    """One RTX 3070 suite's twelve sweep CSVs, keyed by workload. The pattern must match exactly one folder."""
+    import glob
+    import re
+
+    import pandas as pd
+    from audit_claims import REPO_ROOT
+
+    suites = glob.glob(str(REPO_ROOT / "data" / "frequency-sweeps" / pattern))
+    if len(suites) != 1:
+        raise ValueError(f"{pattern} matches {len(suites)} folders")
+    frames = {}
+    for path in sorted(glob.glob(suites[0] + "/*_sweep.csv")):
+        workload = re.search(r"-([a-z0-9]+)_sweep\.csv$", path).group(1)
+        frames[workload] = pd.read_csv(path, encoding="utf-8-sig").set_index("target_frequency_mhz")
+    return frames
+
+
+S25_TEMPERATURE_SUITES = tuple(f"rtx3070-s24-20261110/*rtx3070-s24-{run}" for run in SECTION24_RUNS) + tuple(
+    f"rtx3070-s25-20261114/*rtx3070-s25-{run}" for run in SECTION25_RUNS)
+
+
+def _s25_temperature_dips():
+    """Per sweep: mean die temperature at 1155 and 1260 MHz minus the mean at 1050 and 1365 MHz."""
+    dips = {}
+    for pattern in S25_TEMPERATURE_SUITES:
+        for workload, frame in _s25_suite_frames(pattern).items():
+            t = frame["temperature_avg_c"]
+            dips.setdefault(workload, []).append((t[1155] + t[1260]) / 2 - (t[1050] + t[1365]) / 2)
+    return dips
+
+
+@claim("5.5.13-temperature-dip", PAPER, "5.5.13")
+def section25TemperatureDip():
+    dips = _s25_temperature_dips()
+    sweeps = sum(len(v) for v in dips.values())
+    means = {n: sum(v) / len(v) for n, v in dips.items()}
+    coolest = sorted(means, key=means.get)[:3]
+    none = sum(m > 0 for m in means.values())
+    if sweeps != 120 or coolest != ["gemm", "bgemm64", "conv"] or none != 6:
+        return f"temperature pattern changed: {sweeps} sweeps, coolest {coolest}, {none} with no dip"
+    return (f"`gemm` by {-means['gemm']:.2f} °C on average, `bgemm64` by {-means['bgemm64']:.2f} °C and `conv` by "
+            f"{-means['conv']:.2f} °C")
+
+
+@claim("5.5.13-temperature-slope", PAPER, "5.5.13")
+def section25TemperatureSlope():
+    import numpy as np
+
+    slopes, spans = [], []
+    for first, last in (("rtx3070-s24-20261110/*rtx3070-s24-stock-1", "rtx3070-s24-20261110/*rtx3070-s24-stock-last"),
+                        ("rtx3070-s25-20261114/*rtx3070-s25-stock-1", "rtx3070-s25-20261114/*rtx3070-s25-stock-last")):
+        a, b = _s25_suite_frames(first), _s25_suite_frames(last)
+        d_temp, d_power = [], []
+        for workload in a:
+            for target in a[workload].index:
+                x, y = a[workload].loc[target], b[workload].loc[target]
+                # Matched clocks only, so the undershot top targets do not mix clocks.
+                if abs(x["achieved_frequency_avg"] - y["achieved_frequency_avg"]) < 5:
+                    d_temp.append(y["temperature_avg_c"] - x["temperature_avg_c"])
+                    d_power.append(100 * np.log(y["energy_avg_power_w"] / x["energy_avg_power_w"]))
+        slopes.append(np.polyfit(d_temp, d_power, 1)[0])
+        spans.append(float(np.mean(np.abs(d_temp))))
+    if max(spans) >= 1:
+        return f"matched temperature differences changed: {spans}"
+    return (f"changed by {slopes[0]:.2f}% per °C in §24's session and by {slopes[1]:.2f}% per °C in this one"
+            ).replace("-", "−")
+
+
+# --------------------------------------------------------------------------------------------------
 # 5.5.10 - LLM decode against the load floor on the RTX 5060 Ti (REGISTERED-PREDICTIONS 13). Added
 # 2026-09-28. Verdicts and efficiencies come from analysis/score_q1_llm.py, the scorer committed with
 # the data; nothing here re-implements its criteria.

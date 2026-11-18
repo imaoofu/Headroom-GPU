@@ -1,0 +1,1613 @@
+{
+    "afterRevertHuman":  null,
+    "volumeLabel":  "ESD-USB",
+    "runs":  [
+                 {
+                     "id":  "preflight",
+                     "name":  "Verify the registered store and stock",
+                     "why":  "Check the card before collecting.",
+                     "minutes":  3,
+                     "priority":  0,
+                     "preselected":  true,
+                     "locked":  true,
+                     "requires":  [
+
+                                  ],
+                     "group":  null,
+                     "finalRun":  false,
+                     "steps":  [
+                                   {
+                                       "id":  "profile-hash",
+                                       "type":  "gate-hash",
+                                       "name":  "Verify the registered profile store",
+                                       "estimatedMinutes":  0.1,
+                                       "path":  "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg",
+                                       "prefix":  "6FBC43F355D716AC",
+                                       "sections":  [
+                                                        "Profile1",
+                                                        "Profile2",
+                                                        "Profile3",
+                                                        "Profile4",
+                                                        "Profile5"
+                                                    ]
+                                   },
+                                   {
+                                       "id":  "profile",
+                                       "type":  "apply-profile",
+                                       "name":  "Apply registered stock profile",
+                                       "estimatedMinutes":  0.2,
+                                       "slot":  1
+                                   },
+                                   {
+                                       "id":  "live-curve",
+                                       "type":  "live-curve",
+                                       "name":  "Check Afterburner\u0027s live curve against P1",
+                                       "estimatedMinutes":  0.1,
+                                       "slot":  1,
+                                       "gpu":  "DEV_2484",
+                                       "path":  "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+                                   },
+                                   {
+                                       "id":  "power",
+                                       "type":  "gate-power",
+                                       "name":  "Verify the default 220 W power limit",
+                                       "estimatedMinutes":  0.1,
+                                       "limit":  220,
+                                       "default":  220,
+                                       "max":  264
+                                   },
+                                   {
+                                       "id":  "quiet",
+                                       "type":  "gate-quiet",
+                                       "name":  "Verify a quiet card",
+                                       "estimatedMinutes":  0.3,
+                                       "maxUtil":  5
+                                   },
+                                   {
+                                       "id":  "sensors",
+                                       "type":  "human",
+                                       "name":  "Confirm HWiNFO Sensors",
+                                       "estimatedMinutes":  0.5,
+                                       "launchHwinfo":  true,
+                                       "instruction":  "Open Sensors only and close any update popup."
+                                   },
+                                   {
+                                       "id":  "witness-log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start slot witness voltage log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-preflight-witness.csv"
+                                   },
+                                   {
+                                       "id":  "witness-1290",
+                                       "type":  "witness",
+                                       "name":  "Identify stock at locked 1290 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1275,
+                                       "coreMax":  1305,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1290,
+                                       "voltageMin":  0.728,
+                                       "voltageMax":  0.753
+                                   },
+                                   {
+                                       "id":  "witness-1470",
+                                       "type":  "witness",
+                                       "name":  "Identify stock at locked 1470 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1455,
+                                       "coreMax":  1485,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1470,
+                                       "voltageMin":  0.775,
+                                       "voltageMax":  0.83
+                                   },
+                                   {
+                                       "id":  "witness-log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop slot witness voltage log",
+                                       "estimatedMinutes":  0.2
+                                   }
+                               ]
+                 },
+                 {
+                     "id":  "stock-1",
+                     "name":  "stock-1 suite",
+                     "why":  "Collect the registered twelve workloads.",
+                     "minutes":  70,
+                     "priority":  0,
+                     "preselected":  true,
+                     "locked":  true,
+                     "requires":  [
+                                      "preflight"
+                                  ],
+                     "group":  "section24",
+                     "finalRun":  false,
+                     "steps":  [
+                                   {
+                                       "id":  "profile",
+                                       "type":  "apply-profile",
+                                       "name":  "Apply registered stock profile P1",
+                                       "estimatedMinutes":  0.2,
+                                       "slot":  1
+                                   },
+                                   {
+                                       "id":  "live-curve",
+                                       "type":  "live-curve",
+                                       "name":  "Check Afterburner\u0027s live curve against P1",
+                                       "estimatedMinutes":  0.1,
+                                       "slot":  1,
+                                       "gpu":  "DEV_2484",
+                                       "path":  "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+                                   },
+                                   {
+                                       "id":  "witness-log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start slot witness voltage log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-stock-1-witness.csv"
+                                   },
+                                   {
+                                       "id":  "witness-1290",
+                                       "type":  "witness",
+                                       "name":  "Identify stock at locked 1290 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1275,
+                                       "coreMax":  1305,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1290,
+                                       "voltageMin":  0.728,
+                                       "voltageMax":  0.753
+                                   },
+                                   {
+                                       "id":  "witness-1470",
+                                       "type":  "witness",
+                                       "name":  "Identify stock at locked 1470 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1455,
+                                       "coreMax":  1485,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1470,
+                                       "voltageMin":  0.775,
+                                       "voltageMax":  0.83
+                                   },
+                                   {
+                                       "id":  "witness-log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop slot witness voltage log",
+                                       "estimatedMinutes":  0.2
+                                   },
+                                   {
+                                       "id":  "minimize",
+                                       "type":  "minimize-known-renderers",
+                                       "name":  "Minimize Claude before measuring",
+                                       "estimatedMinutes":  0.1
+                                   },
+                                   {
+                                       "id":  "log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start HWiNFO log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-stock-1.csv"
+                                   },
+                                   {
+                                       "id":  "collect",
+                                       "type":  "suite",
+                                       "name":  "Collect 12-workload suite",
+                                       "estimatedMinutes":  67,
+                                       "label":  "rtx3070-s24-stock-1",
+                                       "settings":  "REGISTERED-PREDICTIONS section 24; registered store 6FBC43F355D716AC; power default 220 W; memory unchanged",
+                                       "workloads":  [
+                                                         "copy",
+                                                         "reduce",
+                                                         "softmax",
+                                                         "layernorm",
+                                                         "bgemm32",
+                                                         "bgemm64",
+                                                         "bgemm128",
+                                                         "bgemm256",
+                                                         "bgemm1024",
+                                                         "attention",
+                                                         "conv",
+                                                         "gemm"
+                                                     ],
+                                       "iterations":  [
+                                                          2988,
+                                                          3099,
+                                                          2495,
+                                                          1933,
+                                                          844,
+                                                          1934,
+                                                          2713,
+                                                          2086,
+                                                          558,
+                                                          123,
+                                                          377,
+                                                          120
+                                                      ],
+                                       "targetsMhz":  [
+                                                          840,
+                                                          945,
+                                                          1050,
+                                                          1155,
+                                                          1260,
+                                                          1365,
+                                                          1470,
+                                                          1575,
+                                                          1680,
+                                                          1785,
+                                                          1890,
+                                                          1995,
+                                                          2100
+                                                      ],
+                                       "expectedMemoryClockMhz":  6801
+                                   },
+                                   {
+                                       "id":  "log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop HWiNFO log",
+                                       "estimatedMinutes":  0.2
+                                   }
+                               ]
+                 },
+                 {
+                     "id":  "l1-dense",
+                     "name":  "L1 dense floor sweep",
+                     "why":  "Measure the floor before its suite.",
+                     "minutes":  15,
+                     "priority":  0,
+                     "preselected":  true,
+                     "locked":  true,
+                     "requires":  [
+                                      "stock-1"
+                                  ],
+                     "group":  "section24",
+                     "finalRun":  false,
+                     "steps":  [
+                                   {
+                                       "id":  "profile",
+                                       "type":  "apply-profile",
+                                       "name":  "Apply registered L1 profile P2",
+                                       "estimatedMinutes":  0.2,
+                                       "slot":  2
+                                   },
+                                   {
+                                       "id":  "live-curve",
+                                       "type":  "live-curve",
+                                       "name":  "Check Afterburner\u0027s live curve against P2",
+                                       "estimatedMinutes":  0.1,
+                                       "slot":  2,
+                                       "gpu":  "DEV_2484",
+                                       "path":  "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+                                   },
+                                   {
+                                       "id":  "witness-log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start slot witness voltage log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-l1-dense-witness.csv"
+                                   },
+                                   {
+                                       "id":  "witness-1200",
+                                       "type":  "witness",
+                                       "name":  "Identify L1 at locked 1200 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1185,
+                                       "coreMax":  1215,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1200,
+                                       "voltageMin":  0.728,
+                                       "voltageMax":  0.759
+                                   },
+                                   {
+                                       "id":  "witness-1290",
+                                       "type":  "witness",
+                                       "name":  "Identify L1 at locked 1290 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1275,
+                                       "coreMax":  1305,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1290,
+                                       "voltageMin":  0.747,
+                                       "voltageMax":  0.772
+                                   },
+                                   {
+                                       "id":  "witness-log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop slot witness voltage log",
+                                       "estimatedMinutes":  0.2
+                                   },
+                                   {
+                                       "id":  "minimize",
+                                       "type":  "minimize-known-renderers",
+                                       "name":  "Minimize Claude before measuring",
+                                       "estimatedMinutes":  0.1
+                                   },
+                                   {
+                                       "id":  "log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start HWiNFO log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-l1-dense.csv"
+                                   },
+                                   {
+                                       "id":  "sweep",
+                                       "type":  "sweep",
+                                       "name":  "Measure L1\u0027s floor end with descending gemm",
+                                       "estimatedMinutes":  13,
+                                       "label":  "rtx3070-s24-l1-dense",
+                                       "workload":  "gemm",
+                                       "iterations":  120,
+                                       "points":  11,
+                                       "direction":  "descending",
+                                       "targetsMhz":  [
+                                                          1005,
+                                                          1035,
+                                                          1065,
+                                                          1095,
+                                                          1125,
+                                                          1155,
+                                                          1185,
+                                                          1215,
+                                                          1245,
+                                                          1275,
+                                                          1305
+                                                      ],
+                                       "output":  "kit:/results/{session}-rtx3070-s24-l1-dense",
+                                       "settings":  "REGISTERED-PREDICTIONS section 24; registered store 6FBC43F355D716AC; power default 220 W; memory unchanged"
+                                   },
+                                   {
+                                       "id":  "log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop HWiNFO log",
+                                       "estimatedMinutes":  0.2
+                                   }
+                               ]
+                 },
+                 {
+                     "id":  "l1",
+                     "name":  "l1 suite",
+                     "why":  "Collect the registered twelve workloads.",
+                     "minutes":  70,
+                     "priority":  0,
+                     "preselected":  true,
+                     "locked":  true,
+                     "requires":  [
+                                      "l1-dense"
+                                  ],
+                     "group":  "section24",
+                     "finalRun":  false,
+                     "steps":  [
+                                   {
+                                       "id":  "profile",
+                                       "type":  "apply-profile",
+                                       "name":  "Apply registered L1 profile P2",
+                                       "estimatedMinutes":  0.2,
+                                       "slot":  2
+                                   },
+                                   {
+                                       "id":  "live-curve",
+                                       "type":  "live-curve",
+                                       "name":  "Check Afterburner\u0027s live curve against P2",
+                                       "estimatedMinutes":  0.1,
+                                       "slot":  2,
+                                       "gpu":  "DEV_2484",
+                                       "path":  "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+                                   },
+                                   {
+                                       "id":  "witness-log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start slot witness voltage log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-l1-witness.csv"
+                                   },
+                                   {
+                                       "id":  "witness-1200",
+                                       "type":  "witness",
+                                       "name":  "Identify L1 at locked 1200 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1185,
+                                       "coreMax":  1215,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1200,
+                                       "voltageMin":  0.728,
+                                       "voltageMax":  0.759
+                                   },
+                                   {
+                                       "id":  "witness-1290",
+                                       "type":  "witness",
+                                       "name":  "Identify L1 at locked 1290 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1275,
+                                       "coreMax":  1305,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1290,
+                                       "voltageMin":  0.747,
+                                       "voltageMax":  0.772
+                                   },
+                                   {
+                                       "id":  "witness-log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop slot witness voltage log",
+                                       "estimatedMinutes":  0.2
+                                   },
+                                   {
+                                       "id":  "minimize",
+                                       "type":  "minimize-known-renderers",
+                                       "name":  "Minimize Claude before measuring",
+                                       "estimatedMinutes":  0.1
+                                   },
+                                   {
+                                       "id":  "log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start HWiNFO log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-l1.csv"
+                                   },
+                                   {
+                                       "id":  "collect",
+                                       "type":  "suite",
+                                       "name":  "Collect 12-workload suite",
+                                       "estimatedMinutes":  67,
+                                       "label":  "rtx3070-s24-l1",
+                                       "settings":  "REGISTERED-PREDICTIONS section 24; registered store 6FBC43F355D716AC; power default 220 W; memory unchanged",
+                                       "workloads":  [
+                                                         "copy",
+                                                         "reduce",
+                                                         "softmax",
+                                                         "layernorm",
+                                                         "bgemm32",
+                                                         "bgemm64",
+                                                         "bgemm128",
+                                                         "bgemm256",
+                                                         "bgemm1024",
+                                                         "attention",
+                                                         "conv",
+                                                         "gemm"
+                                                     ],
+                                       "iterations":  [
+                                                          2988,
+                                                          3099,
+                                                          2495,
+                                                          1933,
+                                                          844,
+                                                          1934,
+                                                          2713,
+                                                          2086,
+                                                          558,
+                                                          123,
+                                                          377,
+                                                          120
+                                                      ],
+                                       "targetsMhz":  [
+                                                          840,
+                                                          945,
+                                                          1050,
+                                                          1155,
+                                                          1260,
+                                                          1365,
+                                                          1470,
+                                                          1575,
+                                                          1680,
+                                                          1785,
+                                                          1890,
+                                                          1995,
+                                                          2100
+                                                      ],
+                                       "expectedMemoryClockMhz":  6801
+                                   },
+                                   {
+                                       "id":  "log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop HWiNFO log",
+                                       "estimatedMinutes":  0.2
+                                   }
+                               ]
+                 },
+                 {
+                     "id":  "l2-dense",
+                     "name":  "L2 dense floor sweep",
+                     "why":  "Measure the floor before its suite.",
+                     "minutes":  15,
+                     "priority":  0,
+                     "preselected":  true,
+                     "locked":  true,
+                     "requires":  [
+                                      "l1"
+                                  ],
+                     "group":  "section24",
+                     "finalRun":  false,
+                     "steps":  [
+                                   {
+                                       "id":  "profile",
+                                       "type":  "apply-profile",
+                                       "name":  "Apply registered L2 profile P3",
+                                       "estimatedMinutes":  0.2,
+                                       "slot":  3
+                                   },
+                                   {
+                                       "id":  "live-curve",
+                                       "type":  "live-curve",
+                                       "name":  "Check Afterburner\u0027s live curve against P3",
+                                       "estimatedMinutes":  0.1,
+                                       "slot":  3,
+                                       "gpu":  "DEV_2484",
+                                       "path":  "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+                                   },
+                                   {
+                                       "id":  "witness-log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start slot witness voltage log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-l2-dense-witness.csv"
+                                   },
+                                   {
+                                       "id":  "witness-1200",
+                                       "type":  "witness",
+                                       "name":  "Identify L2 at locked 1200 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1185,
+                                       "coreMax":  1215,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1200,
+                                       "voltageMin":  0.747,
+                                       "voltageMax":  0.772
+                                   },
+                                   {
+                                       "id":  "witness-1305",
+                                       "type":  "witness",
+                                       "name":  "Identify L2 at locked 1305 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1290,
+                                       "coreMax":  1320,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1305,
+                                       "voltageMin":  0.759,
+                                       "voltageMax":  0.785
+                                   },
+                                   {
+                                       "id":  "witness-log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop slot witness voltage log",
+                                       "estimatedMinutes":  0.2
+                                   },
+                                   {
+                                       "id":  "minimize",
+                                       "type":  "minimize-known-renderers",
+                                       "name":  "Minimize Claude before measuring",
+                                       "estimatedMinutes":  0.1
+                                   },
+                                   {
+                                       "id":  "log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start HWiNFO log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-l2-dense.csv"
+                                   },
+                                   {
+                                       "id":  "sweep",
+                                       "type":  "sweep",
+                                       "name":  "Measure L2\u0027s floor end with descending gemm",
+                                       "estimatedMinutes":  13,
+                                       "label":  "rtx3070-s24-l2-dense",
+                                       "workload":  "gemm",
+                                       "iterations":  120,
+                                       "points":  11,
+                                       "direction":  "descending",
+                                       "targetsMhz":  [
+                                                          900,
+                                                          930,
+                                                          960,
+                                                          990,
+                                                          1020,
+                                                          1050,
+                                                          1080,
+                                                          1110,
+                                                          1140,
+                                                          1170,
+                                                          1200
+                                                      ],
+                                       "output":  "kit:/results/{session}-rtx3070-s24-l2-dense",
+                                       "settings":  "REGISTERED-PREDICTIONS section 24; registered store 6FBC43F355D716AC; power default 220 W; memory unchanged"
+                                   },
+                                   {
+                                       "id":  "log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop HWiNFO log",
+                                       "estimatedMinutes":  0.2
+                                   }
+                               ]
+                 },
+                 {
+                     "id":  "l2",
+                     "name":  "l2 suite",
+                     "why":  "Collect the registered twelve workloads.",
+                     "minutes":  70,
+                     "priority":  0,
+                     "preselected":  true,
+                     "locked":  true,
+                     "requires":  [
+                                      "l2-dense"
+                                  ],
+                     "group":  "section24",
+                     "finalRun":  false,
+                     "steps":  [
+                                   {
+                                       "id":  "profile",
+                                       "type":  "apply-profile",
+                                       "name":  "Apply registered L2 profile P3",
+                                       "estimatedMinutes":  0.2,
+                                       "slot":  3
+                                   },
+                                   {
+                                       "id":  "live-curve",
+                                       "type":  "live-curve",
+                                       "name":  "Check Afterburner\u0027s live curve against P3",
+                                       "estimatedMinutes":  0.1,
+                                       "slot":  3,
+                                       "gpu":  "DEV_2484",
+                                       "path":  "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+                                   },
+                                   {
+                                       "id":  "witness-log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start slot witness voltage log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-l2-witness.csv"
+                                   },
+                                   {
+                                       "id":  "witness-1200",
+                                       "type":  "witness",
+                                       "name":  "Identify L2 at locked 1200 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1185,
+                                       "coreMax":  1215,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1200,
+                                       "voltageMin":  0.747,
+                                       "voltageMax":  0.772
+                                   },
+                                   {
+                                       "id":  "witness-1305",
+                                       "type":  "witness",
+                                       "name":  "Identify L2 at locked 1305 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1290,
+                                       "coreMax":  1320,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1305,
+                                       "voltageMin":  0.759,
+                                       "voltageMax":  0.785
+                                   },
+                                   {
+                                       "id":  "witness-log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop slot witness voltage log",
+                                       "estimatedMinutes":  0.2
+                                   },
+                                   {
+                                       "id":  "minimize",
+                                       "type":  "minimize-known-renderers",
+                                       "name":  "Minimize Claude before measuring",
+                                       "estimatedMinutes":  0.1
+                                   },
+                                   {
+                                       "id":  "log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start HWiNFO log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-l2.csv"
+                                   },
+                                   {
+                                       "id":  "collect",
+                                       "type":  "suite",
+                                       "name":  "Collect 12-workload suite",
+                                       "estimatedMinutes":  67,
+                                       "label":  "rtx3070-s24-l2",
+                                       "settings":  "REGISTERED-PREDICTIONS section 24; registered store 6FBC43F355D716AC; power default 220 W; memory unchanged",
+                                       "workloads":  [
+                                                         "copy",
+                                                         "reduce",
+                                                         "softmax",
+                                                         "layernorm",
+                                                         "bgemm32",
+                                                         "bgemm64",
+                                                         "bgemm128",
+                                                         "bgemm256",
+                                                         "bgemm1024",
+                                                         "attention",
+                                                         "conv",
+                                                         "gemm"
+                                                     ],
+                                       "iterations":  [
+                                                          2988,
+                                                          3099,
+                                                          2495,
+                                                          1933,
+                                                          844,
+                                                          1934,
+                                                          2713,
+                                                          2086,
+                                                          558,
+                                                          123,
+                                                          377,
+                                                          120
+                                                      ],
+                                       "targetsMhz":  [
+                                                          840,
+                                                          945,
+                                                          1050,
+                                                          1155,
+                                                          1260,
+                                                          1365,
+                                                          1470,
+                                                          1575,
+                                                          1680,
+                                                          1785,
+                                                          1890,
+                                                          1995,
+                                                          2100
+                                                      ],
+                                       "expectedMemoryClockMhz":  6801
+                                   },
+                                   {
+                                       "id":  "log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop HWiNFO log",
+                                       "estimatedMinutes":  0.2
+                                   }
+                               ]
+                 },
+                 {
+                     "id":  "u1-dense",
+                     "name":  "U1 dense floor sweep",
+                     "why":  "Measure the floor before its suite.",
+                     "minutes":  15,
+                     "priority":  0,
+                     "preselected":  true,
+                     "locked":  true,
+                     "requires":  [
+                                      "l2"
+                                  ],
+                     "group":  "section24",
+                     "finalRun":  false,
+                     "steps":  [
+                                   {
+                                       "id":  "profile",
+                                       "type":  "apply-profile",
+                                       "name":  "Apply registered U1 profile P4",
+                                       "estimatedMinutes":  0.2,
+                                       "slot":  4
+                                   },
+                                   {
+                                       "id":  "live-curve",
+                                       "type":  "live-curve",
+                                       "name":  "Check Afterburner\u0027s live curve against P4",
+                                       "estimatedMinutes":  0.1,
+                                       "slot":  4,
+                                       "gpu":  "DEV_2484",
+                                       "path":  "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+                                   },
+                                   {
+                                       "id":  "witness-log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start slot witness voltage log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-u1-dense-witness.csv"
+                                   },
+                                   {
+                                       "id":  "witness-1440",
+                                       "type":  "witness",
+                                       "name":  "Identify U1 at locked 1440 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1425,
+                                       "coreMax":  1455,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1440,
+                                       "voltageMin":  0.728,
+                                       "voltageMax":  0.756
+                                   },
+                                   {
+                                       "id":  "witness-1575",
+                                       "type":  "witness",
+                                       "name":  "Identify U1 at locked 1575 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1560,
+                                       "coreMax":  1590,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1575,
+                                       "voltageMin":  0.816,
+                                       "voltageMax":  0.875
+                                   },
+                                   {
+                                       "id":  "witness-log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop slot witness voltage log",
+                                       "estimatedMinutes":  0.2
+                                   },
+                                   {
+                                       "id":  "minimize",
+                                       "type":  "minimize-known-renderers",
+                                       "name":  "Minimize Claude before measuring",
+                                       "estimatedMinutes":  0.1
+                                   },
+                                   {
+                                       "id":  "log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start HWiNFO log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-u1-dense.csv"
+                                   },
+                                   {
+                                       "id":  "sweep",
+                                       "type":  "sweep",
+                                       "name":  "Measure U1\u0027s floor end with descending gemm",
+                                       "estimatedMinutes":  13,
+                                       "label":  "rtx3070-s24-u1-dense",
+                                       "workload":  "gemm",
+                                       "iterations":  120,
+                                       "points":  11,
+                                       "direction":  "descending",
+                                       "targetsMhz":  [
+                                                          1320,
+                                                          1350,
+                                                          1380,
+                                                          1410,
+                                                          1440,
+                                                          1470,
+                                                          1500,
+                                                          1530,
+                                                          1560,
+                                                          1590,
+                                                          1620
+                                                      ],
+                                       "output":  "kit:/results/{session}-rtx3070-s24-u1-dense",
+                                       "settings":  "REGISTERED-PREDICTIONS section 24; registered store 6FBC43F355D716AC; power default 220 W; memory unchanged"
+                                   },
+                                   {
+                                       "id":  "log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop HWiNFO log",
+                                       "estimatedMinutes":  0.2
+                                   }
+                               ]
+                 },
+                 {
+                     "id":  "u1",
+                     "name":  "u1 suite",
+                     "why":  "Collect the registered twelve workloads.",
+                     "minutes":  70,
+                     "priority":  0,
+                     "preselected":  true,
+                     "locked":  true,
+                     "requires":  [
+                                      "u1-dense"
+                                  ],
+                     "group":  "section24",
+                     "finalRun":  false,
+                     "steps":  [
+                                   {
+                                       "id":  "profile",
+                                       "type":  "apply-profile",
+                                       "name":  "Apply registered U1 profile P4",
+                                       "estimatedMinutes":  0.2,
+                                       "slot":  4
+                                   },
+                                   {
+                                       "id":  "live-curve",
+                                       "type":  "live-curve",
+                                       "name":  "Check Afterburner\u0027s live curve against P4",
+                                       "estimatedMinutes":  0.1,
+                                       "slot":  4,
+                                       "gpu":  "DEV_2484",
+                                       "path":  "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+                                   },
+                                   {
+                                       "id":  "witness-log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start slot witness voltage log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-u1-witness.csv"
+                                   },
+                                   {
+                                       "id":  "witness-1440",
+                                       "type":  "witness",
+                                       "name":  "Identify U1 at locked 1440 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1425,
+                                       "coreMax":  1455,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1440,
+                                       "voltageMin":  0.728,
+                                       "voltageMax":  0.756
+                                   },
+                                   {
+                                       "id":  "witness-1575",
+                                       "type":  "witness",
+                                       "name":  "Identify U1 at locked 1575 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1560,
+                                       "coreMax":  1590,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1575,
+                                       "voltageMin":  0.816,
+                                       "voltageMax":  0.875
+                                   },
+                                   {
+                                       "id":  "witness-log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop slot witness voltage log",
+                                       "estimatedMinutes":  0.2
+                                   },
+                                   {
+                                       "id":  "minimize",
+                                       "type":  "minimize-known-renderers",
+                                       "name":  "Minimize Claude before measuring",
+                                       "estimatedMinutes":  0.1
+                                   },
+                                   {
+                                       "id":  "log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start HWiNFO log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-u1.csv"
+                                   },
+                                   {
+                                       "id":  "collect",
+                                       "type":  "suite",
+                                       "name":  "Collect 12-workload suite",
+                                       "estimatedMinutes":  67,
+                                       "label":  "rtx3070-s24-u1",
+                                       "settings":  "REGISTERED-PREDICTIONS section 24; registered store 6FBC43F355D716AC; power default 220 W; memory unchanged",
+                                       "workloads":  [
+                                                         "copy",
+                                                         "reduce",
+                                                         "softmax",
+                                                         "layernorm",
+                                                         "bgemm32",
+                                                         "bgemm64",
+                                                         "bgemm128",
+                                                         "bgemm256",
+                                                         "bgemm1024",
+                                                         "attention",
+                                                         "conv",
+                                                         "gemm"
+                                                     ],
+                                       "iterations":  [
+                                                          2988,
+                                                          3099,
+                                                          2495,
+                                                          1933,
+                                                          844,
+                                                          1934,
+                                                          2713,
+                                                          2086,
+                                                          558,
+                                                          123,
+                                                          377,
+                                                          120
+                                                      ],
+                                       "targetsMhz":  [
+                                                          840,
+                                                          945,
+                                                          1050,
+                                                          1155,
+                                                          1260,
+                                                          1365,
+                                                          1470,
+                                                          1575,
+                                                          1680,
+                                                          1785,
+                                                          1890,
+                                                          1995,
+                                                          2100
+                                                      ],
+                                       "expectedMemoryClockMhz":  6801
+                                   },
+                                   {
+                                       "id":  "log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop HWiNFO log",
+                                       "estimatedMinutes":  0.2
+                                   }
+                               ]
+                 },
+                 {
+                     "id":  "u2-dense",
+                     "name":  "U2 dense floor sweep",
+                     "why":  "Measure the floor before its suite.",
+                     "minutes":  15,
+                     "priority":  0,
+                     "preselected":  true,
+                     "locked":  true,
+                     "requires":  [
+                                      "u1"
+                                  ],
+                     "group":  "section24",
+                     "finalRun":  false,
+                     "steps":  [
+                                   {
+                                       "id":  "profile",
+                                       "type":  "apply-profile",
+                                       "name":  "Apply registered U2 profile P5",
+                                       "estimatedMinutes":  0.2,
+                                       "slot":  5
+                                   },
+                                   {
+                                       "id":  "live-curve",
+                                       "type":  "live-curve",
+                                       "name":  "Check Afterburner\u0027s live curve against P5",
+                                       "estimatedMinutes":  0.1,
+                                       "slot":  5,
+                                       "gpu":  "DEV_2484",
+                                       "path":  "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+                                   },
+                                   {
+                                       "id":  "witness-log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start slot witness voltage log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-u2-dense-witness.csv"
+                                   },
+                                   {
+                                       "id":  "witness-1440",
+                                       "type":  "witness",
+                                       "name":  "Identify U2 at locked 1440 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1425,
+                                       "coreMax":  1455,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1440,
+                                       "voltageMin":  0.728,
+                                       "voltageMax":  0.756
+                                   },
+                                   {
+                                       "id":  "witness-1575",
+                                       "type":  "witness",
+                                       "name":  "Identify U2 at locked 1575 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1560,
+                                       "coreMax":  1590,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1575,
+                                       "voltageMin":  0.728,
+                                       "voltageMax":  0.756
+                                   },
+                                   {
+                                       "id":  "witness-log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop slot witness voltage log",
+                                       "estimatedMinutes":  0.2
+                                   },
+                                   {
+                                       "id":  "minimize",
+                                       "type":  "minimize-known-renderers",
+                                       "name":  "Minimize Claude before measuring",
+                                       "estimatedMinutes":  0.1
+                                   },
+                                   {
+                                       "id":  "log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start HWiNFO log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-u2-dense.csv"
+                                   },
+                                   {
+                                       "id":  "sweep",
+                                       "type":  "sweep",
+                                       "name":  "Measure U2\u0027s floor end with descending gemm",
+                                       "estimatedMinutes":  13,
+                                       "label":  "rtx3070-s24-u2-dense",
+                                       "workload":  "gemm",
+                                       "iterations":  120,
+                                       "points":  11,
+                                       "direction":  "descending",
+                                       "targetsMhz":  [
+                                                          1425,
+                                                          1455,
+                                                          1485,
+                                                          1515,
+                                                          1545,
+                                                          1575,
+                                                          1605,
+                                                          1635,
+                                                          1665,
+                                                          1695,
+                                                          1725
+                                                      ],
+                                       "output":  "kit:/results/{session}-rtx3070-s24-u2-dense",
+                                       "settings":  "REGISTERED-PREDICTIONS section 24; registered store 6FBC43F355D716AC; power default 220 W; memory unchanged"
+                                   },
+                                   {
+                                       "id":  "log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop HWiNFO log",
+                                       "estimatedMinutes":  0.2
+                                   }
+                               ]
+                 },
+                 {
+                     "id":  "u2",
+                     "name":  "u2 suite",
+                     "why":  "Collect the registered twelve workloads.",
+                     "minutes":  70,
+                     "priority":  0,
+                     "preselected":  true,
+                     "locked":  true,
+                     "requires":  [
+                                      "u2-dense"
+                                  ],
+                     "group":  "section24",
+                     "finalRun":  false,
+                     "steps":  [
+                                   {
+                                       "id":  "profile",
+                                       "type":  "apply-profile",
+                                       "name":  "Apply registered U2 profile P5",
+                                       "estimatedMinutes":  0.2,
+                                       "slot":  5
+                                   },
+                                   {
+                                       "id":  "live-curve",
+                                       "type":  "live-curve",
+                                       "name":  "Check Afterburner\u0027s live curve against P5",
+                                       "estimatedMinutes":  0.1,
+                                       "slot":  5,
+                                       "gpu":  "DEV_2484",
+                                       "path":  "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+                                   },
+                                   {
+                                       "id":  "witness-log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start slot witness voltage log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-u2-witness.csv"
+                                   },
+                                   {
+                                       "id":  "witness-1440",
+                                       "type":  "witness",
+                                       "name":  "Identify U2 at locked 1440 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1425,
+                                       "coreMax":  1455,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1440,
+                                       "voltageMin":  0.728,
+                                       "voltageMax":  0.756
+                                   },
+                                   {
+                                       "id":  "witness-1575",
+                                       "type":  "witness",
+                                       "name":  "Identify U2 at locked 1575 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1560,
+                                       "coreMax":  1590,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1575,
+                                       "voltageMin":  0.728,
+                                       "voltageMax":  0.756
+                                   },
+                                   {
+                                       "id":  "witness-log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop slot witness voltage log",
+                                       "estimatedMinutes":  0.2
+                                   },
+                                   {
+                                       "id":  "minimize",
+                                       "type":  "minimize-known-renderers",
+                                       "name":  "Minimize Claude before measuring",
+                                       "estimatedMinutes":  0.1
+                                   },
+                                   {
+                                       "id":  "log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start HWiNFO log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-u2.csv"
+                                   },
+                                   {
+                                       "id":  "collect",
+                                       "type":  "suite",
+                                       "name":  "Collect 12-workload suite",
+                                       "estimatedMinutes":  67,
+                                       "label":  "rtx3070-s24-u2",
+                                       "settings":  "REGISTERED-PREDICTIONS section 24; registered store 6FBC43F355D716AC; power default 220 W; memory unchanged",
+                                       "workloads":  [
+                                                         "copy",
+                                                         "reduce",
+                                                         "softmax",
+                                                         "layernorm",
+                                                         "bgemm32",
+                                                         "bgemm64",
+                                                         "bgemm128",
+                                                         "bgemm256",
+                                                         "bgemm1024",
+                                                         "attention",
+                                                         "conv",
+                                                         "gemm"
+                                                     ],
+                                       "iterations":  [
+                                                          2988,
+                                                          3099,
+                                                          2495,
+                                                          1933,
+                                                          844,
+                                                          1934,
+                                                          2713,
+                                                          2086,
+                                                          558,
+                                                          123,
+                                                          377,
+                                                          120
+                                                      ],
+                                       "targetsMhz":  [
+                                                          840,
+                                                          945,
+                                                          1050,
+                                                          1155,
+                                                          1260,
+                                                          1365,
+                                                          1470,
+                                                          1575,
+                                                          1680,
+                                                          1785,
+                                                          1890,
+                                                          1995,
+                                                          2100
+                                                      ],
+                                       "expectedMemoryClockMhz":  6801
+                                   },
+                                   {
+                                       "id":  "log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop HWiNFO log",
+                                       "estimatedMinutes":  0.2
+                                   }
+                               ]
+                 },
+                 {
+                     "id":  "stock-last",
+                     "name":  "stock-last suite",
+                     "why":  "Collect the registered twelve workloads.",
+                     "minutes":  70,
+                     "priority":  0,
+                     "preselected":  true,
+                     "locked":  true,
+                     "requires":  [
+                                      "u2"
+                                  ],
+                     "group":  "section24",
+                     "finalRun":  false,
+                     "steps":  [
+                                   {
+                                       "id":  "profile",
+                                       "type":  "apply-profile",
+                                       "name":  "Apply registered stock profile P1",
+                                       "estimatedMinutes":  0.2,
+                                       "slot":  1
+                                   },
+                                   {
+                                       "id":  "live-curve",
+                                       "type":  "live-curve",
+                                       "name":  "Check Afterburner\u0027s live curve against P1",
+                                       "estimatedMinutes":  0.1,
+                                       "slot":  1,
+                                       "gpu":  "DEV_2484",
+                                       "path":  "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+                                   },
+                                   {
+                                       "id":  "witness-log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start slot witness voltage log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-stock-last-witness.csv"
+                                   },
+                                   {
+                                       "id":  "witness-1290",
+                                       "type":  "witness",
+                                       "name":  "Identify stock at locked 1290 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1275,
+                                       "coreMax":  1305,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1290,
+                                       "voltageMin":  0.728,
+                                       "voltageMax":  0.753
+                                   },
+                                   {
+                                       "id":  "witness-1470",
+                                       "type":  "witness",
+                                       "name":  "Identify stock at locked 1470 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1455,
+                                       "coreMax":  1485,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1470,
+                                       "voltageMin":  0.775,
+                                       "voltageMax":  0.83
+                                   },
+                                   {
+                                       "id":  "witness-log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop slot witness voltage log",
+                                       "estimatedMinutes":  0.2
+                                   },
+                                   {
+                                       "id":  "minimize",
+                                       "type":  "minimize-known-renderers",
+                                       "name":  "Minimize Claude before measuring",
+                                       "estimatedMinutes":  0.1
+                                   },
+                                   {
+                                       "id":  "log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start HWiNFO log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-stock-last.csv"
+                                   },
+                                   {
+                                       "id":  "collect",
+                                       "type":  "suite",
+                                       "name":  "Collect 12-workload suite",
+                                       "estimatedMinutes":  67,
+                                       "label":  "rtx3070-s24-stock-last",
+                                       "settings":  "REGISTERED-PREDICTIONS section 24; registered store 6FBC43F355D716AC; power default 220 W; memory unchanged",
+                                       "workloads":  [
+                                                         "copy",
+                                                         "reduce",
+                                                         "softmax",
+                                                         "layernorm",
+                                                         "bgemm32",
+                                                         "bgemm64",
+                                                         "bgemm128",
+                                                         "bgemm256",
+                                                         "bgemm1024",
+                                                         "attention",
+                                                         "conv",
+                                                         "gemm"
+                                                     ],
+                                       "iterations":  [
+                                                          2988,
+                                                          3099,
+                                                          2495,
+                                                          1933,
+                                                          844,
+                                                          1934,
+                                                          2713,
+                                                          2086,
+                                                          558,
+                                                          123,
+                                                          377,
+                                                          120
+                                                      ],
+                                       "targetsMhz":  [
+                                                          840,
+                                                          945,
+                                                          1050,
+                                                          1155,
+                                                          1260,
+                                                          1365,
+                                                          1470,
+                                                          1575,
+                                                          1680,
+                                                          1785,
+                                                          1890,
+                                                          1995,
+                                                          2100
+                                                      ],
+                                       "expectedMemoryClockMhz":  6801
+                                   },
+                                   {
+                                       "id":  "log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop HWiNFO log",
+                                       "estimatedMinutes":  0.2
+                                   },
+                                   {
+                                       "id":  "stock-return",
+                                       "type":  "gate-drift",
+                                       "name":  "Check the closing stock return",
+                                       "estimatedMinutes":  0.2,
+                                       "firstRun":  "stock-1",
+                                       "lastRun":  "stock-last",
+                                       "workloads":  [
+                                                         "copy",
+                                                         "reduce",
+                                                         "softmax",
+                                                         "layernorm",
+                                                         "bgemm32",
+                                                         "bgemm64",
+                                                         "bgemm128",
+                                                         "bgemm256",
+                                                         "bgemm1024",
+                                                         "attention",
+                                                         "conv",
+                                                         "gemm"
+                                                     ],
+                                       "maxMedianAbsPct":  1.5,
+                                       "blocking":  false
+                                   }
+                               ]
+                 },
+                 {
+                     "id":  "cleanup",
+                     "name":  "Verify return to stock",
+                     "why":  "Read back stock before finishing.",
+                     "minutes":  2,
+                     "priority":  0,
+                     "preselected":  true,
+                     "locked":  true,
+                     "requires":  [
+                                      "preflight"
+                                  ],
+                     "group":  null,
+                     "finalRun":  true,
+                     "steps":  [
+                                   {
+                                       "id":  "profile",
+                                       "type":  "apply-profile",
+                                       "name":  "Apply registered stock profile P1",
+                                       "estimatedMinutes":  0.2,
+                                       "slot":  1
+                                   },
+                                   {
+                                       "id":  "live-curve",
+                                       "type":  "live-curve",
+                                       "name":  "Check Afterburner\u0027s live curve against P1",
+                                       "estimatedMinutes":  0.1,
+                                       "slot":  1,
+                                       "gpu":  "DEV_2484",
+                                       "path":  "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+                                   },
+                                   {
+                                       "id":  "witness-log-start",
+                                       "type":  "hwinfo-start",
+                                       "name":  "Start slot witness voltage log",
+                                       "estimatedMinutes":  0.3,
+                                       "path":  "kit:/results/hwinfo-{session}-rtx3070-s24-cleanup-witness.csv"
+                                   },
+                                   {
+                                       "id":  "witness-1290",
+                                       "type":  "witness",
+                                       "name":  "Identify stock at locked 1290 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1275,
+                                       "coreMax":  1305,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1290,
+                                       "voltageMin":  0.728,
+                                       "voltageMax":  0.753
+                                   },
+                                   {
+                                       "id":  "witness-1470",
+                                       "type":  "witness",
+                                       "name":  "Identify stock at locked 1470 MHz",
+                                       "estimatedMinutes":  1.5,
+                                       "workload":  "gemm",
+                                       "iterations":  400,
+                                       "coreMin":  1455,
+                                       "coreMax":  1485,
+                                       "memoryMin":  6700,
+                                       "memoryMax":  7100,
+                                       "lockMhz":  1470,
+                                       "voltageMin":  0.775,
+                                       "voltageMax":  0.83
+                                   },
+                                   {
+                                       "id":  "witness-log-stop",
+                                       "type":  "hwinfo-stop",
+                                       "name":  "Stop slot witness voltage log",
+                                       "estimatedMinutes":  0.2
+                                   },
+                                   {
+                                       "id":  "power",
+                                       "type":  "gate-power",
+                                       "name":  "Verify the default power limit",
+                                       "estimatedMinutes":  0.1,
+                                       "limit":  220,
+                                       "default":  220,
+                                       "max":  264
+                                   }
+                               ]
+                 }
+             ],
+    "title":  "RTX 3070 section 24: registered floor ladder",
+    "card":  {
+                 "name":  "NVIDIA GeForce RTX 3070",
+                 "uuid":  "GPU-RTX3070-UNIT1",
+                 "minClockMhz":  405,
+                 "maxClockMhz":  2100
+             },
+    "revert":  {
+                   "slot":  1,
+                   "liveCurve":  {
+                                     "gpu":  "DEV_2484",
+                                     "path":  "C:/Program Files (x86)/MSI Afterburner/Profiles/VEN_10DE*.cfg"
+                                 },
+                   "witness":  {
+                                   "workload":  "gemm",
+                                   "iterations":  400,
+                                   "coreMin":  1500,
+                                   "coreMax":  2100,
+                                   "memoryMin":  6700,
+                                   "memoryMax":  7100
+                               }
+               },
+    "customizations":  [
+
+                       ],
+    "schemaVersion":  1,
+    "minimizeKnownRenderers":  [
+                                   "claude"
+                               ]
+}

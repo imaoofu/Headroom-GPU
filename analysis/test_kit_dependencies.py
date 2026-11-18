@@ -78,6 +78,33 @@ class KitDependencyTests(unittest.TestCase):
         self.assertTrue(any('Unresolved Python file import' in e for e in errors))
         self.assertTrue(any('Unresolved dot source' in e for e in errors))
 
+    def test_explicit_self_directory_insert_still_requires_sibling_in_kit(self):
+        main = self.write('tools/reader/main.py', 'import sys\nfrom pathlib import Path\n'
+                          'def read():\n    sys.path.insert(0, str(Path(__file__).resolve().parent))\n'
+                          '    import decoder\n')
+        helper = self.write('tools/reader/decoder.py', '')
+        errors = self.check([(main, main)])
+        self.assertTrue(any('decoder.py' in e and 'missing in kit' in e for e in errors), errors)
+        self.assertFalse(any('sys.path mutation' in e for e in errors), errors)
+        self.assertEqual(self.check([(main, main), (helper, helper)]), [])
+
+    def test_other_sys_path_mutations_remain_unsupported(self):
+        prefix = 'import sys\nfrom pathlib import Path\n'
+        for expression in ('sys.path.insert(0, str(Path(__file__).resolve().parent.parent))',
+                           'sys.path.insert(1, str(Path(__file__).resolve().parent))',
+                           'sys.path.append(str(Path(__file__).resolve().parent))',
+                           'sys.path.insert(0, make_path())',
+                           'sys.path.insert(0, str(Path(__file__).parent))'):
+            with self.subTest(expression=expression):
+                main = self.write('main.py', prefix + expression + '\n')
+                self.assertTrue(any('sys.path mutation' in e for e in self.check([(main, main)])))
+        main = self.write('main.py', 'import sys\nfrom other import Path\n'
+                          'sys.path.insert(0, str(Path(__file__).resolve().parent))\n')
+        self.assertTrue(any('sys.path mutation' in e for e in self.check([(main, main)])))
+        main = self.write('main.py', prefix + 'str = make_path\n'
+                          'sys.path.insert(0, str(Path(__file__).resolve().parent))\n')
+        self.assertTrue(any('sys.path mutation' in e for e in self.check([(main, main)])))
+
     def test_aliased_file_import_and_dynamic_import(self):
         py = self.write('main.py', 'from importlib.util import spec_from_file_location as load\nfrom pathlib import Path\np=Path(__file__).resolve().parent/"missing.py"\nload("x", p)\n')
         self.assertTrue(any('missing.py' in e for e in self.check([(py, py)])))
@@ -126,6 +153,8 @@ class KitDependencyTests(unittest.TestCase):
         for dependency in ('tools/stability-logger/ThrottleReasons.ps1',
                            'tools/frequency-sweep/app_workloads.py',
                            'tools/hwinfo-logging/check_desktop_load.py',
+                           'tools/afterburner/read_live_curve.py',
+                           'tools/afterburner/decode_profiles.py',
                            'tools/bench-app/catalog/build_sessiond.py',
                            'tools/bench-app/catalog/build_sessione.py'):
             with self.subTest(dependency=dependency):

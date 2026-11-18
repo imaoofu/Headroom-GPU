@@ -49,6 +49,13 @@ $repoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 
 # Source in the repository -> destination relative to the kit root.
 $files = @(
+    # live-curve reads Afterburner's current shared memory; its store decoder is a sibling import.
+    @{ From = "tools\afterburner\read_live_curve.py"; To = "tools\afterburner\read_live_curve.py" },
+    @{ From = "tools\afterburner\decode_profiles.py"; To = "tools\afterburner\decode_profiles.py" },
+    # docs/FRIEND-3070-RUNSHEET.md section 2 item 4 reads the NVML clock offsets with -Status (read only).
+    # Every other switch of this tool WRITES GPU state; on a machine Raymond does not own, -Status only.
+    @{ From = "tools\nvml-offset\Set-NvmlClockOffset.ps1"; To = "tools\nvml-offset\Set-NvmlClockOffset.ps1" },
+    @{ From = "tools\nvml-offset\README.md"; To = "tools\nvml-offset\README.md" },
     @{ From = "tools\frequency-sweep\Invoke-FrequencySweep.ps1"; To = "tools\frequency-sweep\Invoke-FrequencySweep.ps1" },
     # Dot-sourced by the sweep since 2026-09-22. Without it the kit's sweep fails at the end of a
     # run, when it groups achieved clocks - after every measurement has been taken.
@@ -131,7 +138,26 @@ $files = @(
     @{ From = "tools\bench-app\catalog\sessione2-2060s.json"; To = "tools\bench-app\catalog\sessione2-2060s.json" },
     @{ From = "tools\bench-app\catalog\build_sessione2.py"; To = "tools\bench-app\catalog\build_sessione2.py" },
     @{ From = "tools\bench-app\catalog\newcard-rtx40-50.json"; To = "tools\bench-app\catalog\newcard-rtx40-50.json" },
+    # The RTX 3070 stock protocol (2026-10-25): the same run list, its own name pattern.
+    @{ From = "tools\bench-app\catalog\newcard-rtx3070.json"; To = "tools\bench-app\catalog\newcard-rtx3070.json" },
     @{ From = "tools\bench-app\catalog\build_newcard.py"; To = "tools\bench-app\catalog\build_newcard.py" },
+    # Section 23 on the RTX 3070 (2026-11-05): the session list, its live check list, and their builder.
+    @{ From = "tools\bench-app\catalog\section23-rtx3070.json"; To = "tools\bench-app\catalog\section23-rtx3070.json" },
+    @{ From = "tools\bench-app\catalog\section23-rtx3070-check.json"; To = "tools\bench-app\catalog\section23-rtx3070-check.json" },
+    @{ From = "tools\bench-app\catalog\section23-rtx3070-a4check.json"; To = "tools\bench-app\catalog\section23-rtx3070-a4check.json" },
+    @{ From = "tools\bench-app\catalog\build_section23.py"; To = "tools\bench-app\catalog\build_section23.py" },
+    # The P3 load check after attempt 2 (2026-11-07): check only, never offered, never scored.
+    @{ From = "tools\bench-app\catalog\section23-rtx3070-p3check.json"; To = "tools\bench-app\catalog\section23-rtx3070-p3check.json" },
+    @{ From = "tools\bench-app\catalog\build_section23_p3check.py"; To = "tools\bench-app\catalog\build_section23_p3check.py" },
+    # Section 24's builder (2026-11-08) and its registered run list (numbers registered 2026-11-09).
+    @{ From = "tools\bench-app\catalog\build_section24.py"; To = "tools\bench-app\catalog\build_section24.py" },
+    @{ From = "tools\bench-app\catalog\build_section25.py"; To = "tools\bench-app\catalog\build_section25.py" },
+    @{ From = "tools\bench-app\catalog\section24-rtx3070.json"; To = "tools\bench-app\catalog\section24-rtx3070.json" },
+    @{ From = "tools\bench-app\catalog\section24-rtx3070-witcheck.json"; To = "tools\bench-app\catalog\section24-rtx3070-witcheck.json" },
+    @{ From = "tools\bench-app\catalog\build_section24_witcheck.py"; To = "tools\bench-app\catalog\build_section24_witcheck.py" },
+    @{ From = "tools\bench-app\catalog\section25-rtx3070.json"; To = "tools\bench-app\catalog\section25-rtx3070.json" },
+    @{ From = "tools\bench-app\catalog\section25-rtx3070-witcheck.json"; To = "tools\bench-app\catalog\section25-rtx3070-witcheck.json" },
+    @{ From = "tools\bench-app\catalog\build_section25_witcheck.py"; To = "tools\bench-app\catalog\build_section25_witcheck.py" },
     @{ From = "tools\bench-app\catalog\SCHEMA.md"; To = "tools\bench-app\catalog\SCHEMA.md" },
     @{ From = "tools\bench-app\README.md"; To = "tools\bench-app\README.md" }
 )
