@@ -1,0 +1,3 @@
+# Mirror-only file (not in the Zenodo release): keep Python caches from running the tests out of Git.
+__pycache__/
+*.pyc
